@@ -216,7 +216,7 @@ export function CpProcess() {
 
         {/* Na telefonie bez przycisku: „Sprawdź dotację" jest stale w dolnym pasku */}
         <Reveal className="mt-10 hidden text-center sm:block">
-          <a href="#kontakt" className="btn-primary group">
+          <a href="#zostaw-numer" className="btn-primary group">
             Zacznij od bezpłatnej analizy
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>

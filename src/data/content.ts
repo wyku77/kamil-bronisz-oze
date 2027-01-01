@@ -18,23 +18,23 @@ import r4 from '../assets/realizacje/poziome/IMG-20260402-WA0005.webp'
 import r5 from '../assets/realizacje/poziome/IMG-20260402-WA0007.webp'
 import r6 from '../assets/realizacje/poziome/IMG-20260415-WA0003.webp'
 
-// Logotypy marek — białe znaki przycięte do treści (grafiki-ai/logotypy-biale.mjs z plików w
-// src/assets/marki/). Pasek zaufania pod sekcją otwierającą.
-import logoSigenergy from '../assets/marki/biale/sigenergy.png'
-import logoFoxess from '../assets/marki/biale/foxess.png'
-import logoSolax from '../assets/marki/biale/solax.png'
-import logoDeye from '../assets/marki/biale/deye.png'
-import logoJinko from '../assets/marki/biale/jinko.png'
-import logoLesso from '../assets/marki/biale/lesso.png'
-import logoTwsolar from '../assets/marki/biale/tw-solar.png'
+// Logotypy marek — białe znaki przycięte do treści. Pasek zaufania pod sekcją otwierającą.
+// Strona używa wersji .webp (2× rozmiaru na ekranie); pliki .png obok to większe źródła.
+import logoSigenergy from '../assets/marki/biale/sigenergy.webp'
+import logoFoxess from '../assets/marki/biale/foxess.webp'
+import logoSolax from '../assets/marki/biale/solax.webp'
+import logoDeye from '../assets/marki/biale/deye.webp'
+import logoJinko from '../assets/marki/biale/jinko.webp'
+import logoLesso from '../assets/marki/biale/lesso.webp'
+import logoTwsolar from '../assets/marki/biale/tw-solar.webp'
 // Te same logotypy w oryginalnych kolorach (na białym tle) — pokazywane po najechaniu kursorem
-import logoSigenergyKolor from '../assets/marki/kolor/sigenergy.png'
-import logoFoxessKolor from '../assets/marki/kolor/foxess.png'
-import logoSolaxKolor from '../assets/marki/kolor/solax.png'
-import logoDeyeKolor from '../assets/marki/kolor/deye.png'
-import logoJinkoKolor from '../assets/marki/kolor/jinko.png'
-import logoLessoKolor from '../assets/marki/kolor/lesso.png'
-import logoTwsolarKolor from '../assets/marki/kolor/tw-solar.png'
+import logoSigenergyKolor from '../assets/marki/kolor/sigenergy.webp'
+import logoFoxessKolor from '../assets/marki/kolor/foxess.webp'
+import logoSolaxKolor from '../assets/marki/kolor/solax.webp'
+import logoDeyeKolor from '../assets/marki/kolor/deye.webp'
+import logoJinkoKolor from '../assets/marki/kolor/jinko.webp'
+import logoLessoKolor from '../assets/marki/kolor/lesso.webp'
+import logoTwsolarKolor from '../assets/marki/kolor/tw-solar.webp'
 
 // Ikony 3D (Higgsfield) — sekcje Dlaczego warto, Współpraca, O mnie
 import icNizszeRachunki from '../assets/grafiki/ikony/nizsze-rachunki.webp'
@@ -55,13 +55,13 @@ export const brands = {
   // h = wysokość znaku w px, wyrównana wg powierzchni (szerokie logo niższe, wąskie wyższe),
   // żeby każde „ważyło" tyle samo. Sigenergy (główna marka) celowo nieco większe.
   items: [
-    { src: logoSigenergy, color: logoSigenergyKolor, alt: 'Sigenergy', h: 36 },
-    { src: logoFoxess, color: logoFoxessKolor, alt: 'FoxESS', h: 34 },
-    { src: logoSolax, color: logoSolaxKolor, alt: 'SolaX', h: 30 },
-    { src: logoDeye, color: logoDeyeKolor, alt: 'Deye', h: 32 },
-    { src: logoJinko, color: logoJinkoKolor, alt: 'Jinko Solar', h: 30 },
-    { src: logoLesso, color: logoLessoKolor, alt: 'Lesso', h: 25 },
-    { src: logoTwsolar, color: logoTwsolarKolor, alt: 'TW-Solar', h: 22 },
+    { src: logoSigenergy, color: logoSigenergyKolor, alt: 'Sigenergy', h: 36, w: 90 },
+    { src: logoFoxess, color: logoFoxessKolor, alt: 'FoxESS', h: 34, w: 66 },
+    { src: logoSolax, color: logoSolaxKolor, alt: 'SolaX', h: 30, w: 86 },
+    { src: logoDeye, color: logoDeyeKolor, alt: 'Deye', h: 32, w: 81 },
+    { src: logoJinko, color: logoJinkoKolor, alt: 'Jinko Solar', h: 30, w: 88 },
+    { src: logoLesso, color: logoLessoKolor, alt: 'Lesso', h: 25, w: 105 },
+    { src: logoTwsolar, color: logoTwsolarKolor, alt: 'TW-Solar', h: 22, w: 122 },
   ],
 }
 
@@ -91,10 +91,10 @@ export const site = {
 }
 
 export const nav = [
+  { label: 'Opinie', href: '#opinie' },
   { label: 'Magazyny', href: '#magazyny-energii' },
   { label: 'Kalkulator', href: '#kalkulator' },
   { label: 'O mnie', href: '#o-mnie' },
-  { label: 'Opinie', href: '#opinie' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Kontakt', href: '#kontakt' },
 ]
@@ -527,7 +527,7 @@ export const sectionCtas = {
   afterTestimonials: {
     text: 'Chcesz takie same oszczędności u siebie?',
     button: 'Umów bezpłatną analizę',
-    href: '#kontakt',
+    href: '#zostaw-numer',
     label: 'cta_after_testimonials',
   },
 }

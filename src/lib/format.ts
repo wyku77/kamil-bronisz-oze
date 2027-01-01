@@ -11,6 +11,7 @@ export function formatPLN(value: number, decimals = 0): string {
 
 export function formatNumber(value: number, decimals = 0): string {
   return new Intl.NumberFormat('pl-PL', {
+    useGrouping: true, // „1 380", nie „1380" — bez tego pl-PL nie dzieli liczb czterocyfrowych
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(value)

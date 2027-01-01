@@ -91,7 +91,7 @@ export function SubsidyDeadline() {
               </div>
               <div className="text-left leading-tight" aria-hidden="true">
                 <p className="font-display text-sm font-bold text-white">{unit}</p>
-                <p className="mt-0.5 text-xs text-white/60">start: {subsidyDeadline.dateLabel}</p>
+                <p className="mt-0.5 text-sm text-white/60">start: {subsidyDeadline.dateLabel}</p>
               </div>
               <span className="sr-only">
                 {days} {unit} — {subsidyDeadline.dateLabel}
@@ -110,12 +110,12 @@ export function SubsidyDeadline() {
           </p>
           <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
             <a
-              href="#kontakt"
+              href="#zostaw-numer"
               onClick={() => track.ctaClick('subsidy_deadline')}
-              className="btn-primary min-h-11 w-full !py-2 sm:min-h-0 sm:w-auto sm:!text-xs"
+              className="btn-primary min-h-11 w-full !py-2 sm:w-auto"
             >
               {subsidyDeadline.cta}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </a>
             {counting && !open && (
               <button
@@ -124,9 +124,9 @@ export function SubsidyDeadline() {
                   setOpen(true)
                   track.ctaClick('subsidy_notify_open')
                 }}
-                className="btn-ghost min-h-11 w-full !py-2 sm:min-h-0 sm:w-auto sm:!text-xs"
+                className="btn-ghost min-h-11 w-full !py-2 sm:w-auto"
               >
-                <Bell className="h-3.5 w-3.5" /> {notify.button}
+                <Bell className="h-4 w-4" /> {notify.button}
               </button>
             )}
           </div>
@@ -169,7 +169,7 @@ export function SubsidyDeadline() {
                 {notifyStatus === 'failed' && (
                   <SendFailure source="powiadomienie_nabor" onRetry={sendNotify} />
                 )}
-                <p className="text-xs leading-relaxed text-white/55">{notify.note}</p>
+                <p className="text-sm leading-relaxed text-white/55">{notify.note}</p>
               </form>
             )}
           </div>

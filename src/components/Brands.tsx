@@ -14,7 +14,7 @@ import { Reveal } from './ui/Reveal'
 type BrandsProps = {
   id?: string
   label?: string
-  items?: { src: string; color: string; alt: string; h: number }[]
+  items?: { src: string; color: string; alt: string; h: number; w: number }[]
 }
 
 export function Brands({ id = 'marki', label = brands.label, items = brands.items }: BrandsProps = {}) {
@@ -36,18 +36,27 @@ export function Brands({ id = 'marki', label = brands.label, items = brands.item
               >
                 {/* na telefonie logo ok. 20% mniejsze — mieści się w plakietce */}
                 <span className="relative block h-[calc(var(--h)*0.8)] max-w-full sm:h-[var(--h)]">
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={b.src}
-                    alt={b.alt}
-                    className="brand-white h-full w-auto max-w-full object-contain opacity-75 transition-opacity duration-300 group-hover:opacity-0"
-                  />
+                  {/* Telefon i ekrany dotykowe pokazują tylko wersję kolorową — białej wtedy nie pobieramy.
+                      Warunek musi być taki sam jak przy .brand-chip w src/index.css. */}
+                  <picture>
+                    <source media="(max-width: 639px), (hover: none)" srcSet={b.color} />
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={b.src}
+                      alt={b.alt}
+                      width={b.w}
+                      height={b.h}
+                      className="brand-white h-full w-auto max-w-full object-contain opacity-75 transition-opacity duration-300 group-hover:opacity-0"
+                    />
+                  </picture>
                   <img
                     loading="lazy"
                     decoding="async"
                     src={b.color}
                     alt=""
+                    width={b.w}
+                    height={b.h}
                     aria-hidden="true"
                     className="brand-color absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   />

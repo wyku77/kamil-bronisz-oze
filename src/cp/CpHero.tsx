@@ -1,10 +1,9 @@
-import { motion } from 'framer-motion'
 import { ArrowRight, Leaf, Phone } from 'lucide-react'
 import { about, googleReviews, site } from '../data/content'
 import { cpHero } from '../data/cp'
 import { Reveal } from '../components/ui/Reveal'
-import { CountUp } from '../components/ui/CountUp'
 import { track } from '../lib/analytics'
+import { formatNumber } from '../lib/format'
 
 /**
  * Sekcja otwierająca Czystego Powietrza — ten sam układ co na stronie głównej (scena ze zdjęciem,
@@ -73,42 +72,22 @@ export function CpHero() {
         {/* Wysokość sceny: 760 px, ale nie więcej niż ekran — pasek zaufania zostaje w pierwszym ekranie */}
         <div className="container-px relative -mt-6 lg:mt-0 lg:flex lg:min-h-[min(760px,100svh)] lg:items-center lg:pb-12 lg:pt-24">
           <div className="max-w-xl lg:max-w-[46%] xl:max-w-[600px]">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="eyebrow bg-ink-950/50 max-sm:tracking-[0.14em]"
-            >
+            <div className="eyebrow bg-ink-950/50 max-sm:tracking-[0.14em]">
               <Leaf className="h-3.5 w-3.5" />
               {/* krótka etykieta na telefonie i w wąskiej kolumnie 1024–1279 px (pełna łamała się na dwie linie) */}
               <span className="sm:hidden lg:inline xl:hidden">{cpHero.badgeShort}</span>
               <span className="hidden sm:inline lg:hidden xl:inline">{cpHero.badge}</span>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.05 }}
-              className="mt-4 font-display text-[1.75rem] font-extrabold leading-[1.1] tracking-tight sm:mt-6 sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem]"
-            >
+            <h1 className="mt-4 font-display text-[1.75rem] font-extrabold leading-[1.1] tracking-tight sm:mt-6 sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem]">
               {cpHero.title} <span className="text-gradient">{cpHero.titleAccent}</span> {cpHero.titleEnd}
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 }}
-              className="mt-3 max-w-lg text-base leading-relaxed text-white/75 sm:mt-5 sm:text-lg"
-            >
+            <p className="mt-3 max-w-lg text-base leading-relaxed text-white/75 sm:mt-5 sm:text-lg">
               {cpHero.subtitle}
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25 }}
-              className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center"
-            >
+            <div className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center">
               <a href="#quiz" onClick={() => track.ctaClick('cp_hero_primary')} className="btn-primary group whitespace-nowrap">
                 {cpHero.primaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -125,14 +104,9 @@ export function CpHero() {
                   Zadzwoń<span className="lg:hidden xl:inline">: {site.phone}</span>
                 </span>
               </a>
-            </motion.div>
+            </div>
 
-            <motion.ul
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.35 }}
-              className="mt-5 hidden flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/70 sm:flex lg:mt-4 lg:hidden xl:flex"
-            >
+            <ul className="mt-5 hidden flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/70 sm:flex lg:mt-4 lg:hidden xl:flex">
               {cpHero.trust.map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <span className="grid h-4 w-4 place-items-center rounded-full bg-gold-400/20 text-gold-300">
@@ -143,15 +117,10 @@ export function CpHero() {
                   {t}
                 </li>
               ))}
-            </motion.ul>
+            </ul>
 
             {/* Kto oddzwoni i z kim realizowane są prace — w pierwszym ekranie także na telefonie */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.45 }}
-              className="mt-5 flex max-w-xl items-center gap-3 rounded-2xl border border-white/10 bg-ink-950/60 p-2.5 pr-4 backdrop-blur-md sm:mt-6 sm:gap-3.5 sm:p-3 lg:mt-5"
-            >
+            <div className="mt-5 flex max-w-xl items-center gap-3 rounded-2xl border border-white/10 bg-ink-950/60 p-2.5 pr-4 backdrop-blur-md sm:mt-6 sm:gap-3.5 sm:p-3 lg:mt-5">
               <img
                 loading="eager"
                 decoding="async"
@@ -173,20 +142,20 @@ export function CpHero() {
                   </span>
                 </p>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Statystyki */}
-      {/* Reveal (nie motion.div z whileInView): przy ograniczonym ruchu — także w prerenderze — pasek
-          od razu jest widoczny. Wcześniej trafiał do HTML z opacity: 0. */}
+      {/* Statystyki — liczby od razu gotowe: licznik startujący od zera pokazywał przez chwilę „0 zł dotacji" */}
       <Reveal className="container-px relative mt-10 pb-12 lg:mt-2 lg:pb-14">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md md:grid-cols-4">
           {cpHero.stats.map((s) => (
             <div key={s.label} className="bg-ink-900/40 px-3 py-6 text-center sm:px-6 sm:py-7 md:px-4 lg:px-6">
               <p className="whitespace-nowrap font-display text-[1.65rem] font-bold text-gradient max-[359px]:text-2xl sm:text-4xl md:text-[1.75rem] lg:text-4xl">
-                <CountUp to={s.value} prefix={s.prefix ?? ''} suffix={s.suffix ?? ''} />
+                {s.prefix}
+                {formatNumber(s.value)}
+                {s.suffix}
               </p>
               <p className="mt-2 text-sm text-white/70">{s.label}</p>
             </div>

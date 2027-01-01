@@ -61,7 +61,7 @@ export function Process() {
 
         {/* Na telefonie bez przycisku: „Zostaw numer" jest stale w dolnym pasku, a zaraz niżej jest kalkulator */}
         <Reveal className="mt-10 hidden text-center sm:block">
-          <a href="#kontakt" className="btn-primary group">
+          <a href="#zostaw-numer" className="btn-primary group">
             Zacznij od bezpłatnej analizy
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>

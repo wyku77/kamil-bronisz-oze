@@ -309,11 +309,11 @@ export function CpContact({ answers, setAnswer, known = null, onSent }: Props) {
                   </button>
                   <SlowSendNote sending={sending} />
 
-                  <p className="flex items-center justify-center gap-1.5 text-center text-xs text-white/60">
+                  <p className="flex items-center justify-center gap-1.5 text-center text-sm text-white/60">
                     <Lock className="h-3.5 w-3.5 shrink-0 text-gold-300/80" />
                     {cpContact.note.replace('🔒 ', '')}
                   </p>
-                  <div className="flex items-center justify-center gap-1.5 text-xs text-gold-300/90">
+                  <div className="flex items-center justify-center gap-1.5 text-sm text-gold-300/90">
                     <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-400" />
                     <span>
                       <span className="font-semibold">{googleReviews.rating}</span> · {googleReviews.count}{' '}

@@ -201,7 +201,7 @@ export function Realizacje() {
                 </button>
               ))}
             </div>
-            <span className="text-xs text-white/60 md:hidden">przesuń w bok</span>
+            <span className="text-sm text-white/60 md:hidden">przesuń w bok</span>
             <button
               type="button"
               onClick={() => idzDo(aktywna + 1)}

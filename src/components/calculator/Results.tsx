@@ -138,7 +138,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             <p className="mt-1 font-display text-3xl font-extrabold text-gradient">
               <CountUp to={result.annualSavings} suffix={' zł'} />
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-white/60">
+            <p className="mt-1 text-sm leading-relaxed text-white/60">
               {formatZl(result.billSavings)} niższy rachunek
               {result.tariffGain > 0 && <> + {formatZl(result.tariffGain)} z taryfy dynamicznej</>}
             </p>
@@ -156,7 +156,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             <p className="mt-1 font-display text-3xl font-extrabold text-white">
               <CountUp to={result.paybackYears} decimals={1} suffix=" lat" />
             </p>
-            <p className="mt-1 text-xs text-emerald-300/80">
+            <p className="mt-1 text-sm text-emerald-300/80">
               {result.subsidy > 0 ? 'z dotacją na magazyn energii' : 'bez dotacji'}
             </p>
           </div>
@@ -171,7 +171,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             <p className="mt-1 font-display text-3xl font-extrabold text-white">
               <CountUp to={result.co2PerYear} suffix=" kg" />
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-sm text-white/60">
               ~{formatNumber(Math.round(result.co2Over20y / 1000))} ton w 20 lat
             </p>
           </div>
@@ -221,7 +221,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
         <div className="card flex items-center justify-between gap-2 p-4 sm:p-6">
           <div>
             <p className="text-sm text-white/70">Autokonsumpcja</p>
-            <p className="text-xs text-white/60">udział własnej energii</p>
+            <p className="text-sm text-white/60">udział własnej energii</p>
           </div>
           <Ring value={result.selfConsumption} />
         </div>
@@ -239,13 +239,13 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             {/* Telefon: kwoty jedna pod drugą — w dwóch kolumnach sześciocyfrowe były ucinane */}
             <div className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-4">
               <div className="flex items-baseline justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:block sm:p-4">
-                <p className="text-xs text-white/65">W ciągu 10 lat</p>
+                <p className="text-sm text-white/65">W ciągu 10 lat</p>
                 <p className="whitespace-nowrap font-display text-2xl font-extrabold text-gradient sm:mt-1">
                   <CountUp to={result.savings10y} suffix={' zł'} />
                 </p>
               </div>
               <div className="flex items-baseline justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:block sm:p-4">
-                <p className="text-xs text-white/65">W ciągu 20 lat</p>
+                <p className="text-sm text-white/65">W ciągu 20 lat</p>
                 <p className="whitespace-nowrap font-display text-2xl font-extrabold text-gradient sm:mt-1">
                   <CountUp to={result.savings20y} suffix={' zł'} />
                 </p>
@@ -265,7 +265,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           <div>
             <p className="text-sm text-white/70">Dofinansowanie</p>
             <p className="font-display text-2xl font-bold text-emerald-300">{formatPLN(result.subsidy)}</p>
-            <p className="mt-0.5 text-xs text-white/60">
+            <p className="mt-0.5 text-sm text-white/60">
               {result.subsidy > 0
                 ? `program „${SUBSIDY_PROGRAM}”, 30% kosztów magazynu`
                 : `program „${SUBSIDY_PROGRAM}” nie obejmuje tego wariantu`}

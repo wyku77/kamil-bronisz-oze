@@ -393,7 +393,7 @@ export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
                       {sending ? 'Wysyłam…' : cpQuiz.submit}
                     </button>
                     <SlowSendNote sending={sending} />
-                    <p className="flex items-center justify-center gap-1.5 text-center text-xs text-white/60">
+                    <p className="flex items-center justify-center gap-1.5 text-center text-sm text-white/60">
                       <Lock className="h-3.5 w-3.5 shrink-0 text-gold-300/80" />
                       {cpQuiz.note.replace('🔒 ', '')}
                     </p>

@@ -94,10 +94,10 @@ export function Testimonials() {
               <span className="font-display text-2xl font-bold text-white">{googleReviews.rating}</span>
               <Stars rating={5} />
             </div>
-            <p className="text-xs text-white/70">
+            <p className="text-sm text-white/70">
               <span className="font-semibold text-white/80">{googleReviews.count}</span> {googleReviews.note}
             </p>
-            <p className="mt-0.5 text-xs text-white/60">{googleReviews.attribution}</p>
+            <p className="mt-0.5 text-sm text-white/60">{googleReviews.attribution}</p>
           </div>
           <a
             href={googleReviews.url}
@@ -111,7 +111,7 @@ export function Testimonials() {
         </Reveal>
 
         {/* Lokalny dowód społeczny (statyczny, prawdziwy) */}
-        <Reveal className="mt-3 flex items-start gap-2 text-xs text-white/70 sm:items-center sm:justify-center lg:justify-start">
+        <Reveal className="mt-3 flex items-start gap-2 text-sm text-white/70 sm:items-center sm:justify-center lg:justify-start">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-300" />
           {googleReviews.local}
         </Reveal>
@@ -175,7 +175,7 @@ export function Testimonials() {
                 </button>
               ))}
             </div>
-            <span className="text-xs text-white/60 md:hidden">przesuń w bok</span>
+            <span className="text-sm text-white/60 md:hidden">przesuń w bok</span>
             <button
               type="button"
               onClick={() => idzDo(aktywna + 1)}
@@ -188,7 +188,7 @@ export function Testimonials() {
           </div>
 
           {/* Obowiązek informacyjny (Omnibus): skąd pochodzą opinie i jak je weryfikuję */}
-          <p className="mx-auto mt-4 flex max-w-2xl items-start justify-center gap-2 text-xs sm:mt-6 sm:text-center leading-relaxed text-white/55">
+          <p className="mx-auto mt-4 flex max-w-2xl items-start justify-center gap-2 text-sm sm:mt-6 sm:text-center leading-relaxed text-white/55">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300/80" />
             <span>{testimonials.verification}</span>
           </p>

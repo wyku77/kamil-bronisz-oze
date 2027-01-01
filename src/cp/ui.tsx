@@ -53,7 +53,7 @@ export function GoogleRating({ note, label }: { note: string; label: string }) {
             <span className="font-display text-2xl font-bold text-white">{googleReviews.rating}</span>
             <Stars rating={5} />
           </div>
-          <p className="text-xs text-white/70">
+          <p className="text-sm text-white/70">
             <span className="font-semibold text-white/80">{googleReviews.count}</span> {googleReviews.note}
           </p>
         </div>
@@ -67,7 +67,7 @@ export function GoogleRating({ note, label }: { note: string; label: string }) {
           {googleReviews.cta}
         </a>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-white/60">{note}</p>
+      <p className="mt-3 text-sm leading-relaxed text-white/60">{note}</p>
       <a
         href={googleReviews.url}
         target="_blank"

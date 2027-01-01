@@ -25,7 +25,7 @@ export function SavingsChart({ data, paybackYear }: SavingsChartProps) {
           return (
             <div key={d.year} className="group relative flex h-full flex-1 flex-col items-center justify-end">
               {/* Tooltip */}
-              <div className="pointer-events-none absolute -top-9 z-10 whitespace-nowrap rounded-lg border border-white/15 bg-ink-800 px-2 py-1 text-xs font-medium text-white opacity-0 shadow-card transition-opacity group-hover:opacity-100">
+              <div className="pointer-events-none absolute -top-9 z-10 whitespace-nowrap rounded-lg border border-white/15 bg-ink-800 px-2 py-1 text-sm font-medium text-white opacity-0 shadow-card transition-opacity group-hover:opacity-100">
                 Rok {d.year}: {formatPLN(d.value)}
               </div>
               <motion.div
@@ -53,7 +53,7 @@ export function SavingsChart({ data, paybackYear }: SavingsChartProps) {
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-white/70">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-sm text-white/70">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-t from-gold-600 to-gold-300" />
           Skumulowane oszczędności

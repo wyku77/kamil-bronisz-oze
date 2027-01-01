@@ -106,7 +106,7 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
             Miesięczny rachunek za prąd
           </label>
           <span className="font-display text-lg font-bold text-gold-300">
-            {formatNumber(value.monthlyBill)} zł
+            {formatZl(value.monthlyBill)}
           </span>
         </div>
         {/* Przyciski ± przy suwaku: palcem trudno trafić suwakiem w dokładną kwotę */}
@@ -127,7 +127,7 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
             max={bill.max}
             step={bill.step}
             value={value.monthlyBill}
-            aria-valuetext={`${formatNumber(value.monthlyBill)} zł`}
+            aria-valuetext={`${formatZl(value.monthlyBill)}`}
             onChange={(e) => set('monthlyBill', Number(e.target.value))}
             className="range min-w-0 flex-1"
           />
@@ -246,7 +246,7 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
         Oblicz oszczędności
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
       </button>
-      <p className="text-center text-xs text-white/60">
+      <p className="text-center text-sm text-white/60">
         Wyniki są orientacyjne. Dokładne wyliczenie przygotuję podczas bezpłatnej analizy.
       </p>
     </form>

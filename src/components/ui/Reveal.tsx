@@ -1,14 +1,13 @@
-import { motion, useReducedMotion, type Variants } from 'framer-motion'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode, type Ref } from 'react'
 
 type Direction = 'up' | 'down' | 'left' | 'right' | 'none'
 
-const offset: Record<Direction, { x: number; y: number }> = {
-  up: { x: 0, y: 28 },
-  down: { x: 0, y: -28 },
-  left: { x: 40, y: 0 },
-  right: { x: -40, y: 0 },
-  none: { x: 0, y: 0 },
+const offset: Record<Direction, string> = {
+  up: 'translateY(28px)',
+  down: 'translateY(-28px)',
+  left: 'translateX(40px)',
+  right: 'translateX(-40px)',
+  none: 'none',
 }
 
 type RevealProps = {
@@ -19,34 +18,58 @@ type RevealProps = {
   as?: 'div' | 'section' | 'li' | 'article'
 }
 
+/** Ile px przed wjechaniem na ekran zaczyna się animacja — przy szybkim przewijaniu nie widać pustych miejsc. */
+const ZAPAS = 120
+
 /**
- * Lekki wrapper animujący wejście elementu przy przewijaniu (scroll reveal).
- * Respektuje preferencję prefers-reduced-motion (Framer Motion robi to automatycznie).
+ * Animacja wejścia przy przewijaniu. Treść jest domyślnie widoczna, a ukrywamy na chwilę tylko to, co leży
+ * POD ekranem. Wcześniej każdy element startował jako niewidoczny: po uruchomieniu strony gotowy już tekst
+ * znikał klientowi sprzed oczu i wracał.
  */
 export function Reveal({ children, className, delay = 0, direction = 'up', as = 'div' }: RevealProps) {
-  // Reduced-motion: bez przesunięć (x/y = 0) i treść od razu widoczna (opacity 1),
-  // niezależnie od tego, czy whileInView/IntersectionObserver zdąży zadziałać.
-  // To eliminuje też poziome wyjście poza ekran (x: ±40) na mobile.
-  const reduce = useReducedMotion()
-  const { x, y } = reduce ? { x: 0, y: 0 } : offset[direction]
+  const ref = useRef<HTMLElement>(null)
 
-  const variants: Variants = {
-    hidden: { opacity: reduce ? 1 : 0, x, y },
-    show: { opacity: 1, x: 0, y: 0 },
-  }
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window) || !el.animate) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-  const MotionTag = motion[as] as typeof motion.div
+    let hidden = false
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!hidden) {
+          const { top, left, right } = entry.boundingClientRect
+          const below = top > window.innerHeight + ZAPAS && right > 0 && left < window.innerWidth
+          if (!below) return observer.disconnect()
+          hidden = true
+          el.style.opacity = '0'
+          return
+        }
+        if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return
+        observer.disconnect()
+        el.style.opacity = ''
+        if (entry.isIntersecting)
+          el.animate(
+            [
+              { opacity: 0, transform: offset[direction] },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 650, delay: delay * 1000, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+          )
+      },
+      { rootMargin: `0px 0px ${ZAPAS}px 0px` },
+    )
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      el.style.opacity = ''
+    }
+  }, [delay, direction])
 
+  const Tag = as as 'div'
   return (
-    <MotionTag
-      className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: '-60px' }}
-      variants={variants}
-      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <Tag ref={ref as Ref<HTMLDivElement>} className={className}>
       {children}
-    </MotionTag>
+    </Tag>
   )
 }

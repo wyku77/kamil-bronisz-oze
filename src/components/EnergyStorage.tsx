@@ -53,14 +53,14 @@ function TariffChart() {
           )
         })}
       </div>
-      <div className="mt-2 flex justify-between text-xs text-white/60">
+      <div className="mt-2 flex justify-between text-sm text-white/60">
         <span>00:00</span>
         <span>06:00</span>
         <span>12:00</span>
         <span>18:00</span>
         <span>23:00</span>
       </div>
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-white/65">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/65">
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-sm bg-emerald-400/80" /> {energyStorage.tariff.chargeLabel}
         </span>
@@ -105,21 +105,21 @@ export function EnergyStorage() {
             </p>
             <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 sm:mt-6 sm:items-center sm:gap-3">
               <div className="rounded-2xl border border-white/10 bg-white/[0.02] px-2 py-4 text-center sm:p-5">
-                <p className="grid min-h-8 place-items-center text-xs text-white/70 sm:min-h-0">{energyStorage.miniCase.before.label}</p>
+                <p className="grid min-h-8 place-items-center text-sm text-white/70 sm:min-h-0">{energyStorage.miniCase.before.label}</p>
                 <p className="mt-3 font-display text-3xl font-bold text-white/70">{energyStorage.miniCase.before.self}</p>
-                <p className="text-xs text-white/65">{energyStorage.miniCase.before.selfLabel}</p>
+                <p className="text-sm text-white/65">{energyStorage.miniCase.before.selfLabel}</p>
                 <p className="mt-3 font-display text-xl font-bold text-white/70">{energyStorage.miniCase.before.bill}</p>
-                <p className="text-xs text-white/65">{energyStorage.miniCase.before.billLabel}</p>
+                <p className="text-sm text-white/65">{energyStorage.miniCase.before.billLabel}</p>
               </div>
               <div className="grid place-items-center text-gold-300">
                 <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <div className="rounded-2xl border border-gold-400/30 bg-gold-400/10 px-2 py-4 text-center sm:p-5">
-                <p className="grid min-h-8 place-items-center text-xs text-gold-200/90 sm:min-h-0">{energyStorage.miniCase.after.label}</p>
+                <p className="grid min-h-8 place-items-center text-sm text-gold-200/90 sm:min-h-0">{energyStorage.miniCase.after.label}</p>
                 <p className="mt-3 font-display text-3xl font-extrabold text-gradient">{energyStorage.miniCase.after.self}</p>
-                <p className="text-xs text-white/60">{energyStorage.miniCase.after.selfLabel}</p>
+                <p className="text-sm text-white/60">{energyStorage.miniCase.after.selfLabel}</p>
                 <p className="mt-3 font-display text-xl font-extrabold text-gradient">{energyStorage.miniCase.after.bill}</p>
-                <p className="text-xs text-white/60">{energyStorage.miniCase.after.billLabel}</p>
+                <p className="text-sm text-white/60">{energyStorage.miniCase.after.billLabel}</p>
               </div>
             </div>
           </div>
@@ -141,7 +141,7 @@ export function EnergyStorage() {
             Policz swój wariant z magazynem
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>
-          <p className="mt-3 text-xs text-white/55">Bezpłatnie, bez zobowiązań — wynik w 60 sekund.</p>
+          <p className="mt-3 text-sm text-white/55">Bezpłatnie, bez zobowiązań — wynik w 60 sekund.</p>
         </Reveal>
       </div>
     </section>

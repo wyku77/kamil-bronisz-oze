@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Leaf, Menu, Phone, X, type LucideIcon } from 'lucide-react'
 import { nav, site } from '../data/content'
@@ -14,7 +14,7 @@ type NavbarProps = {
   mobileItems?: NavItem[]
   /** Złota plakietka z odnośnikiem do drugiej strony (Czyste Powietrze ⇄ magazyny energii). */
   pill?: { href: string; label: string; mobileLabel: string; icon: LucideIcon; track: string }
-  /** Dokąd prowadzi „Bezpłatna analiza". */
+  /** Dokąd prowadzi „Bezpłatna analiza" w pasku na komputerze. */
   ctaHref?: string
   logoHref?: string
 }
@@ -40,11 +40,30 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Zablokuj scroll tła, gdy menu mobilne otwarte
+  const menuRef = useRef<HTMLDivElement>(null)
+  const openButtonRef = useRef<HTMLButtonElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+  /** Krzyżyk, tło i Esc: klawiatura wraca na przycisk menu. Po kliknięciu linku — nie, bo klient idzie do sekcji. */
+  const closeAndReturn = () => {
+    setOpen(false)
+    requestAnimationFrame(() => openButtonRef.current?.focus({ preventScroll: true }))
+  }
+
+  // Otwarte menu: strona pod spodem stoi i jest niedostępna dla klawiatury i czytnika ekranu, Esc zamyka.
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    document.body.style.overflow = 'hidden'
+    closeButtonRef.current?.focus({ preventScroll: true })
+    // „inert" przez setAttribute, bo React 18 nie zna tego atrybutu
+    const rest = [...(menuRef.current?.parentElement?.children ?? [])].filter((el) => el !== menuRef.current)
+    rest.forEach((el) => el.setAttribute('inert', ''))
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeAndReturn()
+    window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
+      rest.forEach((el) => el.removeAttribute('inert'))
+      window.removeEventListener('keydown', onKey)
     }
   }, [open])
 
@@ -99,10 +118,14 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
         </div>
 
         <button
+          ref={openButtonRef}
           type="button"
           onClick={() => setOpen(true)}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 text-white xl:hidden"
           aria-label="Otwórz menu"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-controls={open ? 'menu-mobilne' : undefined}
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -113,12 +136,17 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
+            id="menu-mobilne"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[60] xl:hidden"
           >
-            <div className="absolute inset-0 bg-ink-950/90" onClick={() => setOpen(false)} />
+            <div className="absolute inset-0 bg-ink-950/90" onClick={closeAndReturn} />
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
@@ -130,8 +158,9 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
                 {/* compact: z podpisem logo ściskało przycisk „X" do 20 px i spychało go na krawędź */}
                 <Logo href={logoHref} compact />
                 <button
+                  ref={closeButtonRef}
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={closeAndReturn}
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 text-white"
                   aria-label="Zamknij menu"
                 >
@@ -139,7 +168,7 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
                 </button>
               </div>
 
-              <div className="mb-6 mt-8 flex flex-col gap-1">
+              <nav aria-label="Sekcje strony" className="mb-6 mt-8 flex flex-col gap-1">
                 <a
                   href={pill.href}
                   onClick={() => setOpen(false)}
@@ -157,14 +186,14 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
                     {item.label}
                   </a>
                 ))}
-              </div>
+              </nav>
 
               <div className="mt-auto flex flex-col gap-3 border-t border-white/10 pt-6">
                 <a href={site.phoneHref} className="flex min-h-11 items-center gap-2 font-semibold text-white">
                   <Phone className="h-4 w-4 text-gold-400" />
                   {site.phone}
                 </a>
-                <a href={ctaHref} onClick={() => setOpen(false)} className="btn-primary w-full">
+                <a href="#zostaw-numer" onClick={() => setOpen(false)} className="btn-primary w-full">
                   Umów bezpłatną analizę
                 </a>
               </div>

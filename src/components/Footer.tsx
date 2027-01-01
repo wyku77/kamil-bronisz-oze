@@ -111,7 +111,7 @@ export function Footer({
           </div>
         </div>
 
-        <p className="mt-10 border-t border-white/10 pt-6 text-xs leading-relaxed text-white/45">
+        <p className="mt-10 border-t border-white/10 pt-6 text-sm leading-relaxed text-white/45">
           <span className="font-medium text-white/60">Obszar działania:</span>{' '}
           {serviceArea.cities.join(' · ')} — całe województwo lubelskie. Analiza online w całej Polsce.
           <br />
@@ -133,7 +133,7 @@ export function Footer({
           )}
         </p>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/60 sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/60 sm:flex-row">
           <p>
             © {year} {site.name} — {site.role}.
           </p>

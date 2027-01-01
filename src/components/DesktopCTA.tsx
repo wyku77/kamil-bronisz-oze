@@ -35,7 +35,7 @@ export function DesktopCTA() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-center gap-2.5 rounded-full border border-white/10 bg-ink-900/90 py-1.5 pl-4 pr-1.5 shadow-card backdrop-blur"
           >
-            <p className="text-xs text-white/75">
+            <p className="text-sm text-white/75">
               <span className="font-semibold text-gold-300">★ {googleReviews.rating}</span>
               <span className="mx-1.5 text-white/30" aria-hidden>
                 •
@@ -45,14 +45,14 @@ export function DesktopCTA() {
             <a
               href={site.phoneHref}
               onClick={() => track.ctaClick('desktopbar_call')}
-              className="btn-ghost !px-3 !py-1.5 !text-xs"
+              className="btn-ghost !px-3 !py-1.5 !text-sm"
             >
               <Phone className="h-3.5 w-3.5" /> Zadzwoń
             </a>
             <a
               href="#zostaw-numer"
               onClick={() => track.ctaClick('desktopbar_leadform')}
-              className="btn-primary !px-3 !py-1.5 !text-xs"
+              className="btn-primary !px-3 !py-1.5 !text-sm"
             >
               Zostaw numer
             </a>

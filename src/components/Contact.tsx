@@ -51,7 +51,7 @@ function ChecklistTeaser({ className = '' }: { className?: string }) {
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-gold-300">{leadMagnet.eyebrow}</p>
         <p className="mt-1 font-display text-sm font-bold leading-snug text-white lg:text-lg">{leadMagnet.title}</p>
-        <p className="mt-1 text-xs leading-relaxed text-white/70 lg:mt-2 lg:text-sm">{leadMagnet.lead}</p>
+        <p className="mt-1 text-sm leading-relaxed text-white/70 lg:mt-2">{leadMagnet.lead}</p>
       </div>
     </div>
   )
@@ -481,8 +481,8 @@ export function Contact({ known = null, onSent }: ContactProps = {}) {
                   </button>
                   <SlowSendNote sending={sending} />
 
-                  <p className="text-center text-xs text-white/60">{leadMicrocopy}</p>
-                  <div className="flex items-center justify-center gap-1.5 text-xs text-gold-300/90">
+                  <p className="text-center text-sm text-white/60">{leadMicrocopy}</p>
+                  <div className="flex items-center justify-center gap-1.5 text-sm text-gold-300/90">
                     <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-400" />
                     <span>
                       <span className="font-semibold">{googleReviews.rating}</span> · {googleReviews.count}{' '}

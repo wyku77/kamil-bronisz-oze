@@ -9,6 +9,9 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   build: {
+    // Logotypy zawsze jako osobne pliki. Vite domyślnie wkleja obrazki do 4 KB prosto w kod strony —
+    // wtedy telefon pobierałby też białe wersje, których nie pokazuje (patrz Brands.tsx).
+    assetsInlineLimit: (file) => (/assets\/(marki|producenci)\//.test(file) ? false : undefined),
     // Dwie strony w jednej aplikacji: strona główna (magazyny energii) i podstrona Czyste Powietrze.
     // Wspólne komponenty (nawigacja, stopka, formularze) trafiają do wspólnego pliku JS.
     rollupOptions: {

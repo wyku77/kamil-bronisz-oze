@@ -131,7 +131,7 @@ export function ExitIntent() {
                   <button
                     type="button"
                     onClick={close}
-                    className="w-full text-center text-xs text-white/60 transition-colors hover:text-white/70"
+                    className="w-full text-center text-sm text-white/60 transition-colors hover:text-white/70"
                   >
                     {exitIntent.dismiss}
                   </button>

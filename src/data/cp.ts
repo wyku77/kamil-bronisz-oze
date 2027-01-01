@@ -12,19 +12,19 @@ import heroPo2000 from '../assets/grafiki/cp/hero-realizacja-po-2000.webp'
 import heroPrzed240 from '../assets/grafiki/cp/hero-realizacja-przed-240.webp'
 import heroPrzed400 from '../assets/grafiki/cp/hero-realizacja-przed-400.webp'
 
-// Logotypy producentów — białe + kolorowe (grafiki-ai/logotypy-biale.mjs src/assets/producenci)
-import pPanasonic from '../assets/producenci/biale/panasonic.png'
-import pMidea from '../assets/producenci/biale/midea.png'
-import pFerroli from '../assets/producenci/biale/ferroli.png'
-import pPereko from '../assets/producenci/biale/pereko.png'
-import pKfa from '../assets/producenci/biale/kfa-armatura.png'
-import pWalendowscy from '../assets/producenci/biale/walendowscy.png'
-import pPanasonicK from '../assets/producenci/kolor/panasonic.png'
-import pMideaK from '../assets/producenci/kolor/midea.png'
-import pFerroliK from '../assets/producenci/kolor/ferroli.png'
-import pPerekoK from '../assets/producenci/kolor/pereko.png'
-import pKfaK from '../assets/producenci/kolor/kfa-armatura.png'
-import pWalendowscyK from '../assets/producenci/kolor/walendowscy.png'
+// Logotypy producentów — białe + kolorowe (.webp w 2× rozmiaru na ekranie; .png obok to większe źródła)
+import pPanasonic from '../assets/producenci/biale/panasonic.webp'
+import pMidea from '../assets/producenci/biale/midea.webp'
+import pFerroli from '../assets/producenci/biale/ferroli.webp'
+import pPereko from '../assets/producenci/biale/pereko.webp'
+import pKfa from '../assets/producenci/biale/kfa-armatura.webp'
+import pWalendowscy from '../assets/producenci/biale/walendowscy.webp'
+import pPanasonicK from '../assets/producenci/kolor/panasonic.webp'
+import pMideaK from '../assets/producenci/kolor/midea.webp'
+import pFerroliK from '../assets/producenci/kolor/ferroli.webp'
+import pPerekoK from '../assets/producenci/kolor/pereko.webp'
+import pKfaK from '../assets/producenci/kolor/kfa-armatura.webp'
+import pWalendowscyK from '../assets/producenci/kolor/walendowscy.webp'
 
 import type { CpAnswers } from '../lib/leads'
 
@@ -92,12 +92,12 @@ export const cpHero = {
 export const cpProducers = {
   label: 'Dobieram sprawdzony sprzęt renomowanych producentów',
   items: [
-    { src: pPanasonic, color: pPanasonicK, alt: 'Panasonic', h: 20 },
-    { src: pMidea, color: pMideaK, alt: 'Midea', h: 30 },
-    { src: pFerroli, color: pFerroliK, alt: 'Ferroli', h: 30 },
-    { src: pPereko, color: pPerekoK, alt: 'Pereko', h: 19 },
-    { src: pKfa, color: pKfaK, alt: 'KFA Armatura', h: 26 },
-    { src: pWalendowscy, color: pWalendowscyK, alt: 'Walendowscy', h: 36 },
+    { src: pPanasonic, color: pPanasonicK, alt: 'Panasonic', h: 20, w: 131 },
+    { src: pMidea, color: pMideaK, alt: 'Midea', h: 30, w: 74 },
+    { src: pFerroli, color: pFerroliK, alt: 'Ferroli', h: 30, w: 61 },
+    { src: pPereko, color: pPerekoK, alt: 'Pereko', h: 19, w: 120 },
+    { src: pKfa, color: pKfaK, alt: 'KFA Armatura', h: 26, w: 93 },
+    { src: pWalendowscy, color: pWalendowscyK, alt: 'Walendowscy', h: 36, w: 44 },
   ],
 }
 
