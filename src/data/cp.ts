@@ -164,13 +164,13 @@ export const cpQuiz = {
     },
     {
       key: 'income',
-      label: 'Jaki jest średni miesięczny dochód na osobę w Twoim domu?',
-      hint: 'Od dochodu zależy poziom dotacji. Nie masz pewności, którą kwotę wziąć? Wybierz „Nie wiem”, ustalimy to razem.',
+      label: 'Jaki jest średni miesięczny dochód „na rękę” na osobę w Twoim domu?',
+      hint: 'Od dochodu zależy poziom dotacji. Nie masz pewności? Wybierz „Nie wiem”, ustalimy to razem.',
       options: [
         { v: 'do1300', label: 'Do 1 300 zł', sub: 'do 1 800 zł, gdy mieszka jedna osoba' },
         { v: 'do2250', label: 'Do 2 250 zł', sub: 'do 3 150 zł, gdy mieszka jedna osoba' },
-        { v: 'do135tys', label: 'Więcej', sub: 'ale zarabiam do 135 000 zł rocznie' },
-        { v: 'ponad135tys', label: 'Więcej', sub: 'i zarabiam ponad 135 000 zł rocznie' },
+        { v: 'do135tys', label: 'Więcej', sub: 'ale w rocznym PIT mam do 135 000 zł dochodu' },
+        { v: 'ponad135tys', label: 'Więcej', sub: 'i w rocznym PIT mam ponad 135 000 zł dochodu' },
         { v: 'niewiem', label: 'Nie wiem albo wolę nie podawać' },
       ],
     },
@@ -272,9 +272,9 @@ export const cpLevels = {
   lead: 'Dotacja pokrywa **40–100% kosztów netto**, w granicach limitów kwotowych programu. VAT płacisz z własnych pieniędzy.',
   columns: ['Poziom', 'Dochód', 'Dotacja'],
   rows: [
-    { img: g('ikona-poziom-podstawowy.webp'), tag: 'Podstawowy', income: 'do 135 000 zł rocznie', extra: 'dochód osoby, która składa wniosek', amt: 'do 40%' },
-    { img: g('ikona-poziom-podwyzszony.webp'), tag: 'Podwyższony', income: 'do 2 250 zł na osobę miesięcznie', extra: 'do 3 150 zł, gdy mieszka jedna osoba', amt: 'do 70%' },
-    { img: g('ikona-poziom-najwyzszy.webp'), tag: 'Najwyższy', income: 'do 1 300 zł na osobę miesięcznie', extra: 'do 1 800 zł, gdy mieszka jedna osoba; tylko domy, które potrzebują na ogrzewanie ponad 140 kWh/m² rocznie', amt: 'do 100%' },
+    { img: g('ikona-poziom-podstawowy.webp'), tag: 'Podstawowy', income: 'do 135 000 zł rocznie', extra: 'dochód z PIT osoby, która składa wniosek', amt: 'do 40%' },
+    { img: g('ikona-poziom-podwyzszony.webp'), tag: 'Podwyższony', income: 'do 2 250 zł „na rękę” na osobę miesięcznie', extra: 'do 3 150 zł, gdy mieszka jedna osoba', amt: 'do 70%' },
+    { img: g('ikona-poziom-najwyzszy.webp'), tag: 'Najwyższy', income: 'do 1 300 zł „na rękę” na osobę miesięcznie', extra: 'do 1 800 zł, gdy mieszka jedna osoba; tylko domy, które potrzebują na ogrzewanie ponad 140 kWh/m² rocznie', amt: 'do 100%' },
   ],
   note: 'Zasady od 20 lipca 2026 r. Dochód na osobę potwierdza zaświadczenie z gminy. Przed wnioskiem sprawdzam, czy nic się nie zmieniło, i **liczę konkretną kwotę w złotówkach** dla Twojego zakresu prac.',
   deadline: {

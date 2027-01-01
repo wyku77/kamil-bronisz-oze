@@ -106,7 +106,7 @@ export function wynikDla(a: CpAnswers): Wynik {
       ton: 'nie',
       tytul: 'Dochód jest powyżej progu programu',
       punkty: [
-        'Osoba, która składa wniosek, może zarabiać **najwyżej 135 000 zł rocznie**.',
+        'Osoba, która składa wniosek, może mieć **najwyżej 135 000 zł dochodu rocznie** (według PIT).',
         'Dom ma drugiego właściciela z niższym dochodem? Zostaw numer, sprawdzę, czy może złożyć wniosek.',
       ],
     }
