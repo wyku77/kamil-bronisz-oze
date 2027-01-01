@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, Lock, Mail, MessageCircle, Phone, Star } from 'lucide-react'
 import { about, googleReviews, site } from '../data/content'
 import { cpContact, cpQuiz } from '../data/cp'
@@ -29,6 +29,21 @@ export function CpContact({ answers, setAnswer }: Props) {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
+  const dziekujeRef = useRef<HTMLDivElement>(null)
+  const bladRef = useRef<HTMLDivElement>(null)
+
+  // Podziękowanie jest niższe niż formularz — bez przewinięcia na telefonie zostawało nad ekranem.
+  useEffect(() => {
+    if (!sent) return
+    dziekujeRef.current?.focus({ preventScroll: true })
+    dziekujeRef.current?.scrollIntoView({ block: 'center' })
+  }, [sent])
+  useEffect(() => {
+    if (failed) bladRef.current?.scrollIntoView({ block: 'center' })
+  }, [failed])
+
+  // Gdy klient zaczął quiz, jego odpowiedzi idą razem ze zgłoszeniem — mówimy o tym w zgodzie.
+  const zQuizem = Object.entries(answers).some(([klucz, v]) => klucz !== 'when' && v)
 
   const send = async () => {
     setSending(true)
@@ -56,7 +71,7 @@ export function CpContact({ answers, setAnswer }: Props) {
     if (isBotSubmit(e.target)) return setSent(true)
     if (!name.trim()) return setError('Podaj imię.')
     if (phone.replace(/\D/g, '').length < 9) return setError('Podaj poprawny numer telefonu.')
-    if (!answers.when) return setError('Zaznacz, kiedy planujesz wymianę.')
+    if (!answers.when) return setError('Zaznacz, kiedy planujesz prace.')
     if (!consent) return setError('Zaznacz zgodę, żebym mógł oddzwonić.')
     setError(null)
     await send()
@@ -113,7 +128,7 @@ export function CpContact({ answers, setAnswer }: Props) {
               </span>
               <span className="min-w-0">
                 <span className="block text-sm text-white/65">Napisz e-mail</span>
-                <span className="block break-all font-medium">{site.email}</span>
+                <span className="block text-sm font-medium max-[340px]:text-xs sm:text-base">{site.email}</span>
               </span>
             </a>
 
@@ -137,7 +152,7 @@ export function CpContact({ answers, setAnswer }: Props) {
           <Reveal direction="left" className="order-1 lg:order-2">
             <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-sm sm:p-8">
               {sent ? (
-                <div className="flex min-h-[380px] flex-col items-center justify-center text-center" aria-live="polite">
+                <div ref={dziekujeRef} tabIndex={-1} className="flex min-h-[380px] flex-col items-center justify-center text-center outline-none">
                   <span className="grid h-16 w-16 place-items-center rounded-full bg-gold-400/20 text-gold-300">
                     <CheckCircle2 className="h-9 w-9" />
                   </span>
@@ -157,7 +172,7 @@ export function CpContact({ answers, setAnswer }: Props) {
 
                   <div>
                     <p className="field-label">{cpContact.whenLabel}*</p>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div role="group" aria-label={cpContact.whenLabel} className="grid gap-2 sm:grid-cols-2">
                       {whenOptions.map((o) => {
                         const active = answers.when === o.v
                         return (
@@ -217,13 +232,13 @@ export function CpContact({ answers, setAnswer }: Props) {
                   <label className="flex items-start gap-3 text-xs leading-relaxed text-white/70">
                     <input
                       type="checkbox"
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
+                      className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
                       checked={consent}
                       onChange={(e) => setConsent(e.target.checked)}
                     />
                     <span>
-                      Wyrażam zgodę na kontakt telefoniczny i przetwarzanie moich danych w celu przygotowania oferty,
-                      zgodnie z{' '}
+                      Wyrażam zgodę na kontakt telefoniczny i przetwarzanie moich danych
+                      {zQuizem ? ', w tym odpowiedzi z quizu,' : ''} w celu przygotowania oferty, zgodnie z{' '}
                       <a href="polityka-prywatnosci.html" className="text-gold-300 underline">
                         polityką prywatności
                       </a>
@@ -231,8 +246,16 @@ export function CpContact({ answers, setAnswer }: Props) {
                     </span>
                   </label>
 
-                  {error && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">{error}</p>}
-                  {failed && !error && <SendFailure source="czyste-powietrze-kontakt" onRetry={send} retrying={sending} />}
+                  {error && (
+                    <p role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">
+                      {error}
+                    </p>
+                  )}
+                  {failed && !error && (
+                    <div ref={bladRef}>
+                      <SendFailure source="czyste-powietrze-kontakt" onRetry={send} retrying={sending} />
+                    </div>
+                  )}
 
                   <button type="submit" disabled={sending} className="btn-primary w-full disabled:opacity-60">
                     {sending ? 'Wysyłam…' : cpContact.submit}

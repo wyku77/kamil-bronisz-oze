@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ClipboardCheck, Zap } from 'lucide-react'
 import { Navbar } from '../components/Navbar'
 import { Brands } from '../components/Brands'
@@ -9,24 +9,36 @@ import { ConsentBanner } from '../components/ConsentBanner'
 import { MobileCTA } from '../components/MobileCTA'
 import { DesktopCTA } from '../components/DesktopCTA'
 import { cpFaq, cpFooter, cpNav, cpProducers } from '../data/cp'
+import { przewinDoKotwicy } from '../lib/hashScroll'
 import type { CpAnswers } from '../lib/leads'
 import { CpHero } from './CpHero'
 import { Quiz } from './Quiz'
+import { zapiszOdpowiedz } from './quizLogic'
 import { Financing, Levels, CpProcess, Sources } from './Sections'
 import { Realizacje } from './Realizacje'
 import { CpAbout } from './CpAbout'
 import { CpContact } from './CpContact'
 
-const empty: CpAnswers = { owner: null, heat: null, insul: null, newsrc: null, when: null }
+const empty: CpAnswers = {
+  owner: null,
+  years: null,
+  heat: null,
+  boiler: null,
+  insul: null,
+  income: null,
+  newsrc: null,
+  when: null,
+}
 
 /**
  * Podstrona Czyste Powietrze — te same komponenty co strona główna (nawigacja, pasek marek, FAQ,
  * stopka, pasek kontaktu na telefonie, zgoda na cookies) + sekcje specyficzne dla programu.
  */
 export default function CpApp() {
+  useEffect(przewinDoKotwicy, [])
   // Odpowiedzi z quizu są wspólne z formularzem na dole strony (termin wymiany + kontekst leada).
   const [answers, setAnswers] = useState<CpAnswers>(empty)
-  const setAnswer = (key: keyof CpAnswers, value: string) => setAnswers((a) => ({ ...a, [key]: value }))
+  const setAnswer = (key: keyof CpAnswers, value: string) => setAnswers((a) => zapiszOdpowiedz(a, key, value))
 
   return (
     <>
@@ -52,11 +64,11 @@ export default function CpApp() {
         <CpHero />
         <Brands id="producenci" label={cpProducers.label} items={cpProducers.items} />
         <Quiz answers={answers} setAnswer={setAnswer} />
+        <Realizacje />
         <Financing />
         <Sources />
         <Levels />
         <CpProcess />
-        <Realizacje />
         <CpAbout />
         <FAQ data={cpFaq} />
         <CpContact answers={answers} setAnswer={setAnswer} />

@@ -1,6 +1,6 @@
 /**
  * Treść podstrony Czyste Powietrze (czyste-powietrze.html → src/cp/).
- * Teksty przeniesione 1:1 z dawnej statycznej podstrony public/czyste-powietrze.html.
+ * Zasady programu: wersja obowiązująca od 20.07.2026 i zmiany od 1.01.2027 (czystepowietrze.gov.pl).
  * FAQ musi zgadzać się z danymi strukturalnymi FAQPage w czyste-powietrze.html (<head>).
  */
 
@@ -26,6 +26,8 @@ import pPerekoK from '../assets/producenci/kolor/pereko.png'
 import pKfaK from '../assets/producenci/kolor/kfa-armatura.png'
 import pWalendowscyK from '../assets/producenci/kolor/walendowscy.png'
 
+import type { CpAnswers } from '../lib/leads'
+
 /** Grafiki z public/grafiki-czyste-powietrze/ (ścieżki względne — strona leży w katalogu głównym). */
 const g = (plik: string) => `grafiki-czyste-powietrze/${plik}`
 
@@ -34,37 +36,37 @@ export const cpWhatsappText =
 
 export const cpNav = {
   items: [
-    { label: 'Finansowanie', href: '#finansowanie' },
-    { label: 'Wymiana pieca', href: '#zrodla' },
     { label: 'Realizacje', href: '#realizacje' },
+    { label: 'Co dofinansują', href: '#finansowanie' },
+    { label: 'Poziomy dotacji', href: '#poziomy' },
     { label: 'FAQ', href: '#faq' },
     { label: 'Kontakt', href: '#kontakt' },
   ],
   mobileItems: [
     { label: 'Sprawdź, czy się łapiesz', href: '#kwalifikacja' },
+    { label: 'Realizacje', href: '#realizacje' },
     { label: 'Co możesz sfinansować', href: '#finansowanie' },
     { label: 'Na co wymienić piec', href: '#zrodla' },
-    { label: 'Poziomy dofinansowania', href: '#poziomy' },
-    { label: 'Realizacje', href: '#realizacje' },
+    { label: 'Poziomy dotacji', href: '#poziomy' },
     { label: 'Najczęstsze pytania', href: '#faq' },
     { label: 'Kontakt', href: '#kontakt' },
   ],
 }
 
 export const cpHero = {
-  badge: 'Czyste Powietrze 2026 · całe woj. lubelskie',
-  badgeShort: 'Czyste Powietrze · Lubelskie',
+  badge: 'Czyste Powietrze 2027 · całe woj. lubelskie',
+  badgeShort: 'Czyste Powietrze 2027',
   // Nagłówek bez zmian względem dawnej podstrony
   title: 'Program',
   titleAccent: 'Czyste Powietrze',
   titleEnd: '— wymiana starego pieca i termomodernizacja z dofinansowaniem',
   subtitle:
-    'Wymiana pieca bez stresu z formalnościami — od wniosku po wypłatę dotacji. Sprawdź w 20 sekund, czy się łapiesz.',
+    'Prowadzę Cię przez formalności krok po kroku — od audytu po wypłatę dotacji. Sprawdź w minutę, czy się kwalifikujesz.',
   primaryCta: 'Sprawdź, czy się kwalifikujesz',
-  trust: ['Całe województwo lubelskie', 'Formalności biorę na siebie', 'Łączę z PV i magazynem energii'],
+  trust: ['Całe województwo lubelskie', 'Formalności krok po kroku', 'Łączę z PV i magazynem energii'],
   person: {
     note: 'oddzwaniam osobiście',
-    company: 'Docieplenia i wymiany pieców realizuję z Begolden',
+    company: 'Doradzam w wyborze sprzętu, prace wykonuje Begolden',
   },
   image: {
     src: heroPo1440,
@@ -77,14 +79,14 @@ export const cpHero = {
     alt: 'Ten sam dom przed termomodernizacją: stara elewacja z płytek',
   },
   stats: [
-    { value: 100, prefix: 'do ', suffix: '%', label: 'kosztów pokrytych z dotacji' },
-    { value: 20, suffix: ' sek', label: 'i znasz wstępny wynik' },
+    { value: 100, prefix: '40–', suffix: '%', label: 'kosztów netto, zależnie od dochodu' },
+    { value: 1, suffix: ' min', label: 'i znasz wstępny wynik' },
     { value: 5, suffix: ' lat', label: 'doświadczenia w branży OZE' },
     { value: 1380, suffix: '', label: 'opinii Google firmy Begolden · 4,9 ★' },
   ],
   // Dłuższy opis programu — przeniesiony z pierwszego ekranu do sekcji „Co możesz sfinansować"
   programText:
-    'Czyste Powietrze to rządowy program dla właścicieli i współwłaścicieli domów jednorodzinnych. Dopłaca do wymiany starego „kopciucha" na nowoczesne źródło ciepła — **pompę ciepła, piec na pellet lub piec zgazowujący drewno** — a także do ocieplenia domu, wymiany okien i drzwi oraz wentylacji. Sprawdzę, czy się kwalifikujesz, dobiorę najlepsze rozwiązanie i poprowadzę Cię przez cały wniosek.',
+    'Czyste Powietrze to rządowy program dla właścicieli i współwłaścicieli domów jednorodzinnych. Dopłaca do wymiany starego „kopciucha” na **pompę ciepła, piec na pellet lub piec zgazowujący drewno**, a także do ocieplenia, okien, drzwi i wentylacji.',
 }
 
 export const cpProducers = {
@@ -100,33 +102,60 @@ export const cpProducers = {
 }
 
 // --- Quiz kwalifikacyjny (#kwalifikacja). Wartości `v` trafiają do leada — nie zmieniaj ich. ---
+// Które pytania zobaczy klient i jaki dostanie wynik: src/cp/quizLogic.ts.
+export type CpQuestion = {
+  key: Exclude<keyof CpAnswers, 'owner'>
+  label: string
+  hint: string
+  options: { v: string; label: string; sub?: string }[]
+}
+
 export const cpQuiz = {
-  eyebrow: 'Sprawdź w 20 sekund',
+  eyebrow: 'Sprawdź w minutę',
   title: 'Czy łapiesz się na Czyste Powietrze?',
-  lead: 'Odpowiedz na 5 krótkich pytań — od razu zobaczysz wstępny wynik. Dokładny poziom dofinansowania policzę dla Ciebie po krótkiej rozmowie.',
+  lead: 'Kilka krótkich pytań i od razu widzisz wstępny wynik: na co możesz dostać dotację i do ilu procent.',
+  startNote: 'Bezpłatnie i bez zobowiązań. Wynik zobaczysz bez podawania numeru.',
   questions: [
     {
-      key: 'owner',
-      label: 'Czy jesteś właścicielem lub współwłaścicielem domu jednorodzinnego?',
+      // „nie" ustawia w leadzie pole „wlasciciel" na „nie", każda inna odpowiedź na „tak" (CpApp.tsx)
+      key: 'years',
+      label: 'Od ilu lat jesteś właścicielem domu jednorodzinnego?',
+      hint: 'Współwłasność też się liczy.',
       options: [
-        { v: 'tak', label: 'Tak' },
-        { v: 'nie', label: 'Nie' },
+        { v: '3plus', label: '3 lata lub dłużej' },
+        { v: '1do3', label: 'Od roku do 3 lat' },
+        { v: 'ponizej1', label: 'Krócej niż rok' },
+        { v: 'spadek', label: 'Mam go ze spadku lub zasiedzenia' },
+        { v: 'nie', label: 'Nie jestem właścicielem' },
       ],
     },
     {
       key: 'heat',
       label: 'Czym teraz ogrzewasz dom?',
+      hint: '',
       options: [
-        { v: 'wegiel', label: 'Stary piec węglowy („kopciuch")' },
+        { v: 'wegiel', label: 'Piec na węgiel' },
+        { v: 'drewno', label: 'Piec lub kominek na drewno' },
         { v: 'gaz', label: 'Piec gazowy' },
-        { v: 'drewno', label: 'Piec / kominek na drewno' },
         { v: 'elektr', label: 'Ogrzewanie elektryczne' },
         { v: 'inne', label: 'Inne' },
       ],
     },
     {
+      // Tylko przy węglu i drewnie
+      key: 'boiler',
+      label: 'Jaką klasę ma ten piec?',
+      hint: 'Klasa jest na tabliczce znamionowej. Stare piece i zwykłe kominki zwykle jej nie mają.',
+      options: [
+        { v: 'ponizej5', label: 'Bez klasy albo poniżej 5 klasy' },
+        { v: 'klasa5', label: '5 klasa albo ekoprojekt' },
+        { v: 'niewiem', label: 'Nie wiem' },
+      ],
+    },
+    {
       key: 'insul',
       label: 'Czy Twój dom jest już ocieplony?',
+      hint: '',
       options: [
         { v: 'tak', label: 'Tak' },
         { v: 'czesc', label: 'Częściowo' },
@@ -134,8 +163,22 @@ export const cpQuiz = {
       ],
     },
     {
+      key: 'income',
+      label: 'Jaki jest średni miesięczny dochód na osobę w Twoim domu?',
+      hint: 'Od dochodu zależy poziom dotacji. Nie masz pewności, którą kwotę wziąć? Wybierz „Nie wiem”, ustalimy to razem.',
+      options: [
+        { v: 'do1300', label: 'Do 1 300 zł', sub: 'do 1 800 zł, gdy mieszka jedna osoba' },
+        { v: 'do2250', label: 'Do 2 250 zł', sub: 'do 3 150 zł, gdy mieszka jedna osoba' },
+        { v: 'do135tys', label: 'Więcej', sub: 'ale zarabiam do 135 000 zł rocznie' },
+        { v: 'ponad135tys', label: 'Więcej', sub: 'i zarabiam ponad 135 000 zł rocznie' },
+        { v: 'niewiem', label: 'Nie wiem albo wolę nie podawać' },
+      ],
+    },
+    {
+      // Nie pytamy, gdy dotacja na nowe źródło ciepła nie przysługuje (gaz, prąd, 5 klasa)
       key: 'newsrc',
       label: 'Jakie nowe źródło ciepła Cię interesuje?',
+      hint: '',
       options: [
         { v: 'pompa', label: 'Pompa ciepła' },
         { v: 'pellet', label: 'Piec peletowy' },
@@ -145,7 +188,8 @@ export const cpQuiz = {
     },
     {
       key: 'when',
-      label: 'Kiedy planujesz wymianę?',
+      label: 'Kiedy planujesz prace?',
+      hint: '',
       options: [
         { v: 'asap', label: 'Jak najszybciej' },
         { v: 'do3m', label: 'Do 3 miesięcy' },
@@ -153,99 +197,103 @@ export const cpQuiz = {
         { v: 'rozeznaje', label: 'Na razie się rozeznaję' },
       ],
     },
-  ] as const,
-  voivodeships: [
-    'dolnośląskie', 'kujawsko-pomorskie', 'lubelskie', 'lubuskie', 'łódzkie', 'małopolskie', 'mazowieckie', 'opolskie',
-    'podkarpackie', 'podlaskie', 'pomorskie', 'śląskie', 'świętokrzyskie', 'warmińsko-mazurskie', 'wielkopolskie',
-    'zachodniopomorskie',
-  ],
-  formTitle: 'Zostaw numer — oddzwonię i policzę Twój poziom dofinansowania.',
+  ] as CpQuestion[],
+  /** Strona dotyczy tylko woj. lubelskiego, więc formularz o nie nie pyta — wpisujemy je do leada. */
+  voivodeship: 'lubelskie',
+  resultNote: 'To wynik wstępny. O dotacji decyduje wojewódzki fundusz na podstawie audytu i dokumentów.',
+  /** Dopisek przy wyniku z poziomem dotacji. */
+  resultExclusion: 'Program nie obejmuje domów, dla których wniosek o pozwolenie na budowę złożono po 31 grudnia 2020 r.',
+  formTitle: 'Zostaw numer — oddzwonię i policzę Twoją dotację.',
+  /** Gdy wynik jest odmowny (brak własności, za wcześnie, za wysoki dochód), nie obiecujemy liczenia dotacji. */
+  formTitleCheck: 'Zostaw numer — oddzwonię i sprawdzę Twoją sytuację.',
   formSub: 'Bez zobowiązań. Krótka, konkretna rozmowa.',
-  submit: 'Oddzwońcie do mnie — policzcie moją dotację',
-  note: '🔒 Dane bezpieczne, zgodnie z RODO · oddzwaniam zwykle tego samego dnia',
+  submit: 'Poproszę o telefon',
+  note: '🔒 Dane bezpieczne, zgodnie z RODO · oddzwaniam osobiście',
   thanksTitle: 'Dziękuję! 📞',
   thanks: 'Mam Twój numer — oddzwonię i sprawdzimy Twój poziom dofinansowania w Czyste Powietrze. Do usłyszenia!',
+  thanksCheck: 'Mam Twój numer — oddzwonię i powiem wprost, czy i jak możesz skorzystać z programu. Do usłyszenia!',
 }
 
 export const cpFinancing = {
   eyebrow: 'Zakres dotacji',
   title: 'Co możesz sfinansować',
-  lead: 'Zakres dofinansowania zależy od wybranej ścieżki i poziomu dotacji.',
+  lead: 'Dotacja liczy się od kosztów netto, więc VAT płacisz z własnych pieniędzy. Zakres prac musi wynikać z audytu energetycznego.',
   items: [
-    { img: g('ikona-zrodlo-ciepla.webp'), title: 'Wymiana źródła ciepła', text: 'Wymiana starego „kopciucha" na nowoczesne ogrzewanie: pompę ciepła, piec na pellet lub piec zgazowujący drewno.' },
-    { img: g('ikona-ocieplenie.webp'), title: 'Ocieplenie domu', text: 'Docieplenie ścian, dachu, stropów i podłóg — niższe zużycie energii na ogrzewanie.' },
-    { img: g('ikona-okna-drzwi.webp'), title: 'Okna i drzwi', text: 'Wymiana stolarki okiennej i drzwiowej na energooszczędną.' },
-    { img: g('ikona-wentylacja.webp'), title: 'Wentylacja z rekuperacją', text: 'Odzysk ciepła z powietrza — komfort i dodatkowe oszczędności.' },
-    { img: g('ikona-co-cwu.webp'), title: 'Instalacja c.o. i c.w.u.', text: 'Modernizacja instalacji grzewczej i ciepłej wody użytkowej.' },
-    { img: g('ikona-audyt.webp'), title: 'Audyt energetyczny', text: 'W wybranych ścieżkach dofinansowany audyt, który wskazuje optymalny zakres prac.' },
+    { img: g('ikona-zrodlo-ciepla.webp'), title: 'Nowe źródło ciepła', text: 'Pompa ciepła, piec na pellet lub piec zgazowujący drewno, w miejsce starego pieca poniżej 5 klasy.' },
+    { img: g('ikona-ocieplenie.webp'), title: 'Ocieplenie domu', text: 'Ściany, dach, stropy i podłogi. Mniej energii na ogrzewanie.' },
+    { img: g('ikona-okna-drzwi.webp'), title: 'Okna, drzwi i bramy', text: 'Wymiana okien, drzwi i bram garażowych na energooszczędne.' },
+    { img: g('ikona-wentylacja.webp'), title: 'Wentylacja z rekuperacją', text: 'Odzysk ciepła z powietrza i świeże powietrze bez otwierania okien.' },
+    { img: g('ikona-co-cwu.webp'), title: 'Instalacja c.o. i c.w.u.', text: 'Modernizacja instalacji grzewczej i ciepłej wody.' },
+    { img: g('ikona-audyt.webp'), title: 'Audyt energetyczny', text: 'Obowiązkowy. To z niego wynika zakres prac, a jego koszt też można objąć dotacją.' },
   ],
 }
 
 export const cpSources = {
   eyebrow: 'Wymiana pieca',
   title: 'Na co wymienić stary piec?',
-  lead: 'Nie ma jednej dobrej drogi — dobieram źródło ciepła pod Twój dom, budżet i dostęp do paliwa. Oto trzy najczęstsze kierunki:',
+  lead: 'Nie ma jednej dobrej drogi. Doradzam w wyborze sprzętu pod Twój dom, budżet i dostęp do paliwa.',
   items: [
     {
       img: g('zrodlo-pompa-ciepla.webp'),
       alt: 'Pompa ciepła powietrzna — jednostka zewnętrzna (ilustracja poglądowa)',
       title: 'Pompa ciepła',
-      for: 'Dla ceniących wygodę i najniższe rachunki',
-      plus: ['Najniższe koszty eksploatacji', 'Bezobsługowa, świetna z PV i taryfą dynamiczną', 'Czyste ciepło — bez komina, dymu i paliwa'],
-      warn: ['Wyższy koszt startu — ale najwyższe dotacje'],
+      for: 'Dla ceniących wygodę',
+      plus: ['Bezobsługowa, bez komina i paliwa', 'Dobrze współpracuje z fotowoltaiką'],
+      warn: ['Wyższy koszt na start, ale też wyższa dotacja'],
     },
     {
       img: g('zrodlo-piec-peletowy.webp'),
       alt: 'Piec peletowy z zasobnikiem na pellet (ilustracja poglądowa)',
       title: 'Piec peletowy',
-      for: 'Dla chcących „klasyczne" ciepło bez przebudowy',
-      plus: ['Niższy koszt inwestycji', 'Automatyczny podajnik — wygoda obsługi', 'Bez dużej modernizacji instalacji c.o.'],
+      for: 'Dla chcących „klasyczne” ciepło',
+      plus: ['Niższy koszt inwestycji', 'Automatyczny podajnik paliwa'],
       warn: ['Trzeba dokupywać pellet i czyścić piec'],
     },
     {
       img: g('zrodlo-piec-zgazowujacy.webp'),
       alt: 'Piec zgazowujący drewno z drewnem opałowym (ilustracja poglądowa)',
       title: 'Piec zgazowujący drewno',
-      for: 'Dla mających dostęp do taniego drewna',
-      plus: ['Najtańsze paliwo, wysoka sprawność', 'Niezależność od cen prądu i gazu'],
-      warn: ['Wymaga bufora ciepła', 'Ręczny załadunek drewna'],
+      for: 'Dla mających tanie drewno',
+      plus: ['Tanie paliwo, wysoka sprawność', 'Niezależność od cen gazu'],
+      warn: ['Wymaga bufora ciepła i ręcznego załadunku'],
     },
   ],
-  note: 'Nie wiesz, co wybrać? To naturalne — na bezpłatnej analizie porównam koszty i dobiorę rozwiązanie pod Twój dom. Często najlepszy efekt daje połączenie nowego źródła ciepła z fotowoltaiką i magazynem energii.',
   band: {
-    title: 'Nie zgaduj — policzę Twój poziom dotacji za darmo',
-    text: 'Zostaw numer albo napisz na WhatsApp. Oddzwaniam tego samego dnia, bez zobowiązań.',
+    title: 'Nie wiesz, co wybrać?',
+    text: 'Porównam koszty dla Twojego domu. Bezpłatnie i bez zobowiązań.',
     button: 'Sprawdź dotację',
   },
 }
 
+/** Progi i poziomy wg programu obowiązującego od 20.07.2026 (czystepowietrze.gov.pl, dokumenty obowiązujące). */
 export const cpLevels = {
   eyebrow: 'Poziomy dotacji',
-  title: 'Trzy poziomy dofinansowania',
-  lead: 'Dotacja pokrywa **procent kosztów kwalifikowanych** — im niższy dochód w gospodarstwie, tym wyższy udział dofinansowania.',
-  items: [
-    { img: g('ikona-poziom-podstawowy.webp'), tag: 'Poziom podstawowy', amt: 'do 40%', text: 'Dla wyższych dochodów — niższy udział dotacji, ale wciąż realne wsparcie do kosztów.' },
-    { img: g('ikona-poziom-podwyzszony.webp'), tag: 'Poziom podwyższony', amt: 'do 70%', text: 'Dla średnich dochodów — znacząco wyższy udział dofinansowania w kosztach inwestycji.' },
-    { img: g('ikona-poziom-najwyzszy.webp'), tag: 'Poziom najwyższy', amt: 'do 100%', text: 'Dla najniższych dochodów i kompleksowej termomodernizacji — nawet pełne pokrycie kosztów kwalifikowanych.' },
+  title: 'Ile dostaniesz? Zależy od dochodu',
+  lead: 'Dotacja pokrywa **40–100% kosztów netto**, w granicach limitów kwotowych programu. VAT płacisz z własnych pieniędzy.',
+  columns: ['Poziom', 'Dochód', 'Dotacja'],
+  rows: [
+    { img: g('ikona-poziom-podstawowy.webp'), tag: 'Podstawowy', income: 'do 135 000 zł rocznie', extra: 'dochód osoby, która składa wniosek', amt: 'do 40%' },
+    { img: g('ikona-poziom-podwyzszony.webp'), tag: 'Podwyższony', income: 'do 2 250 zł na osobę miesięcznie', extra: 'do 3 150 zł, gdy mieszka jedna osoba', amt: 'do 70%' },
+    { img: g('ikona-poziom-najwyzszy.webp'), tag: 'Najwyższy', income: 'do 1 300 zł na osobę miesięcznie', extra: 'do 1 800 zł, gdy mieszka jedna osoba; tylko domy, które potrzebują na ogrzewanie ponad 140 kWh/m² rocznie', amt: 'do 100%' },
   ],
-  note: 'Procenty i progi dochodowe programu Czyste Powietrze bywają aktualizowane przez NFOŚiGW. Na bezpłatnej analizie sprawdzę aktualny stan, Twoją realną kwalifikację i **policzę konkretną kwotę w złotówkach** dla Twojego zakresu prac — bez zgadywania.',
+  note: 'Zasady od 20 lipca 2026 r. Dochód na osobę potwierdza zaświadczenie z gminy. Przed wnioskiem sprawdzam, czy nic się nie zmieniło, i **liczę konkretną kwotę w złotówkach** dla Twojego zakresu prac.',
   deadline: {
-    title: 'Nabór i terminy — nie czekaj do ostatniej chwili',
-    lead: 'Czyste Powietrze to program z określonym horyzontem, nie nabór „na zawsze".',
-    text: 'Program zaplanowano **do 2029 roku**, ale budżet i zasady bywają aktualizowane przez NFOŚiGW, a kolejne nabory potrafią zaostrzać warunki. Im wcześniej złożysz wniosek, tym pewniejsze dofinansowanie i spokojniejsza realizacja — najlepiej z zapasem przed sezonem grzewczym.',
+    title: 'Nabór trwa cały czas',
+    text: 'Wniosek możesz złożyć w dowolnym momencie, a umowy są podpisywane **do 31 grudnia 2030 r.** Zacznij od audytu, bo bez niego wniosku nie złożysz.',
   },
 }
 
 export const cpProcess = {
   eyebrow: 'Współpraca',
   title: 'Jak wygląda współpraca — krok po kroku',
-  lead: 'Prowadzę Cię od pierwszej rozmowy aż po wypłatę dotacji. Formalności biorę na siebie.',
+  lead: 'Prowadzę Cię przez formalności krok po kroku, Ty podpisujesz i decydujesz.',
   steps: [
-    { img: g('ikona-krok-analiza.webp'), title: 'Analiza kwalifikacji', text: 'Sprawdzam, czy i na jakim poziomie się kwalifikujesz oraz co realnie Ci przysługuje — bez zgadywania.' },
-    { img: g('ikona-krok-dobor.webp'), title: 'Dobór źródła ciepła i zakresu', text: 'Porównuję pompę ciepła, piec peletowy i piec zgazowujący drewno, dobieram zakres prac (np. źródło + ocieplenie) pod Twój dom i budżet.' },
-    { img: g('ikona-krok-wniosek.webp'), title: 'Wniosek i formalności', text: 'Kompletujemy dokumenty i składamy wniosek — przeprowadzam Cię przez cały proces.' },
-    { img: g('ikona-krok-realizacja.webp'), title: 'Realizacja', text: 'Montaż nowego źródła ciepła i pozostałych prac przez sprawdzonych wykonawców.' },
-    { img: g('ikona-krok-rozliczenie.webp'), title: 'Rozliczenie dotacji', text: 'Pomagam rozliczyć inwestycję i wypłacić dofinansowanie. Mogę też połączyć ją z PV i magazynem energii.' },
+    { img: g('ikona-krok-analiza.webp'), title: 'Analiza kwalifikacji', text: 'Sprawdzam dochód, własność i obecny piec. Mówię wprost, na co możesz liczyć.' },
+    { img: g('ikona-audyt.webp'), title: 'Audyt energetyczny', text: 'Obowiązkowy. Robi go uprawniony audytor, a zakres prac musi z niego wynikać.' },
+    { img: g('ikona-krok-dobor.webp'), title: 'Wybór sprzętu i zakresu', text: 'Doradzam źródło ciepła i prace, które pasują do audytu, domu i budżetu.' },
+    { img: g('ikona-krok-wniosek.webp'), title: 'Wniosek i dokumenty', text: 'Przechodzimy przez nie razem. Nic nie dzieje się bez Twojego podpisu.' },
+    { img: g('ikona-krok-realizacja.webp'), title: 'Realizacja', text: 'Montaż i pozostałe prace wykonuje Begolden.' },
+    { img: g('ikona-krok-rozliczenie.webp'), title: 'Rozliczenie dotacji', text: 'Pomagam rozliczyć prace i pilnuję wypłaty. Mogę też dołożyć PV i magazyn energii.' },
   ],
 }
 
@@ -272,7 +320,7 @@ export const cpRealizacje = {
   eyebrow: 'Realizacje',
   title: 'Realizacje — przed i po',
   lead: 'Prawdziwe zdjęcia z domów klientów z województwa lubelskiego. Przełącz **Przed / Po** albo przewiń w bok, żeby zobaczyć kolejne realizacje.',
-  googleNote: 'Wszystkie docieplenia i wymiany pieców realizuję z firmą Begolden — tu zobaczysz jej oceny.',
+  googleNote: 'Docieplenia i wymiany pieców wykonuje firma Begolden — tu zobaczysz jej oceny.',
   items: [
     rz(6, 'Dom z zielonym dachem przed dociepleniem: elewacja z płytek, zima', 'Dom z zielonym dachem po dociepleniu: biała elewacja z brązowym pasem', 'Dom z zielonym dachem', 'Docieplenie i elewacja z dekoracyjnym pasem'),
     rz(4, 'Dom z cegły przed dociepleniem: elewacja frontowa', 'Dom z cegły po dociepleniu: gładka, biała elewacja frontowa', 'Dom z cegły — front', 'Docieplenie ścian i nowa elewacja'),
@@ -289,31 +337,22 @@ export const cpRealizacje = {
       },
     },
   ] as Realizacja[],
-  band: {
-    title: 'Chcesz takiego efektu u siebie?',
-    text: 'Sprawdź w 20 sekund, czy łapiesz się na dotację — resztę policzę za Ciebie.',
-    button: 'Sprawdź dotację',
-  },
 }
 
 export const cpAbout = {
   eyebrow: 'Kto Ci pomoże',
   role: 'Konsultant energetyczny · 5 lat w branży OZE',
   paragraphs: [
-    'Od **5 lat** doradzam właścicielom domów w fotowoltaice, magazynach energii i wymianie źródła ciepła — przeprowadziłem przez ten proces dziesiątki rodzin na terenie **całego województwa lubelskiego**. Wiem, gdzie wnioski się „sypią" i jak tego uniknąć.',
-    'Prowadzę Cię przez Czyste Powietrze i powiązane dotacje od A do Z — od doboru źródła ciepła, przez wniosek, po wypłatę. Działam doradczo: tłumaczę opcje prostym językiem i dobieram rozwiązanie, które najszybciej obniży Twoje rachunki — bez sprzedażowej presji.',
+    'Od **5 lat** doradzam właścicielom domów w fotowoltaice, magazynach energii i wymianie źródła ciepła. Przeprowadziłem przez to dziesiątki rodzin z **całego województwa lubelskiego**.',
+    'Tłumaczę opcje prostym językiem i mówię wprost, co Ci się należy, a co nie. Bez sprzedażowej presji.',
   ],
   proof: 'Realizacje OZE — całe województwo lubelskie',
-  why: {
-    title: 'Dlaczego ja, a nie pierwszy lepszy instalator',
-    lead: 'Większość firm sprzeda Ci to, co akurat ma w ofercie. Ja pracuję inaczej.',
-    items: [
-      { img: g('ikona-niezaleznosc.webp'), title: 'Nie jestem instalatorem jednej marki', text: 'Dobieram źródło ciepła i sprzęt **niezależnie** — pod Twój dom i budżet, a nie pod magazyn jednego producenta.' },
-      { img: g('ikona-wspolpraca.webp'), title: 'Prowadzę od wniosku po wypłatę', text: 'Nie znikam po podpisie. Zostaję z Tobą do **rozliczenia i wypłaty dotacji** — pilnuję terminów i statusu wniosku.' },
-      { img: g('ikona-formalnosci.webp'), title: 'Formalności biorę na siebie', text: 'Wniosek, dokumenty, kontakt z programem — kompletuję i prowadzę to za Ciebie, żeby nic się nie „posypało".' },
-      { img: g('ikona-laczenie-dotacji.webp'), title: 'Łączę dotacje w jedną całość', text: 'Planuję Czyste Powietrze razem z **fotowoltaiką i magazynem energii** — tak, by maksymalnie obniżyć rachunki.' },
-    ],
-  },
+  why: [
+    { img: g('ikona-niezaleznosc.webp'), title: 'Doradzam w wyborze sprzętu', text: 'Pod Twój dom i budżet, a nie pod jedną markę. Prace wykonuje Begolden.' },
+    { img: g('ikona-formalnosci.webp'), title: 'Formalności krok po kroku', text: 'Prowadzę Cię przez wniosek i dokumenty, Ty podpisujesz i decydujesz.' },
+    { img: g('ikona-wspolpraca.webp'), title: 'Zostaję do wypłaty', text: 'Nie znikam po podpisie. Pilnuję terminów i rozliczenia dotacji.' },
+    { img: g('ikona-laczenie-dotacji.webp'), title: 'Łączę dotacje', text: 'Planuję Czyste Powietrze razem z fotowoltaiką i magazynem energii.' },
+  ],
 }
 
 export const cpFaq = {
@@ -321,14 +360,19 @@ export const cpFaq = {
   title: 'Najczęstsze pytania',
   lead: 'Krótko o zasadach programu. Nie ma tu Twojego pytania? Zadzwoń albo zostaw numer — wyjaśnię Twój przypadek.',
   items: [
-    { q: 'Kto może skorzystać?', a: 'Właściciele i współwłaściciele domów jednorodzinnych (lub wydzielonego lokalu z księgą wieczystą). Poziom dotacji zależy od dochodu, a zakres dofinansowanych prac zależy również od wyniku audytu energetycznego.' },
-    { q: 'Czy mogę dostać pieniądze z góry?', a: 'W części ścieżek programu możliwe jest prefinansowanie, czyli wypłata zaliczki przed zakończeniem prac. Sprawdzę, czy kwalifikujesz się do tej opcji.' },
-    { q: 'Czy stary piec trzeba zlikwidować?', a: 'Tak — warunkiem wymiany jest trwałe usunięcie starego, nieekologicznego źródła ciepła. Pomagam dopiąć ten wymóg formalnie.' },
-    { q: 'Najpierw wniosek czy wymiana pieca?', a: 'Zwykle zaczynamy od wniosku i kwalifikacji, a dopiero potem realizujemy prace — żeby nie stracić dofinansowania. Doradzę właściwą kolejność w Twoim przypadku.' },
-    { q: 'Mam piec gazowy — czy się łapię?', a: 'To zależy od aktualnych zasad programu i Twojej sytuacji. Na analizie sprawdzę, czy i w jakim zakresie kwalifikujesz się do wsparcia.' },
+    { q: 'Kto może skorzystać?', a: 'Właściciel lub współwłaściciel domu jednorodzinnego albo wydzielonego w nim lokalu z księgą wieczystą, zwykle od co najmniej 3 lat. Przy spadku i zasiedzeniu nie ma minimalnego okresu. Rok wystarczy, jeśli masz co najmniej połowę domu z zakupu albo z darowizny lub dożywocia od rodziców czy dziadków. Program nie obejmuje domów, dla których wniosek o pozwolenie na budowę złożono po 31 grudnia 2020 r.' },
+    { q: 'Ile wynosi dotacja?', a: 'Od 40 do 100% kosztów netto, zależnie od dochodu i w granicach limitów kwotowych programu. Poziom podstawowy to do 40%, podwyższony do 70%, a najwyższy do 100%. VAT płacisz z własnych pieniędzy na każdym poziomie.' },
+    { q: 'Czy audyt energetyczny jest obowiązkowy?', a: 'Tak, na każdym poziomie dotacji. Audyt robi się przed złożeniem wniosku i przed rozpoczęciem prac, a zakres prac musi z niego wynikać. Koszt audytu też można objąć dotacją.' },
+    { q: 'Czy mogę dostać pieniądze z góry?', a: 'Tak, ale tylko na poziomie podwyższonym i najwyższym. Zaliczka wynosi do 35% dotacji i dostaniesz ją wyłącznie przez operatora programu, czyli gminę lub wojewódzki fundusz. Na poziomie podstawowym pieniądze wracają do Ciebie po rozliczeniu prac.' },
+    { q: 'Kiedy potrzebny jest operator programu?', a: 'Przy zaliczce i na najwyższym poziomie dotacji. Wniosek składa się wtedy z pomocą operatora, czyli gminy lub wojewódzkiego funduszu, a ta pomoc jest bezpłatna. Ja doradzam w wyborze sprzętu i zakresu prac oraz pomagam przygotować dokumenty.' },
+    { q: 'Najpierw wniosek czy wymiana pieca?', a: 'Najbezpieczniej w tej kolejności: audyt, wniosek, a dopiero potem prace. Możesz zacząć wcześniej, ale audyt musi powstać przed pracami, a pierwsza faktura może być wystawiona najwyżej 6 miesięcy przed złożeniem wniosku.' },
+    { q: 'Czy stary piec trzeba zlikwidować?', a: 'Tak. Jeśli bierzesz dotację na nowe źródło ciepła, stary piec musi zostać trwale wyłączony z użytku i trzeba to udokumentować. Powiem Ci, jaki dokument będzie potrzebny.' },
+    { q: 'Mam piec gazowy — czy się łapię?', a: 'Na nowe źródło ciepła nie. Możesz za to dostać dotację na ocieplenie, okna, drzwi, bramy garażowe i rekuperację. Tak samo jest przy ogrzewaniu elektrycznym i kotle 5 klasy.' },
+    { q: 'Czy dostanę dotację na ogrzewanie elektryczne?', a: 'Od 1 stycznia 2027 r. nie. Program nie dopłaca już do kotłów elektrycznych, mat ani grzejników na prąd. Wyjątkiem jest pompa ciepła.' },
+    { q: 'Co to jest lista ZUM?', a: 'To oficjalna lista zielonych urządzeń i materiałów. Pompa ciepła, kocioł na pellet i kocioł zgazowujący drewno muszą być na niej w dniu wystawienia faktury, inaczej nie dostaniesz na nie dotacji. Sprawdzam to przed zamówieniem sprzętu.' },
     { q: 'Ile czeka się na wypłatę?', a: 'Czas zależy od kompletności dokumentów i etapu programu. Pilnuję terminów i statusu wniosku, żeby nie było przestojów.' },
     { q: 'Czy łączę to z dotacją na magazyn / PV?', a: 'Tak — Czyste Powietrze, dotacja na magazyn energii i fotowoltaika to różne programy; planuję je tak, by się uzupełniały i maksymalnie obniżyły rachunki.' },
-    { q: 'Jakich dokumentów potrzebuję?', a: 'Najczęściej dane nieruchomości, informacja o dochodzie i o obecnym źródle ciepła. Dokładną listę przygotuję pod Twój przypadek — formalności biorę na siebie.' },
+    { q: 'Jakich dokumentów potrzebuję?', a: 'Najczęściej: potwierdzenie własności domu, dokumenty o dochodzie, audyt energetyczny i informacja o obecnym źródle ciepła. Dokładną listę przygotuję pod Twój przypadek i przejdę ją z Tobą krok po kroku.' },
     { q: 'W jakich miastach działasz?', a: 'Obsługuję całe województwo lubelskie — m.in. Lublin, Świdnik, Lubartów, Łęczna, Parczew, Puławy, Opole Lubelskie i Kraśnik. Dojeżdżam do klienta, a wstępną analizę mogę też wykonać zdalnie.' },
   ],
 }
@@ -336,16 +380,16 @@ export const cpFaq = {
 export const cpContact = {
   eyebrow: 'Kontakt • bezpłatnie',
   title: 'Sprawdź, czy łapiesz się na Czyste Powietrze',
-  lead: 'Bezpłatna analiza — sprawdzę Twój poziom dofinansowania i połączę go z oszczędnościami z fotowoltaiki i magazynu energii.',
+  lead: 'Bezpłatna analiza: sprawdzę Twój poziom dotacji i powiem wprost, na co możesz liczyć.',
   formTitle: 'Zostaw numer — oddzwonię i policzę Twoją dotację',
-  whenLabel: 'Kiedy planujesz wymianę?',
+  whenLabel: 'Kiedy planujesz prace?',
   submit: 'Zostaw numer — oddzwonię',
-  note: '🔒 Dane bezpieczne, zgodnie z RODO · oddzwaniam zwykle tego samego dnia',
+  note: '🔒 Dane bezpieczne, zgodnie z RODO · oddzwaniam osobiście',
   thanks: 'Mam Twój numer — oddzwonię i sprawdzimy Twój poziom dofinansowania w Czyste Powietrze. W pilnej sprawie zadzwoń pod',
 }
 
 export const cpFooter = {
   about:
-    'Pomagam przejść przez program Czyste Powietrze — od doboru źródła ciepła, przez wniosek, po wypłatę dotacji — i łączę go z fotowoltaiką oraz magazynem energii.',
+    'Pomagam przejść przez program Czyste Powietrze — od audytu, przez wniosek, po wypłatę dotacji — i łączę go z fotowoltaiką oraz magazynem energii.',
   disclaimer: 'Informacje mają charakter ogólny i nie stanowią porady; aktualne warunki programu określa NFOŚiGW.',
 }

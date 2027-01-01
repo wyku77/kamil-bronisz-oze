@@ -120,7 +120,10 @@ export function CpHero() {
                 className="btn-ghost hidden whitespace-nowrap bg-ink-950/40 sm:inline-flex"
               >
                 <Phone className="h-4 w-4" />
-                Zadzwoń<span className="lg:hidden xl:inline">: {site.phone}</span>
+                {/* jeden element, bo odstęp przycisku (gap) rozsuwał napis na „Zadzwoń : 512…" */}
+                <span>
+                  Zadzwoń<span className="lg:hidden xl:inline">: {site.phone}</span>
+                </span>
               </a>
             </motion.div>
 
@@ -164,8 +167,8 @@ export function CpHero() {
                   <span className="text-white/70"> — {cpHero.person.note}</span>
                 </p>
                 <p className="mt-0.5 text-white/70">
-                  {cpHero.person.company} ·{' '}
-                  <span className="whitespace-nowrap font-semibold text-gold-300">
+                  {cpHero.person.company}
+                  <span className="block whitespace-nowrap font-semibold text-gold-300">
                     ★ {googleReviews.rating} w Google ({googleReviews.count}{' '}opinii)
                   </span>
                 </p>
@@ -181,8 +184,8 @@ export function CpHero() {
       <Reveal className="container-px relative mt-10 pb-12 lg:mt-2 lg:pb-14">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md md:grid-cols-4">
           {cpHero.stats.map((s) => (
-            <div key={s.label} className="bg-ink-900/40 px-5 py-6 text-center sm:px-6 sm:py-7">
-              <p className="whitespace-nowrap font-display text-[1.65rem] font-bold text-gradient sm:text-4xl">
+            <div key={s.label} className="bg-ink-900/40 px-3 py-6 text-center sm:px-6 sm:py-7 md:px-4 lg:px-6">
+              <p className="whitespace-nowrap font-display text-[1.65rem] font-bold text-gradient max-[359px]:text-2xl sm:text-4xl md:text-[1.75rem] lg:text-4xl">
                 <CountUp to={s.value} prefix={s.prefix ?? ''} suffix={s.suffix ?? ''} />
               </p>
               <p className="mt-2 text-sm text-white/70">{s.label}</p>

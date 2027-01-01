@@ -62,7 +62,7 @@ export function GoogleRating({ note, label }: { note: string; label: string }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track.ctaClick(label)}
-          className="btn-outline ml-auto hidden shrink-0 !py-2.5 !text-sm sm:inline-flex"
+          className="btn-outline ml-auto hidden min-h-[44px] shrink-0 !py-2.5 !text-sm sm:inline-flex lg:hidden xl:inline-flex"
         >
           {googleReviews.cta}
         </a>
@@ -73,7 +73,7 @@ export function GoogleRating({ note, label }: { note: string; label: string }) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track.ctaClick(label)}
-        className="btn-outline mt-3 w-full !py-2.5 !text-sm sm:hidden"
+        className="btn-outline mt-3 min-h-[44px] w-full !py-2.5 !text-sm sm:hidden lg:inline-flex xl:hidden"
       >
         {googleReviews.cta}
       </a>

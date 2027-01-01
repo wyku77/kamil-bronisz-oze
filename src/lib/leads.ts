@@ -321,16 +321,24 @@ export async function submitLeadMagnet(
 /** Odpowiedzi z quizu Czystego Powietrza (wartości jak w dawnej podstronie HTML). */
 export type CpAnswers = {
   owner: string | null
+  /** Od ilu lat właściciel: 3plus / 1do3 / ponizej1 / spadek / nie. Ustawia też `owner`. */
+  years: string | null
   heat: string | null
+  /** Klasa pieca na węgiel lub drewno: ponizej5 / klasa5 / niewiem. */
+  boiler: string | null
   insul: string | null
+  /** Przedział dochodu: do1300 / do2250 / do135tys / ponad135tys / niewiem. Nie wysyłaj go do analityki. */
+  income: string | null
   newsrc: string | null
   when: string | null
 }
 
 /**
  * Lead z podstrony Czyste Powietrze (quiz #kwalifikacja albo formularz #kontakt).
- * Pola webhooka są IDENTYCZNE jak w dawnej podstronie HTML — na nich opiera się mapowanie
- * w Make (wiadomość na Telegramie). Nie zmieniaj nazw pól bez poprawienia scenariusza w Make.
+ * Dotychczasowe pola webhooka mają te same nazwy co w dawnej podstronie HTML — na nich opiera się
+ * mapowanie w Make (wiadomość na Telegramie). Nie zmieniaj ich bez poprawienia scenariusza w Make.
+ * Pola lata_wlasnosci, klasa_pieca i dochod_na_osobe doszły w 2027 r.: w e-mailu są od razu,
+ * a na Telegramie pojawią się dopiero po dodaniu ich do wiadomości w Make.
  */
 export async function submitCzystePowietrze(lead: {
   name: string
@@ -353,6 +361,9 @@ export async function submitCzystePowietrze(lead: {
     obecne_zrodlo_ciepla: a.heat ?? '',
     interesujace_zrodlo: a.newsrc ?? '',
     termin_wymiany: a.when ?? '',
+    lata_wlasnosci: a.years ?? '',
+    klasa_pieca: a.boiler ?? '',
+    dochod_na_osobe: a.income ?? '',
     leadTemperature: a.when === 'asap' ? 'goracy' : 'cieply',
     source,
     pageUrl,
@@ -368,8 +379,11 @@ export async function submitCzystePowietrze(lead: {
     city,
     consent: 'tak',
     wlasciciel: a.owner ?? '',
+    lata_wlasnosci: a.years ?? '',
     obecne_zrodlo_ciepla: a.heat ?? '',
+    klasa_pieca: a.boiler ?? '',
     dom_ocieplony: a.insul ?? '',
+    dochod_na_osobe: a.income ?? '',
     interesujace_zrodlo: a.newsrc ?? '',
     termin_wymiany: a.when ?? '',
     source,

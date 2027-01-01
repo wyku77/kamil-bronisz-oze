@@ -3,7 +3,7 @@ import { useReducedMotion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cpRealizacje, type Realizacja } from '../data/cp'
 import { Reveal } from '../components/ui/Reveal'
-import { CtaBand, GoogleRating, rich } from './ui'
+import { GoogleRating, rich } from './ui'
 
 /**
  * Karta „przed–po". Bez JS i w prerenderze (ograniczony ruch) widać zdjęcie „po".
@@ -100,7 +100,7 @@ function Karta({ r, index, total }: { r: Realizacja; index: number; total: numbe
               type="button"
               aria-pressed={after === b.po}
               onClick={() => pokaz(b.po)}
-              className={`min-w-[72px] rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+              className={`min-h-[44px] min-w-[76px] rounded-full px-4 text-sm font-semibold transition-colors ${
                 after === b.po ? 'bg-gold-400 text-ink-950' : 'text-white/80 hover:text-white'
               }`}
             >
@@ -178,7 +178,7 @@ export function Realizacje() {
             ))}
           </div>
 
-          <div className="mt-5 flex items-center justify-center gap-4">
+          <div className="mt-2 flex items-center justify-center gap-4 md:mt-5">
             <button
               type="button"
               onClick={() => idzDo(aktywna - 1)}
@@ -188,14 +188,14 @@ export function Realizacje() {
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center">
               {Array.from({ length: pozycje }).map((_, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => idzDo(i)}
                   aria-label={`Pokaż realizację ${i + 1}`}
-                  className="grid h-6 place-items-center"
+                  className="grid h-11 min-w-[24px] place-items-center"
                 >
                   <span className={`block h-1.5 rounded-full transition-all ${i === aktywna ? 'w-5 bg-gold-400' : 'w-1.5 bg-white/25'}`} />
                 </button>
@@ -213,8 +213,6 @@ export function Realizacje() {
             </button>
           </div>
         </Reveal>
-
-        <CtaBand {...cpRealizacje.band} label="cp_realizacje_band" />
       </div>
     </section>
   )

@@ -124,7 +124,7 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="absolute right-0 top-0 flex h-full w-[82%] max-w-sm flex-col bg-ink-900 p-6 shadow-2xl"
+              className="absolute right-0 top-0 flex h-full w-[82%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-ink-900 p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 {/* compact: z podpisem logo ściskało przycisk „X" do 20 px i spychało go na krawędź */}
@@ -139,7 +139,7 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
                 </button>
               </div>
 
-              <div className="mt-8 flex flex-col gap-1">
+              <div className="mb-6 mt-8 flex flex-col gap-1">
                 <a
                   href={pill.href}
                   onClick={() => setOpen(false)}
