@@ -17,8 +17,8 @@
 }
 
 @layer base {
-  :root {
-    scroll-behavior: smooth;
+  :root.plynnie {
+    scroll-behavior: smooth; /* klasa dochodzi przy pierwszym dotknięciu (scripts/wczesne.js) */
   }
 
   html {
@@ -334,7 +334,10 @@
 /* Kod strony się nie wczytał albo wczytuje się bardzo długo (scripts/wczesne.js) — nad dolnym paskiem */
 .komunikat-startu {
   position: fixed;
-  inset: auto 0.5rem 7rem;
+  /* bez skrótu inset: nie znają go stare przeglądarki, a to właśnie one nie uruchomią kodu strony */
+  right: 0.5rem;
+  bottom: 7rem;
+  left: 0.5rem;
   z-index: 55;
   max-width: 30rem;
   margin: 0 auto;
@@ -358,6 +361,7 @@
   /* Sekcje czekające na animację wejścia (Reveal.tsx) */
   main [style*='opacity: 0'] {
     opacity: 1 !important;
+    transition: none !important;
   }
   /* Wynik kalkulatora wydrukowany od razu po wyliczeniu, w połowie animacji, był pusty */
   .animate-krok {

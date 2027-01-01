@@ -104,7 +104,7 @@ export function EnergyStorage() {
                 <p className="mt-3 whitespace-nowrap font-display text-2xl font-bold text-white/80 sm:text-3xl">{energyStorage.miniCase.before.bill}</p>
                 <p className="text-sm text-white/65">{energyStorage.miniCase.before.billLabel}</p>
                 <p className="mt-3 font-display text-base font-semibold text-white/70">{energyStorage.miniCase.before.self}</p>
-                <p className="text-sm max-[359px]:text-xs text-white/65">{energyStorage.miniCase.before.selfLabel}</p>
+                <p className="text-sm max-[374px]:text-xs text-white/65">{energyStorage.miniCase.before.selfLabel}</p>
               </div>
               <div className="grid place-items-center text-gold-300">
                 <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -114,7 +114,7 @@ export function EnergyStorage() {
                 <p className="mt-3 whitespace-nowrap font-display text-2xl font-extrabold text-gradient sm:text-3xl">{energyStorage.miniCase.after.bill}</p>
                 <p className="text-sm text-white/60">{energyStorage.miniCase.after.billLabel}</p>
                 <p className="mt-3 font-display text-base font-semibold text-gold-200">{energyStorage.miniCase.after.self}</p>
-                <p className="text-sm max-[359px]:text-xs text-white/60">{energyStorage.miniCase.after.selfLabel}</p>
+                <p className="text-sm max-[374px]:text-xs text-white/60">{energyStorage.miniCase.after.selfLabel}</p>
               </div>
             </div>
             <p className="mt-4 text-center text-base text-white/80 sm:mt-5">

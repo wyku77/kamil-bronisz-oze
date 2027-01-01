@@ -6,8 +6,8 @@
   var zepsute = false
   var komunikat, timer
   var w = (window.kbWczesne = {
-    przyciski: [], // dotknięte przyciski; z jednego formularza wszystkie, poza tym tylko ostatni
-    y: 0,
+    // { przycisk, y: miejsce na stronie, pisal: potem zajął się polem }; z formularzy wszystkie, poza tym tylko ostatni
+    dotkniecia: [],
     dotkniete: false, // klient coś już zrobił po ostatnim skoku do sekcji, więc strony nie przewijamy
     koniec: function () {
       document.removeEventListener('click', lap, true)
@@ -16,6 +16,8 @@
         window.removeEventListener(r, dotkniecie, true)
       })
       window.removeEventListener('hashchange', skok)
+      document.removeEventListener('focusin', pole, true)
+      document.removeEventListener('input', pole, true)
       clearTimeout(timer)
       if (komunikat) komunikat.remove()
       zgas()
@@ -23,8 +25,8 @@
   })
 
   function zgas() {
-    w.przyciski.forEach(function (b) {
-      b.classList.remove('czeka')
+    w.dotkniecia.forEach(function (d) {
+      d.przycisk.classList.remove('czeka')
     })
   }
 
@@ -48,21 +50,22 @@
     var b = e.target.closest && e.target.closest('#root button')
     if (!b) return
     e.preventDefault()
+    e.stopPropagation() // kod strony mógł już ruszyć, a jeszcze nas nie wyłączył — zadziałałoby dwa razy
     zgas()
-    w.przyciski = w.przyciski
-      .filter(function (x) {
-        return x !== b && b.form && x.form === b.form
+    w.dotkniecia = w.dotkniecia
+      .filter(function (d) {
+        return d.przycisk !== b && d.przycisk.form
       })
-      .concat(b)
-    w.y = window.scrollY
+      .concat({ przycisk: b, y: window.scrollY, pisal: false })
     if (zepsute) return niedziala()
-    w.przyciski.forEach(function (x) {
-      x.classList.add('czeka')
+    w.dotkniecia.forEach(function (d) {
+      d.przycisk.classList.add('czeka')
     })
-    clearTimeout(timer)
-    timer = setTimeout(function () {
-      pokaz('Strona wolno się wczytuje. Nie musisz czekać.')
-    }, 15000)
+    // Od pierwszego dotknięcia: kto niecierpliwie dotyka dalej, nie może przez to czekać dłużej.
+    if (!timer)
+      timer = setTimeout(function () {
+        pokaz('Strona wolno się wczytuje. Nie musisz czekać.')
+      }, 15000)
   }
 
   // Plik z kodem się nie wczytał (zerwane połączenie) albo przeglądarka jest za stara, żeby go uruchomić.
@@ -71,7 +74,7 @@
     if (!plik || plik.indexOf('/assets/') < 0) return
     zepsute = true
     clearTimeout(timer)
-    if (w.przyciski.length) niedziala()
+    if (w.dotkniecia.length) niedziala()
   }
 
   var ruchy = ['touchstart', 'pointerdown', 'keydown', 'wheel']
@@ -81,6 +84,23 @@
   function skok() {
     w.dotkniete = false
   }
+  function pole(e) {
+    // isTrusted: src/lib/start.tsx też wysyła „input", gdy przekazuje Reactowi wpisany tekst
+    if (!e.isTrusted || !e.target.matches('input:not([type=checkbox]):not([type=range]), select')) return
+    w.dotkniecia.forEach(function (d) {
+      d.pisal = true
+    })
+  }
+
+  // Płynne przewijanie (index.css) dopiero, gdy klient czegoś dotknie. Włączone od początku psuło odświeżenie:
+  // przeglądarka wracała w dobre miejsce, po czym płynnie odjeżdżała do sekcji z adresu (np. #kalkulator).
+  function plynnie() {
+    document.documentElement.classList.add('plynnie')
+    window.removeEventListener('pointerdown', plynnie, true)
+    window.removeEventListener('keydown', plynnie, true)
+  }
+  window.addEventListener('pointerdown', plynnie, true)
+  window.addEventListener('keydown', plynnie, true)
 
   document.addEventListener('click', lap, true)
   window.addEventListener('error', blad, true)
@@ -88,4 +108,6 @@
     window.addEventListener(r, dotkniecie, { capture: true, passive: true })
   })
   window.addEventListener('hashchange', skok)
+  document.addEventListener('focusin', pole, true)
+  document.addEventListener('input', pole, true)
 })()

@@ -27,7 +27,7 @@ await build({
 
 try {
   const { strony, site } = await import(pathToFileURL(join(ROBOCZY, 'prerender.js')).href)
-  const wczesne = (await transformWithEsbuild(readFileSync('scripts/wczesne.js', 'utf8'), 'wczesne.js', { minify: true })).code
+  const wczesne = (await transformWithEsbuild(readFileSync('scripts/wczesne.js', 'utf8'), 'wczesne.js', { minify: true, target: 'es2015' })).code
     .replace('__TELEFON_HREF__', site.phoneHref)
     .replace('__TELEFON__', site.phone)
     .trim()

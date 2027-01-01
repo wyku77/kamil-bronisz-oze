@@ -301,7 +301,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           To wynik orientacyjny. Na 15-minutowej rozmowie przejdę z Tobą przez dobór systemu, ofertę i czas zwrotu —
           w dogodnej dla Ciebie porze, bez zobowiązań.
         </p>
-        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <a href="#zostaw-numer" onClick={() => track.ctaClick('results_book')} className="btn-primary group whitespace-nowrap max-sm:!px-4">
             Zarezerwuj 15-min rozmowę
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

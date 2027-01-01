@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { ArrowLeft, CheckCircle2, CircleAlert, Lock, Pencil, XCircle } from 'lucide-react'
 import { cpQuiz } from '../data/cp'
 import { Honeypot, isBotSubmit } from '../components/ui/Honeypot'
@@ -34,7 +34,7 @@ const ikonaWyniku = {
 type KartaWynikuProps = {
   wynik: Wynik
   /** Brak = bez przycisku (po wysłaniu poprawki już by nie doszły). */
-  onPopraw?: () => void
+  onPopraw?: (e: MouseEvent) => void
   wysylam: boolean
 }
 
@@ -102,7 +102,7 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
   const naglowekRef = useRef<HTMLHeadingElement>(null)
   const dziekujeRef = useRef<HTMLDivElement>(null)
   const bladRef = useRef<HTMLDivElement>(null)
-  const ostatniaZmiana = useRef(0)
+  const ostatniaZmiana = useRef(-Infinity)
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }))
 
@@ -166,20 +166,20 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
   }, [koniec]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Kolejne pytanie pojawia się w tym samym miejscu, więc podwójne kliknięcie odpowiadałoby też na nie.
-  const zaSzybko = () => {
-    const teraz = performance.now()
-    if (teraz - ostatniaZmiana.current < 450) return true
-    ostatniaZmiana.current = teraz
+  // Liczy się chwila dotknięcia: na wolnym telefonie drugie czeka w kolejce, aż narysuje się nowe pytanie.
+  const zaSzybko = (e: MouseEvent) => {
+    if (e.timeStamp - ostatniaZmiana.current < 450) return true
+    ostatniaZmiana.current = performance.now()
     return false
   }
-  const wybierz = (v: string) => {
-    if (zaSzybko()) return
+  const wybierz = (e: MouseEvent, v: string) => {
+    if (zaSzybko(e)) return
     ruszyl.current = true
     setAnswer(pytanie.key, v)
     setKrok((k) => k + 1)
   }
-  const cofnij = (do_: number) => {
-    if (zaSzybko()) return
+  const cofnij = (e: MouseEvent, do_: number) => {
+    if (zaSzybko(e)) return
     ruszyl.current = true
     setKrok(Math.max(0, do_))
   }
@@ -255,7 +255,7 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
                 {krok > 0 && (
                   <button
                     type="button"
-                    onClick={() => cofnij(krok - 1)}
+                    onClick={(e) => cofnij(e, krok - 1)}
                     className="-mr-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-gold-300 hover:text-gold-200"
                   >
                     <ArrowLeft className="h-4 w-4" /> Wstecz
@@ -294,7 +294,7 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
                         key={o.v}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => wybierz(o.v)}
+                        onClick={(e) => wybierz(e, o.v)}
                         className={`min-h-12 rounded-2xl border px-4 py-2 text-left text-[15px] font-semibold leading-snug transition-colors sm:min-h-[56px] sm:py-3 sm:leading-normal ${
                           active
                             ? 'border-gold-400 bg-gold-400/15 text-white'
@@ -313,7 +313,7 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
           ) : (
             <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
               <div ref={naglowekRef} tabIndex={-1} className="outline-none" aria-live="polite">
-                <KartaWyniku wynik={wynik} onPopraw={sent ? undefined : () => cofnij(0)} wysylam={sending} />
+                <KartaWyniku wynik={wynik} onPopraw={sent ? undefined : (e) => cofnij(e, 0)} wysylam={sending} />
               </div>
 
               <div className="rounded-3xl border border-white/10 bg-ink-950/70 p-5 shadow-2xl backdrop-blur-sm sm:p-7">

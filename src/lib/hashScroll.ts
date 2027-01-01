@@ -24,16 +24,28 @@ export function przewinDoKotwicy(): () => void {
   const koniec = () => {
     timery.forEach((t) => window.clearTimeout(t))
     zdarzenia.forEach((z) => window.removeEventListener(z, koniec))
+    window.removeEventListener('load', poWczytaniu)
   }
   zdarzenia.forEach((z) => window.addEventListener(z, koniec, { passive: true }))
 
+  let miejsce: number | undefined
   const sprawdz = () => {
     const sekcja = document.getElementById(id)
-    if (!sekcja) return
+    // Kod strony nie czeka na arkusz stylów. Bez niego sekcja jest gdzie indziej, a każde nasze przewinięcie
+    // wyłącza pilnowanie kotwicy przez samą przeglądarkę.
+    if (!sekcja || Number.isNaN(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))) return
     const gora = sekcja.getBoundingClientRect().top
     if (Math.abs(gora - odstepOdGory()) > 40) sekcja.scrollIntoView({ behavior: 'instant', block: 'start' })
+    miejsce = window.scrollY
   }
   ;[50, 400, 1000].forEach((ms) => timery.push(window.setTimeout(sprawdz, ms)))
-  timery.push(window.setTimeout(koniec, 1100))
+  // Ostatni raz po wczytaniu stylów i zdjęć — chyba że klient przewinął stronę sam, bez dotykania jej (na iPhonie
+  // stuknięcie w zegar u góry ekranu wraca na początek strony).
+  function poWczytaniu() {
+    if (miejsce !== undefined && Math.abs(window.scrollY - miejsce) > 40) return koniec()
+    timery.push(window.setTimeout(sprawdz, 50), window.setTimeout(koniec, 1100))
+  }
+  if (document.readyState === 'complete') timery.push(window.setTimeout(koniec, 1100))
+  else window.addEventListener('load', poWczytaniu)
   return koniec
 }

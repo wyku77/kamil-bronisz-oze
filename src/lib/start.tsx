@@ -2,10 +2,12 @@ import { StrictMode, useEffect, type ReactNode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { initClickTracking } from './trackClicks'
 
+type Dotkniecie = { przycisk: HTMLButtonElement; y: number; pisal: boolean }
+
 declare global {
   interface Window {
     /** Zbiera dotknięcia, zanim wczyta się kod strony (scripts/wczesne.js). */
-    kbWczesne?: { przyciski: HTMLButtonElement[]; y: number; dotkniete: boolean; koniec: () => void }
+    kbWczesne?: { dotkniecia: Dotkniecie[]; dotkniete: boolean; koniec: () => void }
   }
 }
 
@@ -22,7 +24,11 @@ export function uruchom(strona: ReactNode) {
     </StrictMode>
   )
   if (root.firstElementChild) hydrateRoot(root, calosc)
-  else createRoot(root).render(calosc) // npm run dev — bez gotowego HTML
+  else {
+    // npm run dev — bez gotowego HTML i bez scripts/wczesne.js
+    createRoot(root).render(calosc)
+    document.documentElement.classList.add('plynnie')
+  }
   // Globalne śledzenie kliknięć „Zadzwoń" / WhatsApp (konwersje „na telefon").
   initClickTracking()
 }
@@ -37,18 +43,54 @@ function nadrobWczesne() {
   const wczesne = window.kbWczesne
   if (!wczesne) return
   delete window.kbWczesne
-  wczesne.koniec()
 
+  const pole = document.activeElement
+  const kursor = pole instanceof HTMLInputElement ? { od: pole.selectionStart, do: pole.selectionEnd, tekst: pole.value } : null
   document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('#root input, #root select').forEach(przekazWpisane)
 
-  // Nie powtarzamy, gdy klient zdążył już odejść w inne miejsce strony.
-  if (Math.abs(window.scrollY - wczesne.y) > window.innerHeight / 2) return
-  // „Oblicz" i „Wyślij" na końcu: mają objąć wszystko, co klient wybrał. Każde dotknięcie osobno, jak prawdziwe.
-  const wysylka = (b: HTMLButtonElement) => Number(b.type === 'submit')
-  wczesne.przyciski
-    .sort((a, b) => wysylka(a) - wysylka(b))
-    .forEach((przycisk) => setTimeout(() => przycisk.isConnected && przycisk.click()))
+  // Zbieranie kończymy dopiero tuż przed powtórzeniem, a całość idzie jednym ciągiem. Inaczej prawdziwe „Wyślij"
+  // wciskało się przed powtórzony wybór terminu i zgłoszenie przepadało jako niekompletne.
+  setTimeout(async () => {
+    wczesne.koniec()
+    // Przekazanie wpisanego tekstu przestawia kursor na koniec, a klient mógł właśnie poprawiać środek numeru.
+    if (kursor?.od != null && pole === document.activeElement && (pole as HTMLInputElement).value === kursor.tekst)
+      (pole as HTMLInputElement).setSelectionRange(kursor.od, kursor.do)
+
+    const pisze = !!document.activeElement?.matches('#root input:not([type=checkbox]):not([type=range]), #root select')
+    for (const d of wczesne.dotkniecia.sort((a, b) => kolejnosc(a) - kolejnosc(b))) {
+      if (!doPowtorzenia(d, pisze && d.pisal)) continue
+      d.przycisk.click()
+      await null // React zapisuje zmianę, zanim powtórzymy następne dotknięcie
+    }
+  })
 }
+
+/**
+ * Strona nie może odciągnąć klienta od tego, co robi teraz. Dlatego:
+ * - wybory w formularzach powtarzamy zawsze, bo niczego nie przesuwają;
+ * - numer wysyłamy zawsze, chyba że klient pisze dalej, a formularz nie jest jeszcze wypełniony;
+ * - resztę (menu, pytania, „Oblicz") tylko wtedy, gdy klient nie pisze i nadal jest w tym miejscu strony.
+ */
+function doPowtorzenia({ przycisk, y }: Dotkniecie, pisze: boolean) {
+  const { form } = przycisk
+  if (!przycisk.isConnected) return false
+  if (form && przycisk.type !== 'submit') return true
+  if (form?.querySelector('[type="tel"]')) return !pisze || wypelniony(form)
+  return !pisze && Math.abs(window.scrollY - y) <= window.innerHeight / 2
+}
+
+/** Pola wymagane mają treść, a w grupie przycisków (termin) coś jest wybrane. */
+const wypelniony = (form: HTMLFormElement) =>
+  [...form.querySelectorAll('[aria-required="true"], [role="group"]')].every((pole) =>
+    pole instanceof HTMLInputElement && pole.type === 'checkbox'
+      ? pole.checked
+      : pole instanceof HTMLInputElement || pole instanceof HTMLSelectElement
+        ? pole.value.trim()
+        : pole.querySelector('[aria-pressed="true"]'),
+  )
+
+/** „Oblicz" i „Wyślij" po wyborach w formularzu, bo mają je objąć; przycisk spoza formularza był dotknięty ostatni. */
+const kolejnosc = ({ przycisk }: Dotkniecie) => (!przycisk.form ? 2 : przycisk.type === 'submit' ? 1 : 0)
 
 /** React nie wie o tym, co wpisano (albo co przeglądarka odtworzyła po odświeżeniu) przed jego startem. */
 function przekazWpisane(pole: HTMLInputElement | HTMLSelectElement) {
