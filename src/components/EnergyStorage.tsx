@@ -141,7 +141,7 @@ export function EnergyStorage() {
             Policz swój wariant z magazynem
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>
-          <p className="mt-3 text-xs text-white/55">Bezpłatnie, bez zobowiązań — wynik w 2 minuty.</p>
+          <p className="mt-3 text-xs text-white/55">Bezpłatnie, bez zobowiązań — wynik w 60 sekund.</p>
         </Reveal>
       </div>
     </section>

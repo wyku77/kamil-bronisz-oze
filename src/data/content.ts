@@ -126,12 +126,12 @@ export const hero = {
   trust: [
     'Bezpłatna, niezobowiązująca analiza',
     'Dobór bez przewymiarowania',
-    'Pomoc w dotacjach 2026',
+    'Pomoc w dotacjach 2027',
   ],
   stats: [
-    { value: 90, suffix: '%', label: 'Mniejsze rachunki za prąd' },
-    { value: 16000, prefix: '', suffix: ' zł', label: 'Dotacja na magazyn energii' },
-    { value: 85, suffix: '%', label: 'Autokonsumpcji z magazynem' },
+    { value: 90, prefix: 'do ', suffix: '%', label: 'Niższe rachunki za prąd' },
+    { value: 16000, prefix: '', suffix: ' zł', label: 'Maksymalna dotacja na magazyn' },
+    { value: 70, prefix: '~', suffix: '%', label: 'Autokonsumpcji z magazynem' },
     { value: 1380, suffix: '', label: 'Opinii Google firmy Begolden · 4,9 ★' },
   ],
 }
@@ -147,13 +147,13 @@ export type Benefit = {
 export const benefits: { eyebrow: string; title: string; lead: string; items: Benefit[] } = {
   eyebrow: 'Dlaczego warto',
   title: 'Więcej niż panele — kompletny, inteligentny system energetyczny',
-  lead: 'W 2026 roku sama fotowoltaika to za mało. Prawdziwą wartość daje magazyn energii i mądre zarządzanie zużyciem. Oto, co realnie zyskujesz.',
+  lead: 'Dziś sama fotowoltaika to za mało. Prawdziwą wartość daje magazyn energii i mądre zarządzanie zużyciem. Oto, co realnie zyskujesz.',
   items: [
     {
       icon: 'piggy-bank',
       image: icNizszeRachunki,
       title: 'Niższe rachunki za prąd',
-      text: 'Zużywasz własną, tanią energię zamiast drogiej z sieci. Rachunek spada nawet o 90%.',
+      text: 'Zużywasz własną, tanią energię zamiast drogiej z sieci. Z taryfą dynamiczną rachunek spada nawet o 90%.',
     },
     {
       icon: 'battery-charging',
@@ -228,7 +228,7 @@ export const about = {
   photo: kamilPhoto,
   lead: 'Pomagam właścicielom domów i firmom realnie obniżyć rachunki i uniezależnić się energetycznie — w oparciu o twarde liczby, nie obietnice.',
   paragraphs: [
-    'Od 5 lat doradzam w branży OZE i specjalizuję się w tym, co w 2026 roku decyduje o opłacalności: inteligentnych magazynach energii ze sztuczną inteligencją oraz nowoczesnym zarządzaniu energią całego domu (HEMS).',
+    'Od 5 lat doradzam w branży OZE i specjalizuję się w tym, co dziś decyduje o opłacalności: inteligentnych magazynach energii ze sztuczną inteligencją oraz nowoczesnym zarządzaniu energią całego domu (HEMS).',
     'Zamiast „sprzedawać instalację", najpierw analizuję Twoją sytuację i dobieram system, który naprawdę się opłaca — bez przewymiarowania. Pracuję w modelu konsultingowym: najpierw bezpłatna analiza i konkretne wyliczenia, a decyzja zawsze należy do Ciebie.',
     'Prowadzę Cię przez całość — od doboru rozwiązania i dotacji, przez montaż „pod klucz", po opiekę i optymalizację taryf dynamicznych po uruchomieniu. A dom z fotowoltaiką i magazynem jest dodatkowo więcej wart na rynku.',
   ],
@@ -236,7 +236,7 @@ export const about = {
     { icon: 'battery-charging', image: icMagazyn, label: 'Specjalizacja: inteligentne magazyny energii' },
     { icon: 'cpu', image: icHems, label: 'Zarządzanie energią domu (HEMS) i AI' },
     { icon: 'gauge', image: icTaryfy, label: 'Optymalizacja taryf dynamicznych' },
-    { icon: 'badge-percent', image: icDotacje, label: 'Pomoc w dotacjach 2026' },
+    { icon: 'badge-percent', image: icDotacje, label: 'Pomoc w dotacjach 2027' },
   ],
   badges: ['Doradztwo konsultingowe', 'Indywidualne podejście', 'Bez przewymiarowania'],
   responseNote: 'Odpowiadam zwykle w ciągu 1 godziny',
@@ -335,7 +335,7 @@ export const faq: { eyebrow: string; title: string; lead: string; items: Faq[] }
     },
     {
       q: 'Jak działa taryfa dynamiczna?',
-      a: 'Cena prądu zmienia się w ciągu doby. Obowiązek oferowania taryf dynamicznych mają już więksi sprzedawcy (od 2024 r.), a w 2026 dochodzą 15-minutowe interwały rozliczeń i szybsza zmiana sprzedawcy. Najwięcej zyskują osoby z magazynem energii — jak to działa, pokazuję w sekcji Magazyny energii.',
+      a: 'Cena prądu zmienia się w ciągu doby. Obowiązek oferowania taryf dynamicznych mają więksi sprzedawcy (od 2024 r.). Najwięcej zyskują osoby z magazynem energii — jak to działa, pokazuję w sekcji Magazyny energii.',
     },
     {
       q: 'Co daje inteligentny magazyn energii z AI?',
@@ -351,11 +351,11 @@ export const faq: { eyebrow: string; title: string; lead: string; items: Faq[] }
     },
     {
       q: 'Czy można otrzymać dofinansowanie?',
-      a: 'Tak. Nabór programu „Przydomowe Magazyny Energii" — do **16 000 zł** na magazyn energii — rusza **20 października 2026** i potrwa **do wyczerpania środków**. Dlatego warto przygotować się wcześniej: kto ma dobrany system i komplet dokumentów, złoży wniosek od razu po starcie. Poza tym dostępne są dofinansowania do magazynów ciepła oraz program Czyste Powietrze na termomodernizację i pompy ciepła. Sprawdzę, co Ci przysługuje, i pomogę z formalnościami.',
+      a: 'Tak. Nabór programu „Przydomowe Magazyny Energii" — do **16 000 zł** na magazyn energii — trwa do **1 października 2027** lub do wyczerpania środków. Dotacja pokrywa do **30% kosztów**, maksymalnie **800 zł za każdą kWh** pojemności: dla magazynu 10 kWh to najwyżej 8 000 zł, na pełną kwotę potrzeba co najmniej 20 kWh. Magazyn musi mieć co najmniej 10 kWh i pojemność minimum dwa razy większą niż moc fotowoltaiki, a do tego system zarządzania energią (EMS) i pracę wyspową. Poza tym dostępne są dofinansowania do magazynów ciepła oraz program Czyste Powietrze na termomodernizację i pompy ciepła. Sprawdzę, co Ci przysługuje, i pomogę z formalnościami.',
     },
     {
       q: 'Mam starszą instalację w net-meteringu — czy też dostanę dotację?',
-      a: 'Tak — program obejmuje także osoby rozliczające się w starszym systemie (**net-metering**), ale kwota dotacji jest wtedy **niższa** niż w net-billingu. Sprawdzę, w jakim systemie się rozliczasz i ile dokładnie Ci przysługuje.',
+      a: 'Tak — program obejmuje także osoby rozliczające się w starszym systemie (**net-metering**), ale limit dotacji jest wtedy niższy: **do 8 000 zł** zamiast 16 000 zł. Sprawdzę, w jakim systemie się rozliczasz i ile dokładnie Ci przysługuje.',
     },
     {
       q: 'W jakich miastach działasz?',
@@ -396,13 +396,13 @@ export const finalCta = {
 export const energyStorage = {
   eyebrow: 'Magazyny energii',
   title: 'Dlaczego magazyn energii to dziś serce instalacji',
-  lead: 'Po zmianach w rozliczeniach (net-billing) o opłacalności decyduje autokonsumpcja — ile własnej energii zużyjesz u siebie. Magazyn z inteligentnym zarządzaniem (HEMS) podnosi ją nawet do 80–90%.',
+  lead: 'Po zmianach w rozliczeniach (net-billing) o opłacalności decyduje autokonsumpcja — ile własnej energii zużyjesz u siebie. Magazyn z inteligentnym zarządzaniem (HEMS) podnosi ją z ok. 30% do ok. 70%.',
   miniCase: {
-    badge: 'Przykład z życia',
-    title: 'Dom 5 000 kWh/rok + magazyn 10 kWh',
-    loss: 'Bez magazynu większość taniej energii z paneli oddajesz do sieci za grosze — a wieczorem odkupujesz ją drożej. Magazyn kończy ten układ.',
-    before: { label: 'Sama fotowoltaika', self: '30%', selfLabel: 'autokonsumpcja', bill: '~580 zł', billLabel: 'rachunek / mies.' },
-    after: { label: 'Fotowoltaika + magazyn z AI', self: '86%', selfLabel: 'autokonsumpcja', bill: '~70 zł', billLabel: 'rachunek / mies.' },
+    badge: 'Przykład wyliczenia',
+    title: 'Dom 5 000 kWh/rok, PV 5 kWp, magazyn 10 kWh',
+    loss: 'Z samymi panelami większość taniej energii oddajesz do sieci za grosze, a wieczorem odkupujesz ją drożej. Magazyn to zmienia. Dla porównania: bez instalacji taki dom płaci ok. 460 zł miesięcznie.',
+    before: { label: 'Sama fotowoltaika', self: '~30%', selfLabel: 'autokonsumpcja', bill: '~290 zł', billLabel: 'rachunek / mies.' },
+    after: { label: 'Fotowoltaika + magazyn z AI', self: '~70%', selfLabel: 'autokonsumpcja', bill: '~110 zł', billLabel: 'rachunek / mies.' },
   },
   tariff: {
     title: 'Tak pracuje magazyn z taryfą dynamiczną',
@@ -498,11 +498,11 @@ export const approach = {
     title: 'Sama fotowoltaika vs fotowoltaika z magazynem',
     head: ['', 'Sama PV', 'PV + magazyn z AI'],
     rows: [
-      { label: 'Autokonsumpcja energii', pv: '~30%', full: '80–90%' },
+      { label: 'Autokonsumpcja energii', pv: '~30%', full: '~70%' },
       { label: 'Prąd wieczorem i w nocy', pv: 'z sieci (drogo)', full: 'z magazynu' },
       { label: 'Zasilanie awaryjne (backup)', pv: 'nie', full: 'tak' },
       { label: 'Zysk z taryfy dynamicznej', pv: 'znikomy', full: 'tak (arbitraż)' },
-      { label: 'Dotacja 2026', pv: 'nie obejmuje paneli', full: 'do 16 000 zł' },
+      { label: 'Dotacja 2027', pv: 'nie obejmuje paneli', full: 'do 16 000 zł' },
       { label: 'Niezależność od podwyżek', pv: 'częściowa', full: 'wysoka' },
     ],
   },
@@ -527,30 +527,30 @@ export const sectionCtas = {
 // --- Miękki lead magnet (e-mail → checklista) ---
 export const leadMagnet = {
   eyebrow: 'Bezpłatny poradnik',
-  title: 'Czy załapiesz się na dotację do magazynu energii w 2026?',
+  title: 'Czy załapiesz się na dotację do magazynu energii w 2027?',
   lead: 'Zostaw numer telefonu, a od razu odblokuję checklistę 7 punktów, które decydują o dotacji i opłacalności magazynu. Oddzwonię z bezpłatną, niezobowiązującą analizą.',
   phonePlaceholder: 'Twój numer telefonu',
   emailPlaceholder: 'E-mail (opcjonalnie — wyślę kopię)',
   button: 'Pokaż checklistę',
-  coverAlt: 'Okładka checklisty „Dotacja na magazyn energii 2026" na tablecie — 7 punktów, które decydują o dotacji i opłacalności magazynu',
+  coverAlt: 'Okładka checklisty „Dotacja na magazyn energii 2027" na tablecie — 7 punktów, które decydują o dotacji i opłacalności magazynu',
   consent: 'Zostawiając numer, zgadzasz się na kontakt telefoniczny w sprawie analizy. Bez zobowiązań.',
   successTitle: 'Gotowe! Oto Twoja checklista 👇',
   successNote: 'Oddzwonię w dogodnym terminie i prześlę pełny poradnik.',
   checklist: [
     'Magazyn ma system zarządzania energią (EMS/HEMS) — bez tego dotacja może nie przysługiwać.',
     'Magazyn potrafi pracować wyspowo (off-grid) — wymóg nowego programu.',
-    'Pojemność dobrana do realnego zużycia wieczorno-nocnego (bez przewymiarowania).',
+    'Pojemność bez przewymiarowania, ale min. 10 kWh i co najmniej 2 × moc fotowoltaiki — to wymóg programu.',
     'Ogniwa w technologii LFP — bezpieczeństwo i długa żywotność.',
     'Falownik hybrydowy lub gotowość pod retrofit, jeśli masz już fotowoltaikę.',
     'Integracja z taryfą dynamiczną — zarabianie na różnicy cen energii.',
-    'Komplet formalności gotowy przed startem naboru (20 października 2026) — środki są do wyczerpania.',
+    'Komplet dokumentów do wniosku — nabór trwa do 1 października 2027 lub do wyczerpania środków.',
   ],
 }
 
 // --- Exit-intent (próba wyjścia) ---
 export const exitIntent = {
   title: 'Zanim wyjdziesz…',
-  text: 'Zostaw numer telefonu — oddzwonię z bezpłatną wyceną oszczędności i powiem, czy załapiesz się na dotację do magazynu energii 2026. Bez zobowiązań.',
+  text: 'Zostaw numer telefonu — oddzwonię z bezpłatną wyceną oszczędności i powiem, czy załapiesz się na dotację do magazynu energii. Bez zobowiązań.',
   phonePlaceholder: 'Twój numer telefonu',
   button: 'Oddzwoń do mnie',
   dismiss: 'Nie, dziękuję',
@@ -587,7 +587,8 @@ export const leadMicrocopy = 'Oddzwaniam zwykle w ciągu 1 h • bez zobowiąza�
 
 // --- Pasek naboru dotacji (FOMO oparte na realnym terminie) ---
 export const subsidyDeadline = {
-  // Nabór „Przydomowe Magazyny Energii” rusza 20 października 2026. Pasek odlicza dni do tej daty,
+  // Nabór „Przydomowe Magazyny Energii” trwa od 20 października 2026 do 1 października 2027
+  // (lub do wyczerpania środków) — po tej dacie pasek trzeba zmienić lub usunąć. Pasek odlicza dni do tej daty,
   // a po starcie sam przełącza się na `passed` + `textStarted`.
   // Strefa czasowa jawnie (+02:00, czas letni w PL do 25.10) — samo '2026-10-20' to północ UTC,
   // czyli 2:00 w Polsce, i licznik przeskakiwałby o dwie godziny za późno.
@@ -595,9 +596,9 @@ export const subsidyDeadline = {
   targetDate: '2026-10-20T00:00:00+02:00' as string | null,
   badge: 'Nabór od 20 października 2026',
   dateLabel: '20 października 2026',
-  label: 'Dotacja na magazyn energii 2026',
+  label: 'Dotacja na magazyn energii 2027',
   text: 'Nabór „Przydomowe Magazyny Energii” (do 16 000 zł na magazyn) rusza 20 października 2026 i potrwa do wyczerpania środków. Przygotuj dobór i dokumenty, zanim ruszą wnioski.',
-  textStarted: 'Nabór „Przydomowe Magazyny Energii” (do 16 000 zł na magazyn) już trwa. Pula jest ograniczona — sprawdź, czy się łapiesz, zanim środki się wyczerpią.',
+  textStarted: 'Program „Przydomowe Magazyny Energii”: do 16 000 zł na magazyn, czyli 30% kosztów i maks. 800 zł za każdą kWh. Sprawdź, ile dostaniesz u siebie.',
   unitOne: 'dzień do startu naboru',
   unitMany: 'dni do startu naboru',
   cta: 'Sprawdź, czy się łapiesz',
@@ -610,5 +611,5 @@ export const subsidyDeadline = {
     success: 'Gotowe — dam Ci znać, gdy ruszy nabór.',
     error: 'Podaj numer telefonu (9 cyfr) albo adres e-mail.',
   },
-  passed: 'Nabór trwa — wnioski przyjmowane do wyczerpania środków.',
+  passed: 'Nabór trwa do 1 października 2027 lub do wyczerpania środków.',
 }

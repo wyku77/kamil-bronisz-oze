@@ -144,11 +144,15 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-500/20 text-brand-300">
             <Clock className="h-6 w-6" />
           </span>
-          <p className="mt-4 text-sm text-white/70">Zwrot po dofinansowaniu</p>
+          <p className="mt-4 text-sm text-white/70">
+            {result.subsidy > 0 ? 'Zwrot po dofinansowaniu' : 'Czas zwrotu'}
+          </p>
           <p className="mt-1 font-display text-3xl font-extrabold text-white">
             <CountUp to={result.paybackYears} decimals={1} suffix=" lat" />
           </p>
-          <p className="mt-1 text-xs text-emerald-300/80">z dotacją na magazyn energii</p>
+          <p className="mt-1 text-xs text-emerald-300/80">
+            {result.subsidy > 0 ? 'z dotacją na magazyn energii' : 'bez dotacji'}
+          </p>
         </div>
 
         <div className="card relative overflow-hidden p-6">
@@ -251,7 +255,11 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           <div>
             <p className="text-sm text-white/70">Dofinansowanie</p>
             <p className="font-display text-2xl font-bold text-emerald-300">{formatPLN(result.subsidy)}</p>
-            <p className="mt-0.5 text-xs text-white/60">program „{SUBSIDY_PROGRAM}"</p>
+            <p className="mt-0.5 text-xs text-white/60">
+              {result.subsidy > 0
+                ? `program „${SUBSIDY_PROGRAM}”, 30% kosztów magazynu`
+                : `program „${SUBSIDY_PROGRAM}” nie obejmuje tego wariantu`}
+            </p>
           </div>
         </div>
         <div className="card flex flex-col justify-center p-6">

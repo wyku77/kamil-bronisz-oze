@@ -98,11 +98,11 @@ Przepływ: **Formularz → Bramka leadowa (lead magnet) → Pełne wyniki**
    magazynu, autokonsumpcja (pierścień), roczne oszczędności, projekcja 10/20 lat (wykres),
    **czas zwrotu PO dofinansowaniu**, dofinansowanie, redukcja CO₂.
 
-> Kalkulator uwzględnia dofinansowanie z programu **„Przydomowe Magazyny Energii"** (nabór rusza
-> **20 października 2026**, wnioski do wyczerpania środków) — dotacja wyłącznie na **magazyn energii,
+> Kalkulator uwzględnia dofinansowanie z programu **„Przydomowe Magazyny Energii"** (nabór do
+> **1 października 2027** lub do wyczerpania środków; 30% kosztów, maks. 800 zł/kWh) — dotacja wyłącznie na **magazyn energii,
 > maks. 16 000 zł**. Program **nie obejmuje dofinansowania
 > do paneli PV**. Model **zakłada z góry korzystanie z taryfy dynamicznej** i obecny, duży arbitraż
-> cenowy — dzięki temu orientacyjny czas zwrotu typowej instalacji domowej to ok. **3,8–4,4 lat**,
+> cenowy — dzięki temu orientacyjny czas zwrotu typowej instalacji domowej to ok. **6,5–7 lat** (dom ok. 5–8 tys. kWh/rok),
 > a dla obiektów z **samochodem elektrycznym / hybrydą plug-in** (ładowanie w tanich godzinach) jest
 > jeszcze krótszy. Parametry programu, arbitrażu i kosztów ustawisz w sekcji `STAŁE` w `src/lib/calc.ts`.
 
@@ -181,7 +181,7 @@ zdarzenia jako konwersje w Meta Ads / Google Ads.
 - `public/robots.txt`, `public/sitemap.xml`, `public/favicon.svg`
 
 > Po wdrożeniu na docelową domenę zmień adresy `https://kamilbronisz.pl/` w `index.html`,
-> `robots.txt`, `sitemap.xml` oraz podgląd linku `public/og-kamilbronisz-2026-10.jpg` (1200×630; przy podmianie zmień NAZWĘ pliku, bo Facebook cache’uje po URL).
+> `robots.txt`, `sitemap.xml` oraz podgląd linku `public/og-kamilbronisz-2027-01.jpg` (1200×630; przy podmianie zmień NAZWĘ pliku, bo Facebook cache’uje po URL).
 
 ---
 

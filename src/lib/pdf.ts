@@ -209,9 +209,9 @@ export async function generateWycenaPdf(
             [
               {
                 stack: [
-                  { text: 'Dotacja 2026: do 16 000 zł', color: INK, bold: true, fontSize: 11 },
+                  { text: 'Dotacja 2027: do 16 000 zł', color: INK, bold: true, fontSize: 11 },
                   {
-                    text: 'Program „Przydomowe Magazyny Energii" — nabór rusza 20 października 2026 i potrwa do wyczerpania środków. Wymaga systemu zarządzania energią (EMS) i pracy wyspowej. Dobieram rozwiązania, które te wymogi spełniają.',
+                    text: 'Program „Przydomowe Magazyny Energii" — nabór trwa do 1 października 2027 lub do wyczerpania środków. Dotacja pokrywa do 30% kosztów magazynu, maks. 800 zł za kWh, i jest dla osób fizycznych. Wymaga systemu zarządzania energią (EMS) i pracy wyspowej. Dobieram rozwiązania, które te wymogi spełniają.',
                     color: TEXT,
                     fontSize: 9,
                     margin: [0, 4, 0, 0],
