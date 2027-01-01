@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, CheckCircle2, CircleAlert, Lock, Pencil, XCircle } from 'lucide-react'
 import { cpQuiz } from '../data/cp'
-import { Reveal } from '../components/ui/Reveal'
 import { Honeypot, isBotSubmit } from '../components/ui/Honeypot'
 import { SendFailure } from '../components/ui/SendFailure'
 import { FieldError, FixFieldsNote, SlowSendNote } from '../components/ui/FormHints'
@@ -235,11 +234,12 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
           <span className="max-sm:hidden">{cpQuiz.lead}</span>
         </SectionHead>
 
-        {/* #quiz to cel przycisków „Sprawdź dotację": na telefonie od razu karta z pytaniem, od sm góra sekcji */}
+        {/* #quiz to cel przycisków „Sprawdź dotację": na telefonie od razu karta z pytaniem, od sm góra sekcji.
+            Karta bez animacji wejścia (Reveal): w jej trakcie stała niżej i ostatnia odpowiedź chowała się za paskiem. */}
         <div ref={panelRef} className="mt-6 sm:mt-10">
           <span id="quiz" className="absolute sm:-top-20" />
           {!wynik ? (
-            <Reveal className="card p-5 sm:p-8">
+            <div className="card p-5 sm:p-8">
               <div className="flex min-h-[44px] items-center justify-between gap-4">
                 <p className="text-sm font-semibold text-white/70">
                   Pytanie {krok + 1} z {pytania.length}
@@ -301,7 +301,7 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
                 </div>
               </div>
               <p className="mt-5 text-sm text-white/60">{cpQuiz.startNote}</p>
-            </Reveal>
+            </div>
           ) : (
             <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
               <div ref={naglowekRef} tabIndex={-1} className="outline-none" aria-live="polite">
