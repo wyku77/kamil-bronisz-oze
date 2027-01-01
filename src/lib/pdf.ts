@@ -68,10 +68,11 @@ export async function generateWycenaPdf(
   if (input.ev) extras.push('samochód elektryczny')
   if (input.ac) extras.push('klimatyzacja')
 
-  const rachunek =
-    input.annualConsumption > 0 && input.monthlyBill <= 0
-      ? `${plnum(input.annualConsumption)} kWh / rok`
-      : `${plnum(input.monthlyBill)} zł / mies.`
+  // Gdy klient podał zużycie, liczymy z niego — kwota z suwaka jest wtedy pomijana, więc jej nie pokazujemy.
+  const podstawa: [string, string] =
+    input.annualConsumption > 0
+      ? ['Roczne zużycie energii', `${plnum(input.annualConsumption)} kWh`]
+      : ['Miesięczny rachunek', `${plnum(input.monthlyBill)} zł`]
 
   const statBox = (value: string, label: string) => ({
     width: '*',
@@ -167,7 +168,7 @@ export async function generateWycenaPdf(
       kv([
         ['Rodzaj obiektu', OBJ[input.objectType] ?? input.objectType],
         ['Województwo', woj],
-        ['Miesięczny rachunek', rachunek],
+        podstawa,
         ['Uwzględniono', extras.join(', ') || '—'],
       ]),
 

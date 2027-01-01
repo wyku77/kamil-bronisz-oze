@@ -1,3 +1,6 @@
+/** Ile miejsca u góry zajmuje pasek menu (scroll-padding-top w index.css; więcej, gdy widać baner cookies). */
+export const odstepOdGory = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 88
+
 /**
  * Wejście z linku z kotwicą (np. /#poradnik, /#kontakt). React podmienia treść wstawioną przy budowaniu strony,
  * a wysokość strony się przy tym zmienia — klient czasem zostawał na samej górze albo lądował daleko za sekcją.
@@ -21,8 +24,7 @@ export function przewinDoKotwicy(): () => void {
     const sekcja = document.getElementById(id)
     if (!sekcja) return
     const gora = sekcja.getBoundingClientRect().top
-    // 88 px to odstęp pod paskiem menu (scroll-padding-top w index.css)
-    if (Math.abs(gora - 88) > 40) sekcja.scrollIntoView({ behavior: 'instant', block: 'start' })
+    if (Math.abs(gora - odstepOdGory()) > 40) sekcja.scrollIntoView({ behavior: 'instant', block: 'start' })
   }
   ;[50, 400, 1000].forEach((ms) => timery.push(window.setTimeout(sprawdz, ms)))
   timery.push(window.setTimeout(koniec, 1100))

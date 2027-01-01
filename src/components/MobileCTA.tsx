@@ -14,7 +14,7 @@ type MobileCTAProps = {
 }
 
 export function MobileCTA({
-  secondary = { href: '#kontakt', label: 'Zostaw numer', icon: PhoneIncoming, track: 'mobilebar_leadform' },
+  secondary = { href: '#zostaw-numer', label: 'Zostaw numer', icon: PhoneIncoming, track: 'mobilebar_leadform' },
 }: MobileCTAProps = {}) {
   const SecondaryIcon = secondary.icon
   return (

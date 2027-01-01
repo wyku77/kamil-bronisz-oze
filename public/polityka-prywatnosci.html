@@ -197,6 +197,22 @@
     </footer>
     <script>
       document.getElementById('y').textContent = new Date().getFullYear()
+
+      // „Powrót" prowadzi tam, skąd klient przyszedł (wcześniej zawsze na stronę o magazynach energii).
+      // Z formularza polityka otwiera się w nowej karcie — wtedy wystarczy ją zamknąć, a wpisane dane czekają.
+      var powrot = document.querySelector('.back')
+      var zCzystego = document.referrer.indexOf(location.origin) === 0 && document.referrer.indexOf('czyste-powietrze') > -1
+      if (zCzystego) {
+        powrot.href = 'czyste-powietrze.html'
+        document.querySelector('.brand').href = 'czyste-powietrze.html'
+      }
+      powrot.addEventListener('click', function (e) {
+        if (history.length > 1 || !document.referrer) return
+        e.preventDefault()
+        window.close()
+        // Przeglądarka nie pozwoliła zamknąć karty — przechodzimy normalnie
+        setTimeout(function () { location.href = powrot.href }, 300)
+      })
     </script>
   </body>
 </html>

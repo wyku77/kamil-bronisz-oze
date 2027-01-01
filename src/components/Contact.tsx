@@ -7,9 +7,15 @@ import { getUTM, submitLead, type LeadPayload } from '../lib/leads'
 import { track } from '../lib/analytics'
 import { Honeypot, isBotSubmit } from './ui/Honeypot'
 import { SendFailure } from './ui/SendFailure'
+import { FieldError, FixFieldsNote, SlowSendNote } from './ui/FormHints'
+import { checkPhone, normalizePhone } from '../lib/phone'
+import { isEmail, useFormErrors, type FieldErrors } from '../lib/useFormErrors'
+import type { KnownContact } from '../lib/klient'
 import cover600 from '../assets/grafiki/checklista-tablet-600.webp'
 
-const times = ['Rano (8:00–12:00)', 'Popołudnie (12:00–16:00)', 'Po 16:00', 'Dowolna pora']
+// Pierwsza odpowiedź zgodna z obietnicą „oddzwonię w ciągu godziny". Wcześniej domyślnie było „Rano (8:00–12:00)",
+// więc kto nie ruszył tego pola po południu, wysyłał błędną informację.
+const times = ['Jak najszybciej (do godziny)', 'Rano (8:00–12:00)', 'Popołudnie (12:00–16:00)', 'Po 16:00']
 
 type FormState = {
   name: string
@@ -72,13 +78,18 @@ function Checklist() {
   )
 }
 
-export function Contact() {
+type ContactProps = {
+  /** Dane podane wcześniej w kalkulatorze — formularz jest już nimi wypełniony. */
+  known?: KnownContact | null
+  onSent?: (contact: KnownContact) => void
+}
+
+export function Contact({ known = null, onSent }: ContactProps = {}) {
   const [form, setForm] = useState<FormState>(initial)
-  const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
   const [sending, setSending] = useState(false)
-  // Zgłoszenie, które nie dotarło — trzymamy je do ponowienia jednym kliknięciem.
-  const [failedPayload, setFailedPayload] = useState<LeadPayload | null>(null)
+  // Zgłoszenie nie dotarło. Dane zostają w polach, a „Spróbuj ponownie" wysyła to, co klient ma w nich teraz.
+  const [failed, setFailed] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const switched = useRef(false)
@@ -93,8 +104,25 @@ export function Contact() {
   // Na telefonie komunikat o błędzie wypadał pod dolnym paskiem — przesuwamy go na środek ekranu.
   const failureRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (failedPayload) failureRef.current?.scrollIntoView({ block: 'center' })
-  }, [failedPayload])
+    if (failed) failureRef.current?.scrollIntoView({ block: 'center' })
+  }, [failed])
+  // Klient zostawił już dane w kalkulatorze: wpisujemy je w puste pola (i poprawiamy, gdy poprawił tam numer),
+  // ale nie ruszamy tego, co sam wpisał tutaj.
+  const previousKnown = useRef<KnownContact | null>(null)
+  useEffect(() => {
+    if (!known) return
+    const before = previousKnown.current
+    previousKnown.current = known
+    const pick = (key: 'name' | 'phone' | 'email' | 'timeframe', now: string) =>
+      !now || now === before?.[key] ? (known[key] ?? '') : now
+    setForm((f) => ({
+      ...f,
+      name: pick('name', f.name),
+      phone: pick('phone', f.phone),
+      email: pick('email', f.email),
+      timeframe: pick('timeframe', f.timeframe),
+    }))
+  }, [known])
   const showSent = (v: boolean) => {
     switched.current = true
     setSent(v)
@@ -103,29 +131,43 @@ export function Contact() {
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
 
-  const handleSubmit = async (e: FormEvent) => {
+  // Kolejność jak na ekranie — pierwszy błąd to pierwsze złe pole od góry.
+  const errors: FieldErrors<'phone' | 'name' | 'timeframe' | 'email' | 'consent'> = {}
+  const phoneCheck = checkPhone(form.phone)
+  if (!phoneCheck.ok) errors.phone = phoneCheck.error
+  if (!form.name.trim()) errors.name = 'Podaj imię.'
+  if (!form.timeframe) errors.timeframe = 'Zaznacz, kiedy planujesz inwestycję.'
+  if (form.email.trim() && !isEmail(form.email)) errors.email = 'Popraw adres e-mail albo zostaw to pole puste.'
+  if (!form.consent) errors.consent = 'Zaznacz zgodę, żebym mógł oddzwonić.'
+  const { field, error, errorId, validate, hasErrors } = useFormErrors('c', errors)
+
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     // Bot wypełnił pole-pułapkę: udajemy sukces, nic nie wysyłamy.
     if (isBotSubmit(e.target)) return showSent(true)
-    if (!form.name.trim()) return setError('Podaj imię.')
-    if (form.phone.replace(/\D/g, '').length < 9) return setError('Podaj poprawny numer telefonu.')
-    if (form.email.trim() && !/\S+@\S+\.\S+/.test(form.email)) return setError('Popraw adres e-mail lub zostaw pole puste.')
-    if (!form.timeframe) return setError('Zaznacz, kiedy planujesz inwestycję.')
-    if (!form.consent) return setError('Zaznacz zgodę na kontakt.')
-    setError(null)
+    void send()
+  }
+
+  // „Dziękuję" tylko wtedy, gdy zgłoszenie naprawdę dotarło. Przy błędzie dane zostają w polach,
+  // a klient dostaje telefon, WhatsApp i ponowienie.
+  const send = async () => {
+    if (sending || !validate()) return
     setSending(true)
 
     // Temperatura leada na podstawie gotowości zakupowej (kiedy planuje).
     const temperature: LeadPayload['leadTemperature'] =
       form.timeframe === 'asap' ? 'goracy' : form.timeframe === '1-3m' ? 'cieply' : 'zimny'
 
+    const contact = {
+      name: form.name.trim(),
+      phone: normalizePhone(form.phone),
+      email: form.email.trim(),
+      timeframe: form.timeframe,
+    }
     // Minimalny payload zgodny ze strukturą leada (bez danych z kalkulatora)
     const payload: Partial<LeadPayload> & Record<string, unknown> = {
-      name: form.name.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim(),
+      ...contact,
       consent: form.consent,
-      timeframe: form.timeframe,
       preferredTime: form.time,
       leadTemperature: temperature,
       source: 'formularz-kontakt',
@@ -136,23 +178,17 @@ export function Contact() {
       ...getUTM(),
     }
 
-    await send(payload as LeadPayload)
-  }
-
-  // „Dziękuję" tylko wtedy, gdy zgłoszenie naprawdę dotarło. Przy błędzie dane zostają w polach,
-  // a klient dostaje telefon, WhatsApp i ponowienie.
-  const send = async (payload: LeadPayload) => {
-    setSending(true)
-    const res = await submitLead(payload)
+    const res = await submitLead(payload as LeadPayload)
     setSending(false)
     if (res.ok) {
-      track.leadSubmit({ source: 'formularz-kontakt', leadTemperature: payload.leadTemperature })
-      setFailedPayload(null)
+      track.leadSubmit({ source: 'formularz-kontakt', leadTemperature: temperature })
+      setFailed(false)
       showSent(true)
       setForm(initial)
+      onSent?.({ ...contact, phone: form.phone.trim() })
     } else {
       track.leadError('formularz-kontakt')
-      setFailedPayload(payload)
+      setFailed(true)
     }
   }
 
@@ -175,6 +211,9 @@ export function Contact() {
         {/* Kotwica dla starych linków do poradnika. Osobny element, a nie id na siatce: trackClicks.ts bierze
             najbliższe id jako źródło kliknięcia, więc telefon i WhatsApp liczyłyby się jako „poradnik". */}
         <span id="poradnik" className="block" />
+        {/* Cel przycisków „Zostaw numer": na telefonie sama karta formularza (pole „Telefon" od razu na ekranie),
+            od sm góra sekcji razem z nagłówkiem. */}
+        <span id="zostaw-numer" className="absolute sm:-top-20" />
         <div className="mt-8 grid grid-cols-1 gap-8 sm:mt-14 lg:grid-cols-[1fr_1.1fr]">
           {/* Profil + kontakt — na mobile POD formularzem (order), na desktopie po lewej */}
           <Reveal direction="right" className="order-2 space-y-4 lg:order-1">
@@ -239,7 +278,7 @@ export function Contact() {
               {site.area}
             </p>
 
-            {!sent && !failedPayload && <ChecklistTeaser className="hidden lg:flex" />}
+            {!sent && !failed && <ChecklistTeaser className="hidden lg:flex" />}
             {/* Po wysłaniu prawa kolumna rośnie o checklistę — okładka wypełnia puste miejsce po lewej */}
             {sent && (
               <img
@@ -291,11 +330,61 @@ export function Contact() {
                   <h3 ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold text-white outline-none">
                     Zostaw numer — oddzwonię w ciągu godziny
                   </h3>
-                  {!failedPayload && <ChecklistTeaser className="flex lg:hidden" />}
+                  {known && form.phone === known.phone && (
+                    <p className="flex items-start gap-2 text-sm leading-relaxed text-white/75">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                      Dane z kalkulatora są już wpisane. Wybierz porę rozmowy i zaznacz zgodę.
+                    </p>
+                  )}
+
+                  {/* Telefon i imię na początku: po „Zostaw numer" klient od razu widzi, gdzie go wpisać */}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="c-phone" className="field-label">
+                        Telefon*
+                      </label>
+                      <input
+                        {...field('phone')}
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        className="field"
+                        placeholder="600 100 200"
+                        value={form.phone}
+                        onChange={(e) => set('phone', e.target.value)}
+                      />
+                      <FieldError id={errorId('phone')}>{error('phone')}</FieldError>
+                    </div>
+                    <div>
+                      <label htmlFor="c-name" className="field-label">
+                        Imię*
+                      </label>
+                      <input
+                        {...field('name')}
+                        type="text"
+                        autoComplete="given-name"
+                        className="field"
+                        placeholder="Jan"
+                        value={form.name}
+                        onChange={(e) => set('name', e.target.value)}
+                      />
+                      <FieldError id={errorId('name')}>{error('name')}</FieldError>
+                    </div>
+                  </div>
+
+                  {!failed && <ChecklistTeaser className="flex lg:hidden" />}
 
                   <div>
-                    <p className="field-label">{leadTimeframe.label}*</p>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <p id="c-timeframe-label" className="field-label">
+                      {leadTimeframe.label}*
+                    </p>
+                    <div
+                      id="c-timeframe"
+                      role="group"
+                      aria-labelledby="c-timeframe-label"
+                      aria-describedby={error('timeframe') ? errorId('timeframe') : undefined}
+                      className="grid gap-2 sm:grid-cols-2"
+                    >
                       {leadTimeframe.options.map((o) => {
                         const active = form.timeframe === o.value
                         return (
@@ -303,14 +392,11 @@ export function Contact() {
                             key={o.value}
                             type="button"
                             aria-pressed={active}
-                            onClick={() => {
-                              set('timeframe', o.value)
-                              setError(null)
-                            }}
+                            onClick={() => set('timeframe', o.value)}
                             className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition-all ${
                               active
                                 ? 'border-gold-400 bg-gold-400/15 text-white'
-                                : 'border-white/15 bg-white/[0.03] text-white/85 hover:border-gold-400/50 hover:bg-gold-400/10'
+                                : `${error('timeframe') ? 'border-red-400' : 'border-white/15'} bg-white/[0.03] text-white/85 hover:border-gold-400/50 hover:bg-gold-400/10`
                             }`}
                           >
                             {o.label}
@@ -318,37 +404,7 @@ export function Contact() {
                         )
                       })}
                     </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="c-name" className="field-label">
-                      Imię*
-                    </label>
-                    <input
-                      id="c-name"
-                      type="text"
-                      autoComplete="given-name"
-                      className="field"
-                      placeholder="Jan"
-                      value={form.name}
-                      onChange={(e) => set('name', e.target.value)}
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="c-phone" className="field-label">
-                      Telefon*
-                    </label>
-                    <input
-                      id="c-phone"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      className="field"
-                      placeholder="600 100 200"
-                      value={form.phone}
-                      onChange={(e) => set('phone', e.target.value)}
-                    />
+                    <FieldError id={errorId('timeframe')}>{error('timeframe')}</FieldError>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -374,7 +430,7 @@ export function Contact() {
                         E-mail (opcjonalnie)
                       </label>
                       <input
-                        id="c-email"
+                        {...field('email', false)}
                         type="email"
                         autoComplete="email"
                         className="field"
@@ -382,38 +438,40 @@ export function Contact() {
                         value={form.email}
                         onChange={(e) => set('email', e.target.value)}
                       />
+                      <FieldError id={errorId('email')}>{error('email')}</FieldError>
                     </div>
                   </div>
 
-                  <label className="flex items-start gap-3 text-xs leading-relaxed text-white/70">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
-                      checked={form.consent}
-                      onChange={(e) => set('consent', e.target.checked)}
-                    />
-                    <span>
-                      Wyrażam zgodę na kontakt w celu przedstawienia oferty oraz przetwarzanie moich danych zgodnie z{' '}
-                      <a
-                        href="polityka-prywatnosci.html"
-                        target="_blank"
-                        className="underline decoration-white/30 underline-offset-2 hover:text-gold-300"
-                      >
-                        polityką prywatności
-                      </a>
-                      .*
-                    </span>
-                  </label>
+                  <div>
+                    <label className="flex items-start gap-3 text-sm leading-relaxed text-white/70">
+                      <input
+                        {...field('consent')}
+                        type="checkbox"
+                        className="zgoda"
+                        checked={form.consent}
+                        onChange={(e) => set('consent', e.target.checked)}
+                      />
+                      <span>
+                        Wyrażam zgodę na kontakt w celu przedstawienia oferty oraz przetwarzanie moich danych zgodnie z{' '}
+                        <a
+                          href="polityka-prywatnosci.html"
+                          target="_blank"
+                          rel="noopener"
+                          className="underline decoration-white/30 underline-offset-2 hover:text-gold-300"
+                        >
+                          polityką prywatności
+                        </a>
+                        .*
+                      </span>
+                    </label>
+                    <FieldError id={errorId('consent')}>{error('consent')}</FieldError>
+                  </div>
 
-                  {error && (
-                    <p role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">
-                      {error}
-                    </p>
-                  )}
+                  <FixFieldsNote show={hasErrors} />
 
-                  {failedPayload && !error && (
+                  {failed && !hasErrors && (
                     <div ref={failureRef}>
-                      <SendFailure source="kontakt" onRetry={() => send(failedPayload)} retrying={sending} />
+                      <SendFailure source="kontakt" onRetry={send} retrying={sending} />
                     </div>
                   )}
 
@@ -421,6 +479,7 @@ export function Contact() {
                     {sending ? 'Wysyłam…' : 'Zostaw numer — oddzwonię'}
                     {!sending && <Phone className="h-4 w-4" />}
                   </button>
+                  <SlowSendNote sending={sending} />
 
                   <p className="text-center text-xs text-white/60">{leadMicrocopy}</p>
                   <div className="flex items-center justify-center gap-1.5 text-xs text-gold-300/90">
@@ -433,7 +492,7 @@ export function Contact() {
 
                   {/* Checklistę dajemy także przy błędzie wysyłki — klient podał dane i nie może na tym stracić.
                       Na końcu, żeby komunikat o błędzie został tuż nad przyciskiem. */}
-                  {failedPayload && (
+                  {failed && (
                     <div className="border-t border-white/10 pt-5">
                       <Checklist />
                     </div>

@@ -4,14 +4,23 @@ import { cpQuiz } from '../data/cp'
 import { Reveal } from '../components/ui/Reveal'
 import { Honeypot, isBotSubmit } from '../components/ui/Honeypot'
 import { SendFailure } from '../components/ui/SendFailure'
+import { FieldError, FixFieldsNote, SlowSendNote } from '../components/ui/FormHints'
 import { submitCzystePowietrze, type CpAnswers } from '../lib/leads'
 import { pushEvent, track } from '../lib/analytics'
+import { checkPhone } from '../lib/phone'
+import { odstepOdGory } from '../lib/hashScroll'
+import { useFormErrors, type FieldErrors } from '../lib/useFormErrors'
+import type { KnownContact } from '../lib/klient'
 import { pytaniaDla, wynikDla, type Wynik } from './quizLogic'
+import { odczytajQuiz, wyczyscQuiz, zapiszQuiz } from './quizPamiec'
 import { SectionHead, rich } from './ui'
 
 type Props = {
   answers: CpAnswers
   setAnswer: (key: keyof CpAnswers, value: string) => void
+  /** Dane zostawione wcześniej w formularzu na dole strony — pola są już nimi wypełnione. */
+  known?: KnownContact | null
+  onSent?: (contact: KnownContact) => void
 }
 
 const ikonaWyniku = {
@@ -68,18 +77,17 @@ const initialForm: FormState = { name: '', phone: '', city: '', consent: false }
  * Quiz kwalifikacyjny (#kwalifikacja): jedno pytanie na ekranie → wstępny wynik → formularz oddzwonienia.
  * Pytania i wynik liczy quizLogic.ts. Lead idzie tą samą drogą co dotąd (Make → Telegram, Web3Forms → e-mail).
  */
-export function Quiz({ answers, setAnswer }: Props) {
+export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
   const pytania = pytaniaDla(answers)
-  const [krok, setKrok] = useState(0)
+  const [krok, setKrok] = useState(() => odczytajQuiz().krok)
   const koniec = krok >= pytania.length
   const pytanie = pytania[Math.min(krok, pytania.length - 1)]
 
   const [form, setForm] = useState<FormState>(initialForm)
-  const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
-  const reported = useRef(false)
+  const reported = useRef(koniec) // po odświeżeniu na wyniku zdarzenie już poszło
   const ruszyl = useRef(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const naglowekRef = useRef<HTMLHeadingElement>(null)
@@ -94,10 +102,25 @@ export function Quiz({ answers, setAnswer }: Props) {
     if (!ruszyl.current) return
     naglowekRef.current?.focus({ preventScroll: true })
     const top = panelRef.current?.getBoundingClientRect().top ?? 0
-    if (top < 72 || top > window.innerHeight * 0.5) {
+    // Telefon: pytanie zawsze tuż pod paskiem menu. Gdy zaczynało się w połowie ekranu, odpowiedzi chowały się
+    // za dolnym paskiem „Zadzwoń" (przy dochodzie nie było widać żadnej).
+    const gora = odstepOdGory()
+    const dol = window.innerWidth < 640 ? gora + 32 : window.innerHeight * 0.5
+    if (top < gora - 16 || top > dol) {
       panelRef.current?.scrollIntoView({ block: 'start' })
     }
   }, [krok])
+
+  // Odpowiedzi pamiętamy do zamknięcia karty; po wysłaniu zgłoszenia nie są już potrzebne.
+  useEffect(() => {
+    if (sent) wyczyscQuiz()
+    else if (krok > 0 || answers.years) zapiszQuiz({ answers, krok })
+  }, [answers, krok, sent])
+
+  // Klient zostawił już numer w formularzu na dole strony: uzupełniamy tylko puste pola.
+  useEffect(() => {
+    if (known) setForm((f) => ({ ...f, name: f.name || known.name, phone: f.phone || known.phone }))
+  }, [known])
 
   // Na telefonie formularz jest pod wynikiem, więc po wysłaniu (albo błędzie) pokazujemy właśnie ten komunikat.
   useEffect(() => {
@@ -142,11 +165,21 @@ export function Quiz({ answers, setAnswer }: Props) {
     setKrok(Math.max(0, do_))
   }
 
+  // Kolejność jak na ekranie — pierwszy błąd to pierwsze złe pole od góry.
+  const errors: FieldErrors<'name' | 'phone' | 'city' | 'consent'> = {}
+  const phoneCheck = checkPhone(form.phone)
+  if (!form.name.trim()) errors.name = 'Podaj imię.'
+  if (!phoneCheck.ok) errors.phone = phoneCheck.error
+  if (!form.city.trim()) errors.city = 'Podaj miejscowość.'
+  if (!form.consent) errors.consent = 'Zaznacz zgodę, żebym mógł oddzwonić.'
+  const { field, error, errorId, validate, hasErrors } = useFormErrors('q', errors)
+
   const send = async () => {
+    if (sending || !validate()) return
     setSending(true)
     const res = await submitCzystePowietrze({
       name: form.name.trim(),
-      phone: form.phone.trim(),
+      phone: form.phone,
       voivodeship: cpQuiz.voivodeship,
       city: form.city.trim(),
       answers,
@@ -164,21 +197,17 @@ export function Quiz({ answers, setAnswer }: Props) {
       })
       setFailed(false)
       setSent(true)
+      onSent?.({ name: form.name.trim(), phone: form.phone.trim() })
     } else {
       track.leadError('czyste-powietrze')
       setFailed(true)
     }
   }
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     if (isBotSubmit(e.target)) return setSent(true)
-    if (!form.name.trim()) return setError('Podaj imię — bez niego nie wyślę formularza.')
-    if (form.phone.replace(/\D/g, '').length < 9) return setError('Podaj poprawny numer telefonu.')
-    if (!form.city.trim()) return setError('Podaj miejscowość.')
-    if (!form.consent) return setError('Zaznacz zgodę, żebym mógł oddzwonić.')
-    setError(null)
-    await send()
+    void send()
   }
 
   const wynik = koniec ? wynikDla(answers) : null
@@ -194,6 +223,8 @@ export function Quiz({ answers, setAnswer }: Props) {
           <span className="max-sm:hidden">{cpQuiz.lead}</span>
         </SectionHead>
 
+        {/* Cel przycisków „Sprawdź dotację": na telefonie od razu karta z pytaniem, od sm góra sekcji */}
+        <span id="quiz" className="absolute sm:-top-20" />
         <div ref={panelRef} className="mt-6 sm:mt-10">
           {!wynik ? (
             <Reveal className="card p-5 sm:p-8">
@@ -218,7 +249,7 @@ export function Quiz({ answers, setAnswer }: Props) {
                 />
               </div>
 
-              <div className="mt-6 grid gap-5 lg:min-h-[205px] lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+              <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-5 lg:min-h-[205px] lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
                 <div>
                   <h3
                     ref={naglowekRef}
@@ -227,9 +258,14 @@ export function Quiz({ answers, setAnswer }: Props) {
                   >
                     {pytanie.label}
                   </h3>
-                  {pytanie.hint && <p className="mt-2 text-[15px] leading-relaxed text-white/65">{pytanie.hint}</p>}
+                  {pytanie.hint && (
+                    <p className="mt-1.5 text-[15px] leading-relaxed text-white/65 sm:mt-2">
+                      {pytanie.hintShort && <span className="sm:hidden">{pytanie.hintShort}</span>}
+                      <span className={pytanie.hintShort ? 'max-sm:hidden' : ''}>{pytanie.hint}</span>
+                    </p>
+                  )}
                 </div>
-                <div role="group" aria-label={pytanie.label} className="grid content-start gap-2.5 sm:grid-cols-2">
+                <div role="group" aria-label={pytanie.label} className="grid content-start gap-2 sm:grid-cols-2 sm:gap-2.5">
                   {/* Podświetlenie tylko przy myszy: na telefonie zostawało pod palcem i nowe pytanie wyglądało na już zaznaczone */}
                   {pytanie.options.map((o) => {
                     const active = answers[pytanie.key] === o.v
@@ -239,7 +275,7 @@ export function Quiz({ answers, setAnswer }: Props) {
                         type="button"
                         aria-pressed={active}
                         onClick={() => wybierz(o.v)}
-                        className={`min-h-[56px] rounded-2xl border px-4 py-3 text-left text-[15px] font-semibold transition-colors ${
+                        className={`min-h-12 rounded-2xl border px-4 py-2 text-left text-[15px] font-semibold leading-snug transition-colors sm:min-h-[56px] sm:py-3 sm:leading-normal ${
                           active
                             ? 'border-gold-400 bg-gold-400/15 text-white'
                             : 'border-white/15 bg-white/[0.03] text-white/90 [@media(hover:hover)]:hover:border-gold-400/50 [@media(hover:hover)]:hover:bg-gold-400/10'
@@ -282,7 +318,7 @@ export function Quiz({ answers, setAnswer }: Props) {
                           Imię*
                         </label>
                         <input
-                          id="q-name"
+                          {...field('name')}
                           type="text"
                           autoComplete="given-name"
                           className="field"
@@ -290,13 +326,14 @@ export function Quiz({ answers, setAnswer }: Props) {
                           value={form.name}
                           onChange={(e) => set('name', e.target.value)}
                         />
+                        <FieldError id={errorId('name')}>{error('name')}</FieldError>
                       </div>
                       <div>
                         <label htmlFor="q-phone" className="field-label">
                           Telefon*
                         </label>
                         <input
-                          id="q-phone"
+                          {...field('phone')}
                           type="tel"
                           inputMode="tel"
                           autoComplete="tel"
@@ -305,13 +342,14 @@ export function Quiz({ answers, setAnswer }: Props) {
                           value={form.phone}
                           onChange={(e) => set('phone', e.target.value)}
                         />
+                        <FieldError id={errorId('phone')}>{error('phone')}</FieldError>
                       </div>
                       <div className="sm:col-span-2">
                         <label htmlFor="q-city" className="field-label">
                           Miejscowość*
                         </label>
                         <input
-                          id="q-city"
+                          {...field('city')}
                           type="text"
                           autoComplete="address-level2"
                           className="field"
@@ -319,32 +357,33 @@ export function Quiz({ answers, setAnswer }: Props) {
                           value={form.city}
                           onChange={(e) => set('city', e.target.value)}
                         />
+                        <FieldError id={errorId('city')}>{error('city')}</FieldError>
                       </div>
                     </div>
 
-                    <label className="flex items-start gap-3 text-xs leading-relaxed text-white/70">
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
-                        checked={form.consent}
-                        onChange={(e) => set('consent', e.target.checked)}
-                      />
-                      <span>
-                        Wyrażam zgodę na kontakt telefoniczny i przetwarzanie moich danych, w tym odpowiedzi z quizu, w
-                        celu przygotowania oferty, zgodnie z{' '}
-                        <a href="polityka-prywatnosci.html" className="text-gold-300 underline">
-                          polityką prywatności
-                        </a>
-                        .*
-                      </span>
-                    </label>
+                    <div>
+                      <label className="flex items-start gap-3 text-sm leading-relaxed text-white/70">
+                        <input
+                          {...field('consent')}
+                          type="checkbox"
+                          className="zgoda"
+                          checked={form.consent}
+                          onChange={(e) => set('consent', e.target.checked)}
+                        />
+                        <span>
+                          Wyrażam zgodę na kontakt telefoniczny i przetwarzanie moich danych, w tym odpowiedzi z quizu, w
+                          celu przygotowania oferty, zgodnie z{' '}
+                          <a href="polityka-prywatnosci.html" target="_blank" rel="noopener" className="text-gold-300 underline">
+                            polityką prywatności
+                          </a>
+                          .*
+                        </span>
+                      </label>
+                      <FieldError id={errorId('consent')}>{error('consent')}</FieldError>
+                    </div>
 
-                    {error && (
-                      <p role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">
-                        {error}
-                      </p>
-                    )}
-                    {failed && !error && (
+                    <FixFieldsNote show={hasErrors} />
+                    {failed && !hasErrors && (
                       <div ref={bladRef}>
                         <SendFailure source="czyste-powietrze" onRetry={send} retrying={sending} />
                       </div>
@@ -353,6 +392,7 @@ export function Quiz({ answers, setAnswer }: Props) {
                     <button type="submit" disabled={sending} className="btn-primary w-full disabled:opacity-60">
                       {sending ? 'Wysyłam…' : cpQuiz.submit}
                     </button>
+                    <SlowSendNote sending={sending} />
                     <p className="flex items-center justify-center gap-1.5 text-center text-xs text-white/60">
                       <Lock className="h-3.5 w-3.5 shrink-0 text-gold-300/80" />
                       {cpQuiz.note.replace('🔒 ', '')}

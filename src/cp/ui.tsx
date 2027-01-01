@@ -102,7 +102,7 @@ export function CtaBand({
         <p className="mt-1 text-sm leading-relaxed text-white/65">{text}</p>
       </div>
       <div className="flex shrink-0 flex-wrap justify-center gap-3">
-        <a href="#kwalifikacja" onClick={() => track.ctaClick(label)} className="btn-primary group">
+        <a href="#quiz" onClick={() => track.ctaClick(label)} className="btn-primary group">
           {button}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </a>

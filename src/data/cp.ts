@@ -107,6 +107,8 @@ export type CpQuestion = {
   key: Exclude<keyof CpAnswers, 'owner'>
   label: string
   hint: string
+  /** Krótsza podpowiedź na telefon, gdy pełna spychała odpowiedzi pod dolny pasek. */
+  hintShort?: string
   options: { v: string; label: string; sub?: string }[]
 }
 
@@ -166,6 +168,7 @@ export const cpQuiz = {
       key: 'income',
       label: 'Jaki jest średni miesięczny dochód „na rękę” na osobę w Twoim domu?',
       hint: 'Od dochodu zależy poziom dotacji. Nie masz pewności? Wybierz „Nie wiem”, ustalimy to razem.',
+      hintShort: 'Od dochodu zależy poziom dotacji.',
       options: [
         { v: 'do1300', label: 'Do 1 300 zł', sub: 'do 1 800 zł, gdy mieszka jedna osoba' },
         { v: 'do2250', label: 'Do 2 250 zł', sub: 'do 3 150 zł, gdy mieszka jedna osoba' },
@@ -386,6 +389,8 @@ export const cpContact = {
   submit: 'Zostaw numer — oddzwonię',
   note: '🔒 Dane bezpieczne, zgodnie z RODO · oddzwaniam osobiście',
   thanks: 'Mam Twój numer — oddzwonię i sprawdzimy Twój poziom dofinansowania w Czyste Powietrze. W pilnej sprawie zadzwoń pod',
+  /** Zamiast formularza, gdy klient zostawił już numer w quizie */
+  knownTitle: 'Mam już Twój numer',
 }
 
 export const cpFooter = {

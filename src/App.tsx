@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
 import { Benefits } from './components/Benefits'
@@ -21,9 +21,13 @@ import { SubsidyDeadline } from './components/SubsidyDeadline'
 import { Brands } from './components/Brands'
 import { sectionCtas } from './data/content'
 import { przewinDoKotwicy } from './lib/hashScroll'
+import type { KnownContact } from './lib/klient'
 
 export default function App() {
   useEffect(przewinDoKotwicy, [])
+  // Dane podane w kalkulatorze są już wpisane w formularzu kontaktowym i odwrotnie — nie pytamy dwa razy o to samo.
+  const [zKalkulatora, setZKalkulatora] = useState<KnownContact | null>(null)
+  const [zKontaktu, setZKontaktu] = useState<KnownContact | null>(null)
 
   return (
     <>
@@ -44,12 +48,12 @@ export default function App() {
         <SectionCTA {...sectionCtas.afterBenefits} hideOnMobile />
         <EnergyStorage />
         <Process />
-        <Calculator />
+        <Calculator known={zKontaktu} onSent={setZKalkulatora} />
         <Testimonials />
         <SectionCTA {...sectionCtas.afterTestimonials} />
         <About />
         <FAQ mobileLimit={7} />
-        <Contact />
+        <Contact known={zKalkulatora} onSent={setZKontaktu} />
       </main>
       <Footer />
       <FloatingActions />

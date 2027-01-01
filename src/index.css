@@ -13,6 +13,14 @@
     scroll-padding-top: 5.5rem; /* offset dla sticky navbar przy linkach kotwicowych */
   }
 
+  /* Na telefonie baner cookies jest u góry, pod logo — dopóki klient nie zdecyduje, kotwice i quiz
+     zatrzymują się niżej, żeby baner nie zasłaniał nagłówka ani pytania (klasę dodaje ConsentBanner.tsx). */
+  @media (max-width: 639px) {
+    html.cookies-open {
+      scroll-padding-top: 11.5rem;
+    }
+  }
+
   body {
     @apply bg-ink-950 font-sans text-white antialiased;
   }
@@ -111,8 +119,21 @@
     @apply w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-base text-white sm:text-sm placeholder:text-white/60 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30;
   }
 
+  /* Pole z błędem (aria-invalid ustawia lib/useFormErrors.ts) */
+  .field[aria-invalid='true'] {
+    @apply border-red-400 bg-red-400/[0.07] focus:border-red-300 focus:ring-red-400/30;
+  }
+
   .field-label {
     @apply mb-1.5 block text-sm font-medium text-white/70;
+  }
+
+  /* Pole zgody przy formularzach */
+  .zgoda {
+    @apply mt-0.5 h-5 w-5 shrink-0 accent-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300;
+  }
+  .zgoda[aria-invalid='true'] {
+    @apply outline outline-2 outline-offset-2 outline-red-400;
   }
 
   /* Suwak: pole dotyku ma 44 px wysokości, kółko 28 px — wcześniej trzeba było trafić palcem w 8 px. */

@@ -13,6 +13,7 @@
  */
 
 import type { CalcInput, CalcResult } from './calc'
+import { normalizePhone } from './phone'
 
 export type LeadContact = {
   name: string
@@ -136,7 +137,7 @@ export function buildLeadPayload(
   const { score, temperature } = scoreLead(contact, input, result)
   return {
     name: contact.name.trim(),
-    phone: contact.phone.trim(),
+    phone: normalizePhone(contact.phone),
     email: contact.email.trim(),
     postalCode: contact.postalCode.trim(),
     consent: contact.consent,
@@ -188,54 +189,72 @@ export type SubmitResult = { ok: boolean; mode: 'webhook' | 'email' | 'local' }
 /** Czy jest skonfigurowany choć jeden kanał wysyłki (na produkcji: tak). */
 const CHANNELS_CONFIGURED = Boolean(WEBHOOK_URL || WEB3FORMS_KEY)
 
+/** Ile najdłużej czekamy na potwierdzenie, zanim formularz pokaże telefon i „Spróbuj ponownie". */
+const SEND_LIMIT_MS = 15_000
+
+/** Jedno żądanie. Rzuca błąd, gdy serwer odmówił, nie ma sieci albo minął czas. */
+async function post(url: string, body: object, deadline: number, keepalive: boolean): Promise<void> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), Math.max(0, deadline - Date.now()))
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+      // Wysyłka dokończy się, nawet gdy klient zaraz po „Dziękuję" zamknie stronę
+      keepalive,
+    })
+    if (!res.ok) throw new Error(`odpowiedź ${res.status}`)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** Jeden kanał: gdy szybko zawiedzie, próbuje jeszcze raz (chwilowy brak zasięgu to częsta przyczyna). */
+async function channel(url: string, body: object, deadline: number): Promise<void> {
+  try {
+    await post(url, body, deadline, true)
+  } catch (err) {
+    if (deadline - Date.now() < 3000) throw err
+    await new Promise((r) => setTimeout(r, 1500))
+    // Ponowienie bez keepalive — na wypadek przeglądarki, która źle obsługuje tę opcję
+    await post(url, body, deadline, false)
+  }
+}
+
 /**
  * Wysyła leada DWOMA kanałami równolegle (redundancja — nie tracimy leada):
  *  • webhook (Make/n8n → Telegram, SMS, CRM…) — gdy ustawiono VITE_LEAD_WEBHOOK_URL
  *  • e-mail przez Web3Forms — drugi, niezależny kanał / backup
- * Gdy oba zawiodą, ponawia raz po 1,5 s — chwilowy brak zasięgu na telefonie to częsta przyczyna.
+ * Sukces już wtedy, gdy dotrze JEDEN z nich; drugi kończy się w tle. Wcześniej formularz czekał na oba
+ * bez limitu czasu i przy słabym zasięgu „Wysyłam…" mogło wisieć bez końca, choć lead już dotarł.
+ * Zwraca kanał, który dostarczył zgłoszenie, albo null.
  */
-async function deliver(
-  webhookBody: object,
-  emailBody: object,
-): Promise<{ okWebhook: boolean; okEmail: boolean }> {
-  const attempt = async () => {
-    let okWebhook = false
-    let okEmail = false
-    await Promise.allSettled([
-      (async () => {
-        if (!WEBHOOK_URL) return
-        try {
-          const res = await fetch(WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(webhookBody),
-          })
-          okWebhook = res.ok
-        } catch (err) {
-          console.error('[leads] Błąd wysyłki na webhook:', err)
-        }
-      })(),
-      (async () => {
-        if (!WEB3FORMS_KEY) return
-        try {
-          const res = await fetch(WEB3FORMS_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ access_key: WEB3FORMS_KEY, botcheck: '', ...emailBody }),
-          })
-          okEmail = res.ok
-        } catch (err) {
-          console.error('[leads] Błąd wysyłki e-mail (Web3Forms):', err)
-        }
-      })(),
-    ])
-    return { okWebhook, okEmail }
-  }
+function deliver(webhookBody: object, emailBody: object): Promise<'webhook' | 'email' | null> {
+  const deadline = Date.now() + SEND_LIMIT_MS
+  const channels: { mode: 'webhook' | 'email'; sent: Promise<void> }[] = []
+  if (WEBHOOK_URL) channels.push({ mode: 'webhook', sent: channel(WEBHOOK_URL, webhookBody, deadline) })
+  if (WEB3FORMS_KEY)
+    channels.push({
+      mode: 'email',
+      sent: channel(WEB3FORMS_URL, { access_key: WEB3FORMS_KEY, botcheck: '', ...emailBody }, deadline),
+    })
 
-  const first = await attempt()
-  if (first.okWebhook || first.okEmail || !CHANNELS_CONFIGURED) return first
-  await new Promise((r) => setTimeout(r, 1500))
-  return attempt()
+  return new Promise((resolve) => {
+    let left = channels.length
+    if (!left) return resolve(null)
+    channels.forEach(({ mode, sent }) =>
+      sent.then(
+        () => resolve(mode),
+        (err) => {
+          console.error(`[leads] Błąd wysyłki (${mode}):`, err)
+          left -= 1
+          if (!left) resolve(null)
+        },
+      ),
+    )
+  })
 }
 
 /**
@@ -265,13 +284,15 @@ function saveLocally(entry: object): SubmitResult {
 }
 
 export async function submitLead(payload: LeadPayload): Promise<SubmitResult> {
-  const { okWebhook, okEmail } = await deliver(payload, {
-    subject: `🔥 Nowy lead OZE (${payload.leadTemperature}) — ${payload.name || 'bez nazwy'}`,
+  const mode = await deliver(payload, {
+    subject: payload.source.includes('ten sam klient')
+      ? `🔁 Nowe przeliczenie (${payload.source}) — ${payload.name}`
+      : `🔥 Nowy lead OZE (${payload.leadTemperature}) — ${payload.name || 'bez nazwy'}`,
     from_name: 'Strona OZE — kalkulator',
     replyto: payload.email,
     ...payload,
   })
-  if (okWebhook || okEmail) return { ok: true, mode: okWebhook ? 'webhook' : 'email' }
+  if (mode) return { ok: true, mode }
   return saveLocally(payload)
 }
 
@@ -289,7 +310,7 @@ export async function submitLeadMagnet(
   contact: { phone?: string; email?: string },
   source: string,
 ): Promise<SubmitResult> {
-  const phone = (contact.phone ?? '').trim()
+  const phone = contact.phone ? normalizePhone(contact.phone) : ''
   const email = (contact.email ?? '').trim()
   const typ = SOURCE_LABELS[source] ?? source
   const base = {
@@ -307,14 +328,14 @@ export async function submitLeadMagnet(
     ...getUTM(),
   }
 
-  const { okWebhook, okEmail } = await deliver(base, {
+  const mode = await deliver(base, {
     // Temat do wyszukania w skrzynce, np. 20.10: „Powiadom o starcie naboru"
     subject: `📞 ${typ} — ${phone || email}`,
     from_name: 'Strona OZE — lead magnet',
     ...(email ? { replyto: email } : {}),
     ...base,
   })
-  if (okWebhook || okEmail) return { ok: true, mode: okWebhook ? 'webhook' : 'email' }
+  if (mode) return { ok: true, mode }
   return saveLocally(base)
 }
 
@@ -337,8 +358,7 @@ export type CpAnswers = {
  * Lead z podstrony Czyste Powietrze (quiz #kwalifikacja albo formularz #kontakt).
  * Dotychczasowe pola webhooka mają te same nazwy co w dawnej podstronie HTML — na nich opiera się
  * mapowanie w Make (wiadomość na Telegramie). Nie zmieniaj ich bez poprawienia scenariusza w Make.
- * Pola lata_wlasnosci, klasa_pieca i dochod_na_osobe doszły w 2027 r.: w e-mailu są od razu,
- * a na Telegramie pojawią się dopiero po dodaniu ich do wiadomości w Make.
+ * Pola lata_wlasnosci, klasa_pieca i dochod_na_osobe doszły w 2027 r. i są już w wiadomości w Make.
  */
 export async function submitCzystePowietrze(lead: {
   name: string
@@ -349,7 +369,8 @@ export async function submitCzystePowietrze(lead: {
   /** 'czyste-powietrze' (quiz) albo 'czyste-powietrze-kontakt' (formularz na dole strony). */
   source: string
 }): Promise<SubmitResult> {
-  const { name, phone, voivodeship, city, answers: a, source } = lead
+  const { name, voivodeship, city, answers: a, source } = lead
+  const phone = normalizePhone(lead.phone)
   const pageUrl = typeof window !== 'undefined' ? window.location.href : ''
   const submittedAt = new Date().toISOString()
   const webhook = {
@@ -392,8 +413,8 @@ export async function submitCzystePowietrze(lead: {
     referrer: typeof document !== 'undefined' ? document.referrer : '',
     ...getUTM(),
   }
-  const { okWebhook, okEmail } = await deliver(webhook, email)
-  if (okWebhook || okEmail) return { ok: true, mode: okWebhook ? 'webhook' : 'email' }
+  const mode = await deliver(webhook, email)
+  if (mode) return { ok: true, mode }
   return saveLocally(email)
 }
 

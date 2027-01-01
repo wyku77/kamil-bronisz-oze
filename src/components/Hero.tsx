@@ -79,7 +79,7 @@ export function Hero() {
               transition={{ duration: 0.7, delay: 0.25 }}
               className="mt-5 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center lg:mt-7"
             >
-              <a href="#kontakt" onClick={() => track.ctaClick('hero_primary')} className="btn-primary group">
+              <a href="#zostaw-numer" onClick={() => track.ctaClick('hero_primary')} className="btn-primary group">
                 {hero.primaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>

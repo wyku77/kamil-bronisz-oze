@@ -1,8 +1,14 @@
+import { useState } from 'react'
 import { ArrowRight, Building2, Car, Gauge, Home, Minus, Plus, Snowflake, ThermometerSun, Tractor } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CalcInput, ObjectType } from '../../lib/calc'
 import { VOIVODESHIPS } from '../../lib/calc'
-import { formatNumber } from '../../lib/format'
+import { formatNumber, formatZl } from '../../lib/format'
+import { parseKwh } from '../../lib/kwh'
+import { useFormErrors } from '../../lib/useFormErrors'
+import { FieldError } from '../ui/FormHints'
+import { site } from '../../data/content'
+import { track } from '../../lib/analytics'
 
 type Props = {
   value: CalcInput
@@ -23,11 +29,37 @@ const toggles: { key: keyof Pick<CalcInput, 'heatPump' | 'ev' | 'ac' | 'dynamicT
   { key: 'dynamicTariff', label: 'Taryfa dynamiczna', icon: Gauge },
 ]
 
-const BILL = { min: 50, max: 3000, step: 10 }
+/**
+ * Zakres suwaka z rachunkiem. Firmom i gospodarstwom 3000 zł nie wystarczało i wynik wychodził za niski.
+ * Wyżej nie idziemy: przy większych rachunkach wyliczenie dochodzi do limitu mocy paneli (calc.ts → PV_RANGE)
+ * i pokazuje zaniżoną obniżkę. Dla nich jest telefon pod suwakiem.
+ */
+const BILL: Record<ObjectType, { min: number; max: number; step: number }> = {
+  dom: { min: 50, max: 3000, step: 10 },
+  firma: { min: 50, max: 8000, step: 50 },
+  rolne: { min: 50, max: 4500, step: 50 },
+}
 
 export function CalculatorForm({ value, onChange, onSubmit }: Props) {
   const set = <K extends keyof CalcInput>(key: K, v: CalcInput[K]) => onChange({ ...value, [key]: v })
-  const stepBill = (d: number) => set('monthlyBill', Math.min(BILL.max, Math.max(BILL.min, value.monthlyBill + d)))
+
+  const bill = BILL[value.objectType]
+  /** Kwota dopasowana do zakresu i kroku suwaka dla danego rodzaju obiektu. */
+  const fitBill = (amount: number, r = bill) => Math.min(r.max, Math.max(r.min, Math.round(amount / r.step) * r.step))
+  const stepBill = (d: number) => set('monthlyBill', fitBill(value.monthlyBill + d))
+  const setObjectType = (objectType: ObjectType) =>
+    onChange({ ...value, objectType, monthlyBill: fitBill(value.monthlyBill, BILL[objectType]) })
+
+  // Zużycie trzymamy jako tekst klienta („5.000", „5 000 kWh"), a do wyliczenia idzie odczytana z niego liczba.
+  const [kwhText, setKwhText] = useState(value.annualConsumption ? String(value.annualConsumption) : '')
+  const kwh = parseKwh(kwhText)
+  const { field, error, errorId, validate } = useFormErrors('calc', kwh.ok ? {} : { consumption: kwh.error })
+  const setConsumption = (text: string) => {
+    setKwhText(text)
+    const parsed = parseKwh(text)
+    set('annualConsumption', parsed.ok ? parsed.value : 0)
+  }
+  const fromKwh = kwh.ok && kwh.value > 0
   const stepButton =
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.03] text-white/80 transition-colors hover:border-gold-400/50 hover:text-gold-300 disabled:opacity-30'
 
@@ -35,9 +67,10 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onSubmit()
+        if (validate()) onSubmit()
       }}
       className="space-y-7"
+      noValidate
     >
       {/* Typ obiektu */}
       <div>
@@ -51,7 +84,7 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
                 key={o.value}
                 type="button"
                 aria-pressed={active}
-                onClick={() => set('objectType', o.value)}
+                onClick={() => setObjectType(o.value)}
                 className={`flex flex-col items-center gap-2 rounded-2xl border px-3 py-4 text-sm font-medium transition-all ${
                   active
                     ? 'border-gold-400 bg-gold-400/10 text-gold-200 shadow-glow-gold'
@@ -66,8 +99,8 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
         </div>
       </div>
 
-      {/* Rachunek miesięczny — suwak */}
-      <div>
+      {/* Rachunek miesięczny — suwak. Przygaszony, gdy liczymy z podanego zużycia */}
+      <div className={`transition-opacity ${fromKwh ? 'opacity-45' : ''}`}>
         <div className="flex items-baseline justify-between">
           <label htmlFor="bill" className="field-label mb-0">
             Miesięczny rachunek za prąd
@@ -80,9 +113,9 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
         <div className="mt-1 flex items-center gap-2">
           <button
             type="button"
-            onClick={() => stepBill(-BILL.step)}
-            disabled={value.monthlyBill <= BILL.min}
-            aria-label={`Zmniejsz rachunek o ${BILL.step} zł`}
+            onClick={() => stepBill(-bill.step)}
+            disabled={value.monthlyBill <= bill.min}
+            aria-label={`Zmniejsz rachunek o ${bill.step} zł`}
             className={stepButton}
           >
             <Minus className="h-4 w-4" />
@@ -90,9 +123,9 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
           <input
             id="bill"
             type="range"
-            min={BILL.min}
-            max={BILL.max}
-            step={BILL.step}
+            min={bill.min}
+            max={bill.max}
+            step={bill.step}
             value={value.monthlyBill}
             aria-valuetext={`${formatNumber(value.monthlyBill)} zł`}
             onChange={(e) => set('monthlyBill', Number(e.target.value))}
@@ -100,42 +133,61 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
           />
           <button
             type="button"
-            onClick={() => stepBill(BILL.step)}
-            disabled={value.monthlyBill >= BILL.max}
-            aria-label={`Zwiększ rachunek o ${BILL.step} zł`}
+            onClick={() => stepBill(bill.step)}
+            disabled={value.monthlyBill >= bill.max}
+            aria-label={`Zwiększ rachunek o ${bill.step} zł`}
             className={stepButton}
           >
             <Plus className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex justify-between px-[3.25rem] text-xs text-white/60">
-          <span>50 zł</span>
-          <span>3000 zł</span>
+        <div className="flex justify-between px-[3.25rem] text-sm text-white/65">
+          <span>{formatZl(bill.min)}</span>
+          <span>{formatZl(bill.max)}</span>
         </div>
+        {value.monthlyBill >= bill.max && !fromKwh && (
+          <p className="mt-2 text-sm leading-relaxed text-gold-300">
+            Masz wyższy rachunek? Zadzwoń, policzę indywidualnie:{' '}
+            <a
+              href={site.phoneHref}
+              onClick={() => track.ctaClick('calculator_bill_max')}
+              className="whitespace-nowrap font-semibold underline decoration-gold-300/40 underline-offset-4"
+            >
+              {site.phone}
+            </a>
+          </p>
+        )}
       </div>
 
       {/* Roczne zużycie (opcjonalnie) + województwo */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="consumption" className="field-label">
+          <label htmlFor="calc-consumption" className="field-label">
             Roczne zużycie energii
             <span className="ml-1 font-normal text-white/60">(jeśli znasz)</span>
           </label>
           <div className="relative">
             <input
-              id="consumption"
-              type="number"
-              min={0}
+              {...field('consumption', false)}
+              // text zamiast number: „5.000" było czytane jako 5 kWh i wychodziło 10 zł oszczędności rocznie
+              type="text"
               inputMode="numeric"
-              className="field pr-12"
+              autoComplete="off"
+              className="field pr-14"
               placeholder="np. 5000"
-              value={value.annualConsumption || ''}
-              onChange={(e) => set('annualConsumption', Number(e.target.value) || 0)}
+              value={kwhText}
+              onChange={(e) => setConsumption(e.target.value)}
             />
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-white/60">
               kWh
             </span>
           </div>
+          <FieldError id={errorId('consumption')}>{error('consumption')}</FieldError>
+          {fromKwh && (
+            <p role="status" className="mt-1.5 text-sm leading-snug text-gold-300">
+              Liczę z podanego zużycia ({formatNumber(kwh.ok ? kwh.value : 0)} kWh), kwotę rachunku pomijam.
+            </p>
+          )}
         </div>
 
         <div>

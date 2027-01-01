@@ -1,49 +1,42 @@
-import { useState, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import { ArrowLeft, BatteryCharging, Lock, ShieldCheck, Sparkles, Star, Sun } from 'lucide-react'
 import type { CalcResult } from '../../lib/calc'
 import type { LeadContact } from '../../lib/leads'
 import { CountUp } from '../ui/CountUp'
 import { googleReviews, leadMicrocopy, leadTimeframe } from '../../data/content'
 import { Honeypot, isBotSubmit } from '../ui/Honeypot'
+import { FieldError, FixFieldsNote } from '../ui/FormHints'
+import { checkPhone } from '../../lib/phone'
+import { isEmail, useFormErrors, type FieldErrors } from '../../lib/useFormErrors'
 import { formatZl } from '../../lib/format'
 
 type Props = {
   result: CalcResult
-  onUnlock: (contact: LeadContact) => Promise<void>
+  /** Dane klienta trzyma Calculator — dzięki temu „Zmień dane" ich nie kasuje. */
+  contact: LeadContact
+  onContactChange: (next: LeadContact) => void
+  onUnlock: () => void
   onBack: () => void
 }
 
-const empty: LeadContact = {
-  name: '',
-  phone: '',
-  email: '',
-  postalCode: '',
-  consent: false,
-  marketingConsent: false,
-  timeframe: '',
-}
+export function LeadGate({ result, contact: form, onContactChange, onUnlock, onBack }: Props) {
+  const set = <K extends keyof LeadContact>(key: K, v: LeadContact[K]) => onContactChange({ ...form, [key]: v })
 
-export function LeadGate({ result, onUnlock, onBack }: Props) {
-  const [form, setForm] = useState<LeadContact>(empty)
-  const [error, setError] = useState<string | null>(null)
-  const [sending, setSending] = useState(false)
+  // Kolejność jak na ekranie — pierwszy błąd to pierwsze złe pole od góry.
+  const errors: FieldErrors<'name' | 'phone' | 'email' | 'timeframe' | 'consent'> = {}
+  const phoneCheck = checkPhone(form.phone)
+  if (!form.name.trim()) errors.name = 'Podaj imię.'
+  if (!phoneCheck.ok) errors.phone = phoneCheck.error
+  if (form.email.trim() && !isEmail(form.email)) errors.email = 'Popraw adres e-mail albo zostaw to pole puste.'
+  if (!form.timeframe) errors.timeframe = 'Wybierz, kiedy planujesz inwestycję.'
+  if (!form.consent) errors.consent = 'Zaznacz zgodę, żeby zobaczyć pełne wyniki.'
+  const { field, error, errorId, validate, hasErrors } = useFormErrors('l', errors)
 
-  const set = <K extends keyof LeadContact>(key: K, v: LeadContact[K]) =>
-    setForm((f) => ({ ...f, [key]: v }))
-
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     // Bot wypełnił pole-pułapkę: przerywamy bez wysyłki.
     if (isBotSubmit(e.target)) return
-    if (!form.name.trim()) return setError('Podaj imię.')
-    if (form.phone.replace(/\D/g, '').length < 9) return setError('Podaj poprawny numer telefonu.')
-    if (form.email.trim() && !/\S+@\S+\.\S+/.test(form.email)) return setError('Popraw adres e-mail lub zostaw pole puste.')
-    if (!form.timeframe) return setError('Zaznacz, kiedy planujesz inwestycję.')
-    if (!form.consent) return setError('Zaznacz zgodę, aby zobaczyć pełne wyniki.')
-    setError(null)
-    setSending(true)
-    await onUnlock(form)
-    setSending(false)
+    if (validate()) onUnlock()
   }
 
   return (
@@ -134,7 +127,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
               Imię*
             </label>
             <input
-              id="l-name"
+              {...field('name')}
               type="text"
               autoComplete="given-name"
               className="field"
@@ -142,6 +135,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
               value={form.name}
               onChange={(e) => set('name', e.target.value)}
             />
+            <FieldError id={errorId('name')}>{error('name')}</FieldError>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -150,14 +144,16 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
                 Telefon*
               </label>
               <input
-                id="l-phone"
+                {...field('phone')}
                 type="tel"
+                inputMode="tel"
                 autoComplete="tel"
                 className="field"
                 placeholder="600 100 200"
                 value={form.phone}
                 onChange={(e) => set('phone', e.target.value)}
               />
+              <FieldError id={errorId('phone')}>{error('phone')}</FieldError>
             </div>
             <div>
               <label htmlFor="l-zip" className="field-label">
@@ -181,7 +177,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
               Adres e-mail (opcjonalnie)
             </label>
             <input
-              id="l-email"
+              {...field('email', false)}
               type="email"
               autoComplete="email"
               className="field"
@@ -189,6 +185,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
               value={form.email}
               onChange={(e) => set('email', e.target.value)}
             />
+            <FieldError id={errorId('email')}>{error('email')}</FieldError>
           </div>
 
           <div>
@@ -196,7 +193,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
               {leadTimeframe.label}*
             </label>
             <select
-              id="l-timeframe"
+              {...field('timeframe')}
               className="field"
               value={form.timeframe}
               onChange={(e) => set('timeframe', e.target.value)}
@@ -208,39 +205,49 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
                 </option>
               ))}
             </select>
+            <FieldError id={errorId('timeframe')}>{error('timeframe')}</FieldError>
           </div>
 
-          <label className="flex items-start gap-3 text-xs leading-relaxed text-white/70">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
-              checked={form.consent}
-              onChange={(e) => set('consent', e.target.checked)}
-            />
-            <span>
-              Wyrażam zgodę na kontakt w sprawie wyników analizy i przetwarzanie moich danych zgodnie z{' '}
-              <a href="polityka-prywatnosci.html" target="_blank" className="underline decoration-white/30 underline-offset-2 hover:text-gold-300">
-                polityką prywatności
-              </a>
-              .*
-            </span>
-          </label>
+          <div>
+            <label className="flex items-start gap-3 text-sm leading-relaxed text-white/70">
+              <input
+                {...field('consent')}
+                type="checkbox"
+                className="zgoda"
+                checked={form.consent}
+                onChange={(e) => set('consent', e.target.checked)}
+              />
+              <span>
+                Wyrażam zgodę na kontakt w sprawie wyników analizy i przetwarzanie moich danych zgodnie z{' '}
+                <a
+                  href="polityka-prywatnosci.html"
+                  target="_blank"
+                  rel="noopener"
+                  className="underline decoration-white/30 underline-offset-2 hover:text-gold-300"
+                >
+                  polityką prywatności
+                </a>
+                .*
+              </span>
+            </label>
+            <FieldError id={errorId('consent')}>{error('consent')}</FieldError>
+          </div>
 
           {/* Zgoda marketingowa osobno i dobrowolna — bez niej wyniki też się odblokują. */}
-          <label className="flex items-start gap-3 text-xs leading-relaxed text-white/60">
+          <label className="flex items-start gap-3 text-sm leading-relaxed text-white/60">
             <input
               type="checkbox"
-              className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
+              className="zgoda"
               checked={form.marketingConsent}
               onChange={(e) => set('marketingConsent', e.target.checked)}
             />
             Chcę też dostawać informacje o dotacjach i nowościach (opcjonalnie). Zgodę mogę wycofać w każdej chwili.
           </label>
 
-          {error && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">{error}</p>}
+          <FixFieldsNote show={hasErrors} />
 
-          <button type="submit" disabled={sending} className="btn-primary w-full disabled:opacity-60">
-            {sending ? 'Przygotowuję wyniki…' : 'Pokaż moje pełne wyniki'}
+          <button type="submit" className="btn-primary w-full">
+            Pokaż moje pełne wyniki
           </button>
 
           <p className="text-center text-xs text-white/60">{leadMicrocopy}</p>

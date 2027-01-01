@@ -72,14 +72,17 @@ function Ring({ value }: { value: number }) {
 
 export function Results({ result, input, name, onRecalculate }: Props) {
   const [pdfLoading, setPdfLoading] = useState(false)
+  const [pdfError, setPdfError] = useState(false)
 
   const handlePdf = async () => {
     setPdfLoading(true)
+    setPdfError(false)
     try {
       await generateWycenaPdf(input, result, name)
       track.ctaClick('pdf_download')
     } catch (err) {
       console.error('[pdf] Nie udało się wygenerować PDF:', err)
+      setPdfError(true)
     } finally {
       setPdfLoading(false)
     }
@@ -106,7 +109,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <a
-            href="#kontakt"
+            href="#zostaw-numer"
             onClick={() => track.ctaClick('results_book_top')}
             className="btn-primary group min-h-11 whitespace-nowrap !py-2.5 !text-sm"
           >
@@ -287,7 +290,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           w dogodnej dla Ciebie porze, bez zobowiązań.
         </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row sm:items-center">
-          <a href="#kontakt" onClick={() => track.ctaClick('results_book')} className="btn-primary group whitespace-nowrap max-sm:!px-4">
+          <a href="#zostaw-numer" onClick={() => track.ctaClick('results_book')} className="btn-primary group whitespace-nowrap max-sm:!px-4">
             Zarezerwuj 15-min rozmowę
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>
@@ -309,6 +312,11 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             <MessageCircle className="h-4 w-4" /> Zapytaj na WhatsApp
           </a>
         </div>
+        {pdfError && (
+          <p role="alert" className="mx-auto mt-4 max-w-xl rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">
+            Nie udało się pobrać PDF. Sprawdź internet i spróbuj ponownie albo napisz na WhatsApp, a wyślę Ci analizę.
+          </p>
+        )}
       </div>
     </div>
   )

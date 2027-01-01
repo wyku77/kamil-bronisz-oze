@@ -6,12 +6,20 @@ import { Reveal } from '../components/ui/Reveal'
 import { SmartImage } from '../components/ui/SmartImage'
 import { Honeypot, isBotSubmit } from '../components/ui/Honeypot'
 import { SendFailure } from '../components/ui/SendFailure'
+import { FieldError, FixFieldsNote, SlowSendNote } from '../components/ui/FormHints'
 import { submitCzystePowietrze, type CpAnswers } from '../lib/leads'
 import { track } from '../lib/analytics'
+import { checkPhone, formatPhone } from '../lib/phone'
+import { useFormErrors, type FieldErrors } from '../lib/useFormErrors'
+import type { KnownContact } from '../lib/klient'
+import { wyczyscQuiz } from './quizPamiec'
 
 type Props = {
   answers: CpAnswers
   setAnswer: (key: keyof CpAnswers, value: string) => void
+  /** Numer zostawiony już w quizie — wtedy zamiast formularza jest potwierdzenie. */
+  known?: KnownContact | null
+  onSent?: (contact: KnownContact) => void
 }
 
 const whenOptions = cpQuiz.questions.find((q) => q.key === 'when')!.options
@@ -21,14 +29,15 @@ const whenOptions = cpQuiz.questions.find((q) => q.key === 'when')!.options
  * Krótko: imię, telefon, kiedy wymiana, zgoda. Termin jest wspólny z quizem (jeśli klient zaczął quiz,
  * jego odpowiedzi też trafiają do leada). Lead idzie tą samą drogą co z quizu (Make + e-mail).
  */
-export function CpContact({ answers, setAnswer }: Props) {
+export function CpContact({ answers, setAnswer, known = null, onSent }: Props) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [consent, setConsent] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
+  /** Klient z numerem zostawionym w quizie chce podać inny. */
+  const [innyNumer, setInnyNumer] = useState(false)
   const dziekujeRef = useRef<HTMLDivElement>(null)
   const bladRef = useRef<HTMLDivElement>(null)
 
@@ -45,11 +54,21 @@ export function CpContact({ answers, setAnswer }: Props) {
   // Gdy klient zaczął quiz, jego odpowiedzi idą razem ze zgłoszeniem — mówimy o tym w zgodzie.
   const zQuizem = Object.entries(answers).some(([klucz, v]) => klucz !== 'when' && v)
 
+  // Kolejność jak na ekranie — pierwszy błąd to pierwsze złe pole od góry.
+  const errors: FieldErrors<'phone' | 'name' | 'when' | 'consent'> = {}
+  const phoneCheck = checkPhone(phone)
+  if (!phoneCheck.ok) errors.phone = phoneCheck.error
+  if (!name.trim()) errors.name = 'Podaj imię.'
+  if (!answers.when) errors.when = 'Zaznacz, kiedy planujesz prace.'
+  if (!consent) errors.consent = 'Zaznacz zgodę, żebym mógł oddzwonić.'
+  const { field, error, errorId, validate, hasErrors } = useFormErrors('k', errors)
+
   const send = async () => {
+    if (sending || !validate()) return
     setSending(true)
     const res = await submitCzystePowietrze({
       name: name.trim(),
-      phone: phone.trim(),
+      phone,
       voivodeship: '',
       city: '',
       answers,
@@ -60,21 +79,18 @@ export function CpContact({ answers, setAnswer }: Props) {
       track.leadSubmit({ source: 'czyste-powietrze-kontakt', termin: answers.when })
       setFailed(false)
       setSent(true)
+      wyczyscQuiz()
+      onSent?.({ name: name.trim(), phone: phone.trim() })
     } else {
       track.leadError('czyste-powietrze-kontakt')
       setFailed(true)
     }
   }
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     if (isBotSubmit(e.target)) return setSent(true)
-    if (!name.trim()) return setError('Podaj imię.')
-    if (phone.replace(/\D/g, '').length < 9) return setError('Podaj poprawny numer telefonu.')
-    if (!answers.when) return setError('Zaznacz, kiedy planujesz prace.')
-    if (!consent) return setError('Zaznacz zgodę, żebym mógł oddzwonić.')
-    setError(null)
-    await send()
+    void send()
   }
 
   return (
@@ -89,6 +105,8 @@ export function CpContact({ answers, setAnswer }: Props) {
           <p className="mt-5 text-lg leading-relaxed text-white/65">{cpContact.lead}</p>
         </Reveal>
 
+        {/* Cel „Zostaw numer" — jak na stronie głównej: na telefonie karta formularza, od sm góra sekcji */}
+        <span id="zostaw-numer" className="absolute sm:-top-20" />
         <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
           {/* Profil + kontakt — na telefonie POD formularzem */}
           <Reveal direction="right" className="order-2 space-y-4 lg:order-1">
@@ -165,59 +183,38 @@ export function CpContact({ answers, setAnswer }: Props) {
                     .
                   </p>
                 </div>
+              ) : known && !innyNumer ? (
+                <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
+                  <span className="grid h-16 w-16 place-items-center rounded-full bg-gold-400/20 text-gold-300">
+                    <CheckCircle2 className="h-9 w-9" />
+                  </span>
+                  <h3 className="mt-5 font-display text-2xl font-bold text-white">{cpContact.knownTitle}</h3>
+                  <p className="mt-2 max-w-sm text-white/70">
+                    Oddzwonię w ciągu godziny na{' '}
+                    <span className="whitespace-nowrap font-semibold text-white">{formatPhone(known.phone)}</span>. W
+                    pilnej sprawie zadzwoń pod{' '}
+                    <a href={site.phoneHref} className="whitespace-nowrap font-semibold text-gold-300">
+                      {site.phone}
+                    </a>
+                    .
+                  </p>
+                  <button type="button" onClick={() => setInnyNumer(true)} className="btn-outline mt-6 min-h-11">
+                    Podaj inny numer
+                  </button>
+                </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                   <Honeypot />
                   <h3 className="font-display text-xl font-bold text-white">{cpContact.formTitle}</h3>
 
-                  <div>
-                    <p className="field-label">{cpContact.whenLabel}*</p>
-                    <div role="group" aria-label={cpContact.whenLabel} className="grid gap-2 sm:grid-cols-2">
-                      {whenOptions.map((o) => {
-                        const active = answers.when === o.v
-                        return (
-                          <button
-                            key={o.v}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => {
-                              setAnswer('when', o.v)
-                              setError(null)
-                            }}
-                            className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition-all ${
-                              active
-                                ? 'border-gold-400 bg-gold-400/15 text-white'
-                                : 'border-white/15 bg-white/[0.03] text-white/85 hover:border-gold-400/50 hover:bg-gold-400/10'
-                            }`}
-                          >
-                            {o.label}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
+                  {/* Telefon i imię na początku, jak na stronie głównej */}
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="k-name" className="field-label">
-                        Imię*
-                      </label>
-                      <input
-                        id="k-name"
-                        type="text"
-                        autoComplete="given-name"
-                        className="field"
-                        placeholder="Jan"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                    </div>
                     <div>
                       <label htmlFor="k-phone" className="field-label">
                         Telefon*
                       </label>
                       <input
-                        id="k-phone"
+                        {...field('phone')}
                         type="tel"
                         inputMode="tel"
                         autoComplete="tel"
@@ -226,32 +223,81 @@ export function CpContact({ answers, setAnswer }: Props) {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                       />
+                      <FieldError id={errorId('phone')}>{error('phone')}</FieldError>
+                    </div>
+                    <div>
+                      <label htmlFor="k-name" className="field-label">
+                        Imię*
+                      </label>
+                      <input
+                        {...field('name')}
+                        type="text"
+                        autoComplete="given-name"
+                        className="field"
+                        placeholder="Jan"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
+                      <FieldError id={errorId('name')}>{error('name')}</FieldError>
                     </div>
                   </div>
 
-                  <label className="flex items-start gap-3 text-xs leading-relaxed text-white/70">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
-                      checked={consent}
-                      onChange={(e) => setConsent(e.target.checked)}
-                    />
-                    <span>
-                      Wyrażam zgodę na kontakt telefoniczny i przetwarzanie moich danych
-                      {zQuizem ? ', w tym odpowiedzi z quizu,' : ''} w celu przygotowania oferty, zgodnie z{' '}
-                      <a href="polityka-prywatnosci.html" className="text-gold-300 underline">
-                        polityką prywatności
-                      </a>
-                      .*
-                    </span>
-                  </label>
-
-                  {error && (
-                    <p role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">
-                      {error}
+                  <div>
+                    <p id="k-when-label" className="field-label">
+                      {cpContact.whenLabel}*
                     </p>
-                  )}
-                  {failed && !error && (
+                    <div
+                      id="k-when"
+                      role="group"
+                      aria-labelledby="k-when-label"
+                      aria-describedby={error('when') ? errorId('when') : undefined}
+                      className="grid gap-2 sm:grid-cols-2"
+                    >
+                      {whenOptions.map((o) => {
+                        const active = answers.when === o.v
+                        return (
+                          <button
+                            key={o.v}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setAnswer('when', o.v)}
+                            className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition-all ${
+                              active
+                                ? 'border-gold-400 bg-gold-400/15 text-white'
+                                : `${error('when') ? 'border-red-400' : 'border-white/15'} bg-white/[0.03] text-white/85 hover:border-gold-400/50 hover:bg-gold-400/10`
+                            }`}
+                          >
+                            {o.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <FieldError id={errorId('when')}>{error('when')}</FieldError>
+                  </div>
+
+                  <div>
+                    <label className="flex items-start gap-3 text-sm leading-relaxed text-white/70">
+                      <input
+                        {...field('consent')}
+                        type="checkbox"
+                        className="zgoda"
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                      />
+                      <span>
+                        Wyrażam zgodę na kontakt telefoniczny i przetwarzanie moich danych
+                        {zQuizem ? ', w tym odpowiedzi z quizu,' : ''} w celu przygotowania oferty, zgodnie z{' '}
+                        <a href="polityka-prywatnosci.html" target="_blank" rel="noopener" className="text-gold-300 underline">
+                          polityką prywatności
+                        </a>
+                        .*
+                      </span>
+                    </label>
+                    <FieldError id={errorId('consent')}>{error('consent')}</FieldError>
+                  </div>
+
+                  <FixFieldsNote show={hasErrors} />
+                  {failed && !hasErrors && (
                     <div ref={bladRef}>
                       <SendFailure source="czyste-powietrze-kontakt" onRetry={send} retrying={sending} />
                     </div>
@@ -261,6 +307,7 @@ export function CpContact({ answers, setAnswer }: Props) {
                     {sending ? 'Wysyłam…' : cpContact.submit}
                     {!sending && <Phone className="h-4 w-4" />}
                   </button>
+                  <SlowSendNote sending={sending} />
 
                   <p className="flex items-center justify-center gap-1.5 text-center text-xs text-white/60">
                     <Lock className="h-3.5 w-3.5 shrink-0 text-gold-300/80" />

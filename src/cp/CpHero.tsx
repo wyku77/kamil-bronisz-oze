@@ -109,7 +109,7 @@ export function CpHero() {
               transition={{ duration: 0.7, delay: 0.25 }}
               className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center"
             >
-              <a href="#kwalifikacja" onClick={() => track.ctaClick('cp_hero_primary')} className="btn-primary group whitespace-nowrap">
+              <a href="#quiz" onClick={() => track.ctaClick('cp_hero_primary')} className="btn-primary group whitespace-nowrap">
                 {cpHero.primaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>

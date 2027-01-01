@@ -5,9 +5,17 @@ import { track } from '../lib/analytics'
 import { submitLeadMagnet } from '../lib/leads'
 import { Honeypot, isBotSubmit } from './ui/Honeypot'
 import { SendFailure } from './ui/SendFailure'
+import { checkPhone } from '../lib/phone'
+import { isEmail } from '../lib/useFormErrors'
 
-const isEmail = (v: string) => v.includes('@')
-const validContact = (v: string) => (isEmail(v) ? /\S+@\S+\.\S+/.test(v) : v.replace(/\D/g, '').length >= 9)
+const wygladaNaEmail = (v: string) => v.includes('@')
+/** Tekst błędu albo '' — numer sprawdzamy tak samo jak w pozostałych formularzach. */
+const bladKontaktu = (v: string): string => {
+  if (!v || (wygladaNaEmail(v) && !isEmail(v))) return subsidyDeadline.notify.error
+  if (wygladaNaEmail(v)) return ''
+  const numer = checkPhone(v)
+  return numer.ok ? '' : numer.error
+}
 
 function daysLeft(target: string): number {
   const ms = new Date(target).getTime() - Date.now()
@@ -42,8 +50,11 @@ export function SubsidyDeadline() {
 
   const sendNotify = async () => {
     const v = contact.trim()
+    const blad = bladKontaktu(v)
+    setNotifyError(blad)
+    if (blad) return
     setNotifyStatus('sending')
-    const res = await submitLeadMagnet(isEmail(v) ? { email: v } : { phone: v }, 'powiadomienie_nabor')
+    const res = await submitLeadMagnet(wygladaNaEmail(v) ? { email: v } : { phone: v }, 'powiadomienie_nabor')
     if (res.ok) track.leadSubmit({ source: 'powiadomienie_nabor', leadTemperature: 'cieply' })
     else track.leadError('powiadomienie_nabor')
     setNotifyStatus(res.ok ? 'done' : 'failed')
@@ -52,8 +63,6 @@ export function SubsidyDeadline() {
   const handleNotify = async (e: FormEvent) => {
     e.preventDefault()
     if (isBotSubmit(e.target)) return setNotifyStatus('done')
-    if (!validContact(contact.trim())) return setNotifyError(notify.error)
-    setNotifyError('')
     await sendNotify()
   }
 
@@ -140,6 +149,8 @@ export function SubsidyDeadline() {
                     aria-label={notify.placeholder}
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
+                    aria-invalid={notifyError ? true : undefined}
+                    aria-describedby={notifyError ? 'nabor-blad' : undefined}
                     className="field !py-2.5"
                   />
                   <button
@@ -150,7 +161,11 @@ export function SubsidyDeadline() {
                     {notifyStatus === 'sending' ? 'Wysyłam…' : notify.submit}
                   </button>
                 </div>
-                {notifyError && <p className="text-xs text-red-300">{notifyError}</p>}
+                {notifyError && (
+                  <p id="nabor-blad" role="alert" className="text-sm font-medium text-red-300">
+                    {notifyError}
+                  </p>
+                )}
                 {notifyStatus === 'failed' && (
                   <SendFailure source="powiadomienie_nabor" onRetry={sendNotify} />
                 )}

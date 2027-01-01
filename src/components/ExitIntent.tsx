@@ -6,8 +6,9 @@ import { submitLeadMagnet } from '../lib/leads'
 import { SendFailure } from './ui/SendFailure'
 import { track } from '../lib/analytics'
 import { Honeypot, isBotSubmit } from './ui/Honeypot'
+import { SlowSendNote } from './ui/FormHints'
+import { checkPhone } from '../lib/phone'
 
-const isPhone = (v: string) => v.replace(/\D/g, '').length >= 9
 const SEEN_KEY = 'kb_exit_seen'
 
 /** Pop-up przy próbie wyjścia (desktop). Pokazuje się maks. raz na sesję. */
@@ -43,11 +44,9 @@ export function ExitIntent() {
     e.preventDefault()
     // Bot wypełnił pole-pułapkę: udajemy sukces, nic nie wysyłamy.
     if (isBotSubmit(e.target)) return setStatus('done')
-    if (!isPhone(phone)) {
-      setError('Podaj poprawny numer telefonu.')
-      return
-    }
-    setError('')
+    const numer = checkPhone(phone)
+    setError(numer.ok ? '' : numer.error)
+    if (!numer.ok) return
     await send()
   }
 
@@ -95,7 +94,7 @@ export function ExitIntent() {
               <>
                 <h3 className="font-display text-2xl font-bold text-white">{exitIntent.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-white/65">{exitIntent.text}</p>
-                <form onSubmit={handleSubmit} className="mt-5 space-y-3">
+                <form onSubmit={handleSubmit} className="mt-5 space-y-3" noValidate>
                   <Honeypot />
                   <div className="relative">
                     <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
@@ -105,12 +104,21 @@ export function ExitIntent() {
                       autoComplete="tel"
                       placeholder={exitIntent.phonePlaceholder}
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value)
+                        if (error && checkPhone(e.target.value).ok) setError('')
+                      }}
                       className="field pl-11"
                       aria-label="Numer telefonu"
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={error ? 'exit-phone-blad' : undefined}
                     />
                   </div>
-                  {error && <p className="text-xs text-red-400">{error}</p>}
+                  {error && (
+                    <p id="exit-phone-blad" role="alert" className="text-sm font-medium text-red-300">
+                      {error}
+                    </p>
+                  )}
                   {status === 'failed' && <SendFailure source="exit_intent" />}
                   <button
                     type="submit"
@@ -119,6 +127,7 @@ export function ExitIntent() {
                   >
                     {status === 'sending' ? 'Wysyłam…' : status === 'failed' ? 'Spróbuj ponownie' : exitIntent.button}
                   </button>
+                  <SlowSendNote sending={status === 'sending'} />
                   <button
                     type="button"
                     onClick={close}

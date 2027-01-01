@@ -50,7 +50,7 @@ export function DesktopCTA() {
               <Phone className="h-3.5 w-3.5" /> Zadzwoń
             </a>
             <a
-              href="#kontakt"
+              href="#zostaw-numer"
               onClick={() => track.ctaClick('desktopbar_leadform')}
               className="btn-primary !px-3 !py-1.5 !text-xs"
             >

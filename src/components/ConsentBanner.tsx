@@ -19,6 +19,11 @@ export function ConsentBanner() {
     }
   }, [])
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('cookies-open', visible)
+    return () => document.documentElement.classList.remove('cookies-open')
+  }, [visible])
+
   if (!hasTrackers || !visible) return null
 
   const accept = () => {
@@ -32,13 +37,18 @@ export function ConsentBanner() {
   }
 
   return (
-    // Kompaktowo: na telefonie niska belka nad paskiem kontaktu, na komputerze mała karta w lewym dolnym
-    // rogu — wcześniej baner zasłaniał ok. 20% ekranu telefonu i pasek z oceną w sekcji otwierającej.
-    <div className="fixed inset-x-0 bottom-0 z-[70] p-2 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[340px] sm:p-0">
+    // Telefon: niska belka u góry, pod logo. Wcześniej leżała na dolnym pasku i zasłaniała „Zadzwoń", WhatsApp
+    // i formularz każdemu, kto jej nie zamknął. Warstwa z-45: nad treścią, ale pod nagłówkiem (50) i menu (60).
+    // Od sm mała karta w lewym dolnym rogu.
+    <div
+      role="region"
+      aria-label="Zgoda na cookies"
+      className="fixed inset-x-0 top-[72px] z-[45] px-2 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:top-auto sm:z-[70] sm:w-[340px] sm:px-0"
+    >
       <div className="rounded-2xl border border-white/15 bg-ink-900/95 p-3 shadow-2xl backdrop-blur sm:p-4">
         <p className="text-[13px] leading-snug text-white/75">
           Cookies do analityki i reklam —{' '}
-          <a href="polityka-prywatnosci.html" className="font-medium text-gold-300 underline">
+          <a href="polityka-prywatnosci.html" target="_blank" rel="noopener" className="font-medium text-gold-300 underline">
             szczegóły
           </a>
           .
