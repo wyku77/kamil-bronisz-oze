@@ -27,7 +27,7 @@ export function SendFailure({ source, message, onRetry, retrying = false }: Prop
         <a
           href={site.phoneHref}
           onClick={() => track.callClick(`blad_${source}`)}
-          className="btn-primary !px-4 !py-2 !text-sm"
+          className="btn-primary min-h-[44px] !px-4 !py-2 !text-sm"
         >
           <Phone className="h-4 w-4" /> {site.phone}
         </a>
@@ -36,12 +36,12 @@ export function SendFailure({ source, message, onRetry, retrying = false }: Prop
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track.whatsappClick(`blad_${source}`)}
-          className="btn-outline !px-4 !py-2 !text-sm"
+          className="btn-outline min-h-[44px] !px-4 !py-2 !text-sm"
         >
           <MessageCircle className="h-4 w-4" /> WhatsApp
         </a>
         {onRetry && (
-          <button type="button" onClick={onRetry} disabled={retrying} className="btn-ghost !px-4 !py-2 !text-sm disabled:opacity-60">
+          <button type="button" onClick={onRetry} disabled={retrying} className="btn-ghost min-h-[44px] !px-4 !py-2 !text-sm disabled:opacity-60">
             <RotateCcw className="h-4 w-4" /> {retrying ? 'Wysyłam…' : 'Spróbuj ponownie'}
           </button>
         )}

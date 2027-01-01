@@ -27,9 +27,9 @@ export function MobileCTA({
         <a
           href={site.phoneHref}
           onClick={() => track.ctaClick('mobilebar_call')}
-          className="btn-primary h-12 flex-auto whitespace-nowrap !px-4 !py-0 !text-sm"
+          className="btn-primary h-12 flex-auto whitespace-nowrap !gap-1.5 !px-3 !py-0 !text-sm !tracking-normal"
         >
-          <Phone className="h-4 w-4 shrink-0" /> Zadzwoń
+          <Phone className="h-4 w-4 shrink-0 max-[359px]:hidden" /> Zadzwoń
         </a>
         {/* WhatsApp w pasku zamiast pływającego dymka, który zasłaniał treść */}
         <a
@@ -38,16 +38,16 @@ export function MobileCTA({
           rel="noopener noreferrer"
           aria-label="Napisz na WhatsApp"
           onClick={() => track.whatsappClick('mobilebar')}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#25D366] text-white transition-transform active:scale-95"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#25D366] text-ink-950 transition-transform active:scale-95"
         >
           <MessageCircle className="h-5 w-5" />
         </a>
         <a
           href={secondary.href}
           onClick={() => track.ctaClick(secondary.track)}
-          className="btn h-12 flex-auto whitespace-nowrap border border-gold-400/50 bg-gold-400/15 !px-4 !py-0 !text-sm text-gold-100 active:bg-gold-400/25"
+          className="btn h-12 flex-auto whitespace-nowrap border border-gold-400/50 bg-gold-400/15 !gap-1.5 !px-3 !py-0 !text-sm !tracking-normal text-gold-100 active:bg-gold-400/25"
         >
-          <SecondaryIcon className="h-4 w-4 shrink-0 text-gold-300" /> {secondary.label}
+          <SecondaryIcon className="h-4 w-4 shrink-0 text-gold-300 max-[359px]:hidden" /> {secondary.label}
         </a>
       </div>
     </div>

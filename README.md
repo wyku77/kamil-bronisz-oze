@@ -81,7 +81,7 @@ src/
 6. **Opinie klientów**
 7. **FAQ** — 6 pytań zgodnych z briefem (+ dane strukturalne FAQ)
 8. **CTA końcowe** — „Sprawdź ile możesz zaoszczędzić"
-9. **Kontakt** — formularz rezerwacji bezpłatnej analizy
+9. **Kontakt** — formularz rezerwacji bezpłatnej analizy; po wysłaniu pokazuje checklistę dotacji
 
 ---
 
@@ -92,11 +92,12 @@ Przepływ: **Formularz → Bramka leadowa (lead magnet) → Pełne wyniki**
 1. Klient podaje: miesięczny rachunek / roczne zużycie, województwo, rodzaj obiektu
    (dom / firma / gospodarstwo) oraz opcjonalnie: pompa ciepła, samochód elektryczny,
    klimatyzacja, taryfa dynamiczna.
-2. Po kliknięciu „Oblicz oszczędności" pokazuje się **haczyk** (szacowane roczne
-   oszczędności) i formularz: **imię, telefon, e-mail, kod pocztowy, zgoda marketingowa**.
-3. Po zapisaniu danych odblokowują się **pełne wyniki**: rekomendowana moc PV, pojemność
-   magazynu, autokonsumpcja (pierścień), roczne oszczędności, projekcja 10/20 lat (wykres),
-   **czas zwrotu PO dofinansowaniu**, dofinansowanie, redukcja CO₂.
+2. Po kliknięciu „Oblicz oszczędności" od razu, bez podawania danych, widać roczne oszczędności,
+   **moc instalacji PV i pojemność magazynu**. Obok jest formularz: **imię, telefon, e-mail,
+   kod pocztowy, zgoda marketingowa**.
+3. Po zapisaniu danych odblokowują się **pełne wyniki**: autokonsumpcja (pierścień),
+   projekcja 10/20 lat (wykres), **czas zwrotu PO dofinansowaniu**, dofinansowanie,
+   redukcja CO₂ i analiza w PDF.
 
 > Kalkulator uwzględnia dofinansowanie z programu **„Przydomowe Magazyny Energii"** (nabór do
 > **1 października 2027** lub do wyczerpania środków; 30% kosztów, maks. 800 zł/kWh) — dotacja wyłącznie na **magazyn energii,

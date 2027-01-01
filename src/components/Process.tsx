@@ -17,15 +17,11 @@ export function Process() {
           <p className="lead">{process.lead}</p>
         </Reveal>
 
-        <div className="mt-8 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {/* Telefon: jedna karta z czterema krokami (osobne karty zajmowały ok. 1,6 ekranu). Od sm osobne karty. */}
+        <div className="mt-6 divide-y divide-white/10 rounded-3xl border border-white/10 bg-white/[0.03] px-4 sm:mt-10 sm:grid sm:gap-5 sm:divide-y-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 md:grid-cols-2 lg:grid-cols-4">
           {process.steps.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.08} className="relative">
-              {/* Na telefonie ikona obok tekstu, a numer w rogu — karta o ok. 1/3 niższa. Od sm jak dotąd. */}
-              <div className="card relative h-full p-5 sm:p-7">
-                <span className="absolute right-4 top-4 font-display text-2xl font-extrabold text-white/10 sm:hidden">
-                  {s.n}
-                </span>
-                <div className="flex items-start gap-4 sm:block">
+              <div className="flex h-full items-start gap-3.5 py-4 sm:card sm:block sm:p-7">
                 <div className="flex shrink-0 items-center justify-between">
                   {s.image ? (
                     <img
@@ -35,7 +31,7 @@ export function Process() {
                       width={64}
                       height={64}
                       alt=""
-                      className="-ml-1.5 -my-1.5 h-14 w-14 drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)] sm:h-16 sm:w-16"
+                      className="-ml-1 h-12 w-12 drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)] sm:-my-1.5 sm:-ml-1.5 sm:h-16 sm:w-16"
                     />
                   ) : (
                     <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gold-400 text-ink-950">
@@ -45,9 +41,11 @@ export function Process() {
                   <span className="hidden font-display text-4xl font-extrabold text-white/10 sm:inline">{s.n}</span>
                 </div>
                 <div>
-                  <h3 className="pr-8 font-display text-lg sm:pr-0 font-bold text-white sm:mt-5">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-white/60 sm:mt-2.5">{s.text}</p>
-                </div>
+                  <h3 className="font-display text-base font-bold leading-snug text-white sm:mt-5 sm:text-lg">
+                    <span className="text-gold-300 sm:hidden">{i + 1}. </span>
+                    {s.title}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-white/65 sm:mt-2.5">{s.text}</p>
                 </div>
               </div>
 
@@ -61,7 +59,8 @@ export function Process() {
           ))}
         </div>
 
-        <Reveal className="mt-8 text-center sm:mt-10">
+        {/* Na telefonie bez przycisku: „Zostaw numer" jest stale w dolnym pasku, a zaraz niżej jest kalkulator */}
+        <Reveal className="mt-10 hidden text-center sm:block">
           <a href="#kontakt" className="btn-primary group">
             Zacznij od bezpłatnej analizy
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

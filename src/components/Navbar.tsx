@@ -101,7 +101,7 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="grid h-11 w-11 place-items-center rounded-xl border border-white/15 text-white xl:hidden"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 text-white xl:hidden"
           aria-label="Otwórz menu"
         >
           <Menu className="h-5 w-5" />

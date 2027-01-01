@@ -133,25 +133,13 @@ export function Testimonials() {
                 key={t.name}
                 className="card card-hover relative flex w-[85%] shrink-0 snap-center flex-col overflow-hidden md:w-[calc((100%-1.25rem)/2)] md:snap-start lg:w-[calc((100%-2.5rem)/3)]"
               >
-                <div className="relative h-60 w-full overflow-hidden bg-ink-950">
-                  {/* Rozmyta kopia tego samego zdjęcia wypełnia boki zamiast czarnych pasów.
-                      Samo zdjęcie realizacji zostaje w całości, bez kadrowania. */}
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={t.photo}
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-xl saturate-150"
-                  />
-                  <div className="absolute inset-0 bg-ink-950/40" />
-                  <SmartImage
-                    src={t.photo}
-                    alt={`Realizacja — magazyn energii (${t.role})`}
-                    className="relative h-60 w-full object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
+                {/* Poziome kadry 4:3 wypełniają całą kartę (wcześniej pionowe zdjęcie i rozmyte boki) */}
+                <SmartImage
+                  src={t.photo}
+                  alt={`Realizacja: ${t.photoAlt} (${t.role})`}
+                  className="aspect-[4/3] w-full bg-ink-950 object-cover"
+                />
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
                   <Stars rating={t.rating} />
                   <p className="mt-3 flex-1 leading-relaxed text-white/75">„{t.text}”</p>
                   <div className="mt-5 border-t border-white/10 pt-4">

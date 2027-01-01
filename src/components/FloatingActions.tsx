@@ -42,7 +42,7 @@ export function FloatingActions() {
         rel="noopener noreferrer"
         aria-label="Napisz na WhatsApp"
         onClick={() => track.ctaClick('floating_whatsapp')}
-        className="relative grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:-translate-y-0.5"
+        className="relative grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-ink-950 shadow-lg transition-transform hover:-translate-y-0.5"
       >
         <span className="absolute inset-0 animate-pulse-ring rounded-full bg-[#25D366]/60" />
         <MessageCircle className="relative h-7 w-7" />

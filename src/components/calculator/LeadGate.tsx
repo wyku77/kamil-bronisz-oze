@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Lock, ShieldCheck, Sparkles, Star } from 'lucide-react'
+import { ArrowLeft, BatteryCharging, Lock, ShieldCheck, Sparkles, Star, Sun } from 'lucide-react'
 import type { CalcResult } from '../../lib/calc'
 import type { LeadContact } from '../../lib/leads'
 import { CountUp } from '../ui/CountUp'
@@ -69,16 +69,43 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
             + ok. {formatZl(result.tariffGain)} rocznie z taryfy dynamicznej
           </p>
         )}
-        <p className="mt-3 max-w-md leading-relaxed text-white/65">
-          Podaj dane kontaktowe, aby odblokować <span className="font-semibold text-white">pełną analizę</span>:
-          rekomendowaną moc instalacji, dobór magazynu energii, autokonsumpcję, czas zwrotu, projekcję na 10 i 20 lat
-          oraz redukcję CO₂.
+
+        {/* Dobór pokazujemy od razu, bez numeru — kalkulator go obiecuje, a wcześniej był zablokowany */}
+        <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+          {[
+            {
+              icon: Sun,
+              label: 'Moc paneli',
+              to: result.pvPowerKwp,
+              decimals: Number.isInteger(result.pvPowerKwp) ? 0 : 1,
+              suffix: '\u00a0kWp',
+            },
+            { icon: BatteryCharging, label: 'Magazyn', to: result.storageKwh, decimals: 0, suffix: '\u00a0kWh' },
+          ].map((d) => (
+            <div key={d.label} className="rounded-2xl border border-gold-400/25 bg-gold-400/[0.07] p-3.5 sm:p-4">
+              <dt className="flex items-center gap-2 text-sm text-white/70">
+                <d.icon className="h-4 w-4 shrink-0 text-gold-300" /> {d.label}
+              </dt>
+              <dd className="mt-1 whitespace-nowrap font-display text-2xl font-bold text-white max-[350px]:text-lg">
+                <CountUp to={d.to} decimals={d.decimals} suffix={d.suffix} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-4 max-w-md leading-relaxed text-white/65">
+          Po zostawieniu kontaktu zobaczysz też{' '}
+          {/* dotacji nie obiecujemy, gdy ten wariant jej nie ma (np. firma) */}
+          <span className="font-semibold text-white">
+            {result.subsidy > 0 ? 'czas zwrotu i dofinansowanie' : 'czas zwrotu'}
+          </span>
+          , autokonsumpcję, prognozę na 10 i 20 lat, redukcję CO₂ oraz pobierzesz analizę w PDF.
         </p>
 
         {/* Zablokowany podgląd */}
         <div className="relative mt-6 hidden sm:block">
           <div className="grid grid-cols-3 gap-3 blur-[6px]">
-            {['Moc PV', 'Magazyn', 'Autokonsumpcja', 'Zwrot', 'Oszczędności 20 lat', 'CO₂'].map((l) => (
+            {['Czas zwrotu', result.subsidy > 0 ? 'Dofinansowanie' : 'Obniżka rachunku', 'Autokonsumpcja', 'Oszczędności 10 lat', 'Oszczędności 20 lat', 'CO₂'].map((l) => (
               <div key={l} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-xs text-white/65">{l}</p>
                 <p className="mt-2 h-5 w-12 rounded bg-white/15" />

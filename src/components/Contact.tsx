@@ -1,12 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, Mail, MessageCircle, Phone, Star } from 'lucide-react'
-import { site, about, googleReviews, leadMicrocopy, leadTimeframe } from '../data/content'
+import { site, about, googleReviews, leadMagnet, leadMicrocopy, leadTimeframe } from '../data/content'
 import { Reveal } from './ui/Reveal'
 import { SmartImage } from './ui/SmartImage'
 import { getUTM, submitLead, type LeadPayload } from '../lib/leads'
 import { track } from '../lib/analytics'
 import { Honeypot, isBotSubmit } from './ui/Honeypot'
 import { SendFailure } from './ui/SendFailure'
+import cover600 from '../assets/grafiki/checklista-tablet-600.webp'
 
 const times = ['Rano (8:00–12:00)', 'Popołudnie (12:00–16:00)', 'Po 16:00', 'Dowolna pora']
 
@@ -28,6 +29,49 @@ const initial: FormState = {
   consent: false,
 }
 
+/** Zapowiedź checklisty dołączanej do formularza (dawniej osobna sekcja „Bezpłatny poradnik"). */
+function ChecklistTeaser({ className = '' }: { className?: string }) {
+  return (
+    <div className={`items-center gap-3.5 rounded-2xl border border-gold-400/25 bg-gold-400/[0.07] p-3 sm:gap-5 sm:p-4 ${className}`}>
+      <img
+        loading="lazy"
+        decoding="async"
+        src={cover600}
+        width={600}
+        height={600}
+        alt={leadMagnet.coverAlt}
+        className="h-20 w-20 shrink-0 rounded-xl border border-white/10 object-cover lg:h-36 lg:w-36"
+      />
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-gold-300">{leadMagnet.eyebrow}</p>
+        <p className="mt-1 font-display text-sm font-bold leading-snug text-white lg:text-lg">{leadMagnet.title}</p>
+        <p className="mt-1 text-xs leading-relaxed text-white/70 lg:mt-2 lg:text-sm">{leadMagnet.lead}</p>
+      </div>
+    </div>
+  )
+}
+
+function Checklist() {
+  return (
+    <div className="text-left">
+      <h4 className="font-display text-lg font-bold text-white">{leadMagnet.listTitle}</h4>
+      <ol className="mt-3 space-y-2">
+        {leadMagnet.checklist.map((c, i) => (
+          <li
+            key={c}
+            className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm leading-relaxed text-white/80"
+          >
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold-400/15 font-display text-xs font-bold text-gold-300">
+              {i + 1}
+            </span>
+            {c}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 export function Contact() {
   const [form, setForm] = useState<FormState>(initial)
   const [error, setError] = useState<string | null>(null)
@@ -35,6 +79,26 @@ export function Contact() {
   const [sending, setSending] = useState(false)
   // Zgłoszenie, które nie dotarło — trzymamy je do ponowienia jednym kliknięciem.
   const [failedPayload, setFailedPayload] = useState<LeadPayload | null>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const switched = useRef(false)
+
+  // Podziękowanie i formularz mają różną długość. Po każdej zamianie pokazujemy górę panelu i przenosimy
+  // fokus na jego nagłówek — inaczej klient lądował w połowie checklisty albo pod pustym formularzem.
+  useEffect(() => {
+    if (!switched.current) return
+    headingRef.current?.focus({ preventScroll: true })
+    panelRef.current?.scrollIntoView({ block: 'start' })
+  }, [sent])
+  // Na telefonie komunikat o błędzie wypadał pod dolnym paskiem — przesuwamy go na środek ekranu.
+  const failureRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (failedPayload) failureRef.current?.scrollIntoView({ block: 'center' })
+  }, [failedPayload])
+  const showSent = (v: boolean) => {
+    switched.current = true
+    setSent(v)
+  }
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
@@ -42,7 +106,7 @@ export function Contact() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     // Bot wypełnił pole-pułapkę: udajemy sukces, nic nie wysyłamy.
-    if (isBotSubmit(e.target)) return setSent(true)
+    if (isBotSubmit(e.target)) return showSent(true)
     if (!form.name.trim()) return setError('Podaj imię.')
     if (form.phone.replace(/\D/g, '').length < 9) return setError('Podaj poprawny numer telefonu.')
     if (form.email.trim() && !/\S+@\S+\.\S+/.test(form.email)) return setError('Popraw adres e-mail lub zostaw pole puste.')
@@ -84,7 +148,7 @@ export function Contact() {
     if (res.ok) {
       track.leadSubmit({ source: 'formularz-kontakt', leadTemperature: payload.leadTemperature })
       setFailedPayload(null)
-      setSent(true)
+      showSent(true)
       setForm(initial)
     } else {
       track.leadError('formularz-kontakt')
@@ -108,10 +172,14 @@ export function Contact() {
         </Reveal>
 
         {/* grid-cols-1 (minmax(0,1fr)): bez tego długi adres e-mail rozpychał karty do krawędzi telefonu */}
+        {/* Kotwica dla starych linków do poradnika. Osobny element, a nie id na siatce: trackClicks.ts bierze
+            najbliższe id jako źródło kliknięcia, więc telefon i WhatsApp liczyłyby się jako „poradnik". */}
+        <span id="poradnik" className="block" />
         <div className="mt-8 grid grid-cols-1 gap-8 sm:mt-14 lg:grid-cols-[1fr_1.1fr]">
           {/* Profil + kontakt — na mobile POD formularzem (order), na desktopie po lewej */}
           <Reveal direction="right" className="order-2 space-y-4 lg:order-1">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:gap-4 sm:p-5">
+            {/* Od sm: na telefonie ta sama wizytówka jest chwilę wcześniej, w „O mnie" */}
+            <div className="hidden items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:flex">
               {/* object-top: w kwadracie widać całą głowę (środek kadru ucinał czubek głowy) */}
               <SmartImage
                 src={about.photo}
@@ -157,37 +225,61 @@ export function Contact() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track.ctaClick('contact_whatsapp')}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3.5 text-sm font-semibold text-ink-950 transition-transform hover:-translate-y-0.5"
             >
-              <MessageCircle className="h-5 w-5" /> Napisz na WhatsApp — odpowiem w godzinę
+              <MessageCircle className="h-5 w-5" />
+              {/* telefon: krótszy napis, pełny łamał się na dwie linie */}
+              <span>
+                Napisz na WhatsApp<span className="hidden sm:inline"> — odpowiem w godzinę</span>
+              </span>
             </a>
 
             <p className="flex items-center gap-2 px-1 text-sm text-white/65">
               <CheckCircle2 className="h-4 w-4 text-gold-300" />
               {site.area}
             </p>
+
+            {!sent && !failedPayload && <ChecklistTeaser className="hidden lg:flex" />}
+            {/* Po wysłaniu prawa kolumna rośnie o checklistę — okładka wypełnia puste miejsce po lewej */}
+            {sent && (
+              <img
+                src={cover600}
+                width={600}
+                height={600}
+                alt=""
+                className="hidden h-[400px] w-full rounded-3xl border border-white/10 object-cover lg:block"
+              />
+            )}
           </Reveal>
 
           {/* Formularz — na mobile NAD profilem */}
           <Reveal direction="left" className="order-1 lg:order-2">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl backdrop-blur-sm sm:p-8">
+            <div
+              ref={panelRef}
+              className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl backdrop-blur-sm sm:p-8"
+            >
               {sent ? (
-                <div className="flex h-full min-h-[420px] flex-col items-center justify-center text-center">
+                <div className="flex flex-col items-center text-center">
                   <span className="grid h-16 w-16 place-items-center rounded-full bg-gold-400/20 text-gold-300">
                     <CheckCircle2 className="h-9 w-9" />
                   </span>
-                  <h3 className="mt-5 font-display text-2xl font-bold text-white">Dziękuję!</h3>
+                  <h3 ref={headingRef} tabIndex={-1} className="mt-5 font-display text-2xl font-bold text-white outline-none">
+                    Dziękuję!
+                  </h3>
                   <p className="mt-2 max-w-sm text-white/60">
                     Twoje zgłoszenie zostało zapisane. Odezwę się najszybciej, jak to możliwe — zwykle w ciągu 1
                     godziny. W pilnej sprawie zadzwoń pod{' '}
-                    <a href={site.phoneHref} className="font-semibold text-gold-300">
+                    <a href={site.phoneHref} className="whitespace-nowrap font-semibold text-gold-300">
                       {site.phone}
                     </a>
                     .
                   </p>
+                  <div className="mt-6 w-full">
+                    <Checklist />
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setSent(false)}
+                    onClick={() => showSent(false)}
                     className="btn-outline mt-6"
                   >
                     Wyślij kolejne zgłoszenie
@@ -196,7 +288,10 @@ export function Contact() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                   <Honeypot />
-                  <h3 className="font-display text-xl font-bold text-white">Zostaw numer — oddzwonię w ciągu godziny</h3>
+                  <h3 ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold text-white outline-none">
+                    Zostaw numer — oddzwonię w ciągu godziny
+                  </h3>
+                  {!failedPayload && <ChecklistTeaser className="flex lg:hidden" />}
 
                   <div>
                     <p className="field-label">{leadTimeframe.label}*</p>
@@ -311,11 +406,15 @@ export function Contact() {
                   </label>
 
                   {error && (
-                    <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">{error}</p>
+                    <p role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-medium text-red-300">
+                      {error}
+                    </p>
                   )}
 
                   {failedPayload && !error && (
-                    <SendFailure source="kontakt" onRetry={() => send(failedPayload)} retrying={sending} />
+                    <div ref={failureRef}>
+                      <SendFailure source="kontakt" onRetry={() => send(failedPayload)} retrying={sending} />
+                    </div>
                   )}
 
                   <button type="submit" disabled={sending} className="btn-primary w-full disabled:opacity-60">
@@ -331,6 +430,14 @@ export function Contact() {
                       {googleReviews.note} — firmy Begolden
                     </span>
                   </div>
+
+                  {/* Checklistę dajemy także przy błędzie wysyłki — klient podał dane i nie może na tym stracić.
+                      Na końcu, żeby komunikat o błędzie został tuż nad przyciskiem. */}
+                  {failedPayload && (
+                    <div className="border-t border-white/10 pt-5">
+                      <Checklist />
+                    </div>
+                  )}
                 </form>
               )}
             </div>

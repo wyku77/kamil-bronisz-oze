@@ -105,12 +105,12 @@ export function Calculator() {
           </span>
           <h2 className="mt-5 h-section text-white">Sprawdź, ile zaoszczędzisz w 60 sekund</h2>
           <p className="lead mt-4 sm:mt-5">
-            Podaj kilka informacji o swoim obiekcie, a kalkulator dobierze instalację, magazyn energii i policzy Twoje
-            oszczędności oraz czas zwrotu inwestycji.
+            Moc instalacji, pojemność magazynu i roczne oszczędności zobaczysz od razu, bez podawania numeru. Czas
+            zwrotu i pełną analizę pokażę po zostawieniu kontaktu.
           </p>
         </Reveal>
 
-        <div ref={panelRef} className="mx-auto mt-8 max-w-5xl scroll-mt-20 sm:mt-12 sm:scroll-mt-28">
+        <div ref={panelRef} className="mx-auto mt-8 max-w-5xl sm:mt-12">
           <div className="rounded-[2rem] border border-white/10 bg-ink-950/60 p-4 shadow-card backdrop-blur-sm sm:p-8 lg:p-10">
             <AnimatePresence mode="wait">
               {stage === 'form' && (

@@ -83,9 +83,11 @@
     @apply inline-flex items-center gap-2 rounded-full border border-gold-400/25 bg-gold-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-300 backdrop-blur;
   }
 
+  /* Bez scroll-margin: odstęp pod pasek menu daje scroll-padding-top na html (razem robiły 184 px i nad sekcją
+     było widać koniec poprzedniej). */
   /* Telefon py-12, od sm py-20 (było py-20/py-28) — strona na komputerze była długa na ok. 16,6 ekranu */
   .section {
-    @apply scroll-mt-24 py-12 sm:py-20;
+    @apply py-12 sm:py-20;
   }
 
   /* Nagłówek sekcji „po lewej, opis po prawej" (od lg) — przełamuje powtarzalny układ

@@ -111,7 +111,7 @@ export function CtaBand({
             href={site.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn inline-flex bg-[#25D366] text-white hover:-translate-y-0.5"
+            className="btn inline-flex bg-[#25D366] text-ink-950 hover:-translate-y-0.5"
           >
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </a>

@@ -55,7 +55,9 @@ export async function generateWycenaPdf(
   ])
   const pdfMake: any = (pdfMod as any).default ?? pdfMod
   const v: any = (vfsMod as any).default ?? vfsMod
-  pdfMake.vfs = v.pdfMake?.vfs ?? v.vfs ?? v
+  // pdfmake 0.3 ignoruje przypisanie `pdfMake.vfs = …`. Czcionki rejestrowały się tylko wtedy, gdy plik z nimi
+  // wczytał się jako drugi, więc przycisk „Pobierz PDF" często nic nie robił.
+  pdfMake.addVirtualFileSystem(v.pdfMake?.vfs ?? v.vfs ?? v)
 
   const date = new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })
   const woj = VOIVODESHIPS.find((w) => w.value === input.voivodeship)?.label ?? input.voivodeship

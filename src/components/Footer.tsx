@@ -49,7 +49,7 @@ export function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="grid h-11 w-11 place-items-center rounded-xl bg-white/5 transition-colors hover:bg-[#25D366] hover:text-white"
+                className="grid h-11 w-11 place-items-center rounded-xl bg-white/5 transition-colors hover:bg-[#25D366] hover:text-ink-950"
               >
                 <MessageCircle className="h-5 w-5" />
               </a>
@@ -105,7 +105,7 @@ export function Footer({
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" /> {site.area}
               </li>
             </ul>
-            <a href={ctaHref} className="btn-primary mt-5 !py-2.5 !text-sm">
+            <a href={ctaHref} className="btn-primary mt-5 min-h-[44px] !py-2.5 !text-sm">
               Bezpłatna analiza
             </a>
           </div>

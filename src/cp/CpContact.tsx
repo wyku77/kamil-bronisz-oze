@@ -122,7 +122,7 @@ export function CpContact({ answers, setAnswer }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track.ctaClick('cp_contact_whatsapp')}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3.5 text-sm font-semibold text-ink-950 transition-transform hover:-translate-y-0.5"
             >
               <MessageCircle className="h-5 w-5" /> Napisz na WhatsApp
             </a>

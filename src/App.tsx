@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
 import { Benefits } from './components/Benefits'
@@ -9,7 +10,6 @@ import { Approach } from './components/Approach'
 import { Calculator } from './components/calculator/Calculator'
 import { Testimonials } from './components/Testimonials'
 import { FAQ } from './components/FAQ'
-import { LeadMagnet } from './components/LeadMagnet'
 import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { FloatingActions } from './components/FloatingActions'
@@ -20,8 +20,11 @@ import { DesktopCTA } from './components/DesktopCTA'
 import { SubsidyDeadline } from './components/SubsidyDeadline'
 import { Brands } from './components/Brands'
 import { sectionCtas } from './data/content'
+import { przewinDoKotwicy } from './lib/hashScroll'
 
 export default function App() {
+  useEffect(przewinDoKotwicy, [])
+
   return (
     <>
       <a
@@ -46,7 +49,6 @@ export default function App() {
         <SectionCTA {...sectionCtas.afterTestimonials} />
         <About />
         <FAQ mobileLimit={7} />
-        <LeadMagnet />
         <Contact />
       </main>
       <Footer />

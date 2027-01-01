@@ -9,13 +9,14 @@
 // src/assets/kamil-bronisz.webp (WebP z grafiki-ai/zdjecia-webp.mjs; oryginał JPG w grafiki-ai/oryginaly-zdjec/).
 import kamilPhoto from '../assets/kamil-bronisz.webp'
 
-// Zdjęcia realizacji — przypisane do opinii klientów. WebP maks. 560 px wysokości (ramka w opiniach ma 240 px).
-import r1 from '../assets/realizacje/20241212_134324.webp'
-import r2 from '../assets/realizacje/20254688_15685.webp'
-import r3 from '../assets/realizacje/IMG-20260129-WA0007.webp'
-import r4 from '../assets/realizacje/IMG-20260402-WA0005.webp'
-import r5 from '../assets/realizacje/IMG-20260402-WA0007.webp'
-import r6 from '../assets/realizacje/IMG-20260415-WA0003.webp'
+// Zdjęcia realizacji — przypisane do opinii klientów. Poziome kadry 4:3 (maks. 960 px) wycięte z oryginałów,
+// żeby wypełniały całą kartę opinii. Pełne pionowe ujęcia leżą obok, w src/assets/realizacje/.
+import r1 from '../assets/realizacje/poziome/20241212_134324-1.webp'
+import r2 from '../assets/realizacje/poziome/20254688_15685.webp'
+import r3 from '../assets/realizacje/poziome/IMG-20260129-WA0007.webp'
+import r4 from '../assets/realizacje/poziome/IMG-20260402-WA0005.webp'
+import r5 from '../assets/realizacje/poziome/IMG-20260402-WA0007.webp'
+import r6 from '../assets/realizacje/poziome/IMG-20260415-WA0003.webp'
 
 // Logotypy marek — białe znaki przycięte do treści (grafiki-ai/logotypy-biale.mjs z plików w
 // src/assets/marki/). Pasek zaufania pod sekcją otwierającą.
@@ -188,33 +189,33 @@ export type ProcessStep = {
 export const process: { eyebrow: string; title: string; lead: string; steps: ProcessStep[] } = {
   eyebrow: 'Jak wygląda współpraca',
   title: 'Od pierwszej rozmowy do gotowego systemu',
-  lead: 'Pracuję w modelu konsultingowym — najpierw konkretne liczby i analiza, dopiero potem decyzja. Pierwszy krok jest w pełni bezpłatny.',
+  lead: 'Prowadzę Cię przez całość, a pierwszy krok jest w pełni bezpłatny.',
   steps: [
     {
       n: '01',
       title: 'Bezpłatna analiza i konsultacja',
-      text: 'Poznaję Twoje zużycie i rachunki, analizuję potrzeby i przygotowuję symulację oszczędności oraz dobór rozwiązania. Bez zobowiązań.',
+      text: 'Sprawdzam Twoje zużycie i rachunki, liczę oszczędności i dobieram rozwiązanie. Bez zobowiązań.',
       icon: 'clipboard-list',
       image: icAnaliza,
     },
     {
       n: '02',
       title: 'Projekt rozwiązania',
-      text: 'Projektuję system dopasowany do Ciebie: moc PV, pojemność magazynu, zarządzanie energią i dobór dotacji — z konkretnym czasem zwrotu.',
+      text: 'Moc paneli, pojemność magazynu, zarządzanie energią i dotacja — z konkretnym czasem zwrotu.',
       icon: 'pencil-ruler',
       image: icProjekt,
     },
     {
       n: '03',
       title: 'Montaż i uruchomienie',
-      text: 'Realizacja „pod klucz”: montaż, konfiguracja magazynu energii i systemu zarządzania (HEMS), formalności oraz zgłoszenie do sieci. Wszystko po mojej stronie.',
+      text: 'Realizacja „pod klucz”: montaż, konfiguracja, formalności i zgłoszenie do sieci. Wszystko po mojej stronie.',
       icon: 'wrench',
       image: icMontaz,
     },
     {
       n: '04',
       title: 'Opieka posprzedażowa',
-      text: 'Monitoring pracy systemu, optymalizacja pod taryfy dynamiczne, serwis i wsparcie. Zostaję z Tobą również po uruchomieniu.',
+      text: 'Monitoring, ustawienia pod taryfę dynamiczną, serwis i wsparcie także po uruchomieniu.',
       icon: 'heart-handshake',
       image: icOpieka,
     },
@@ -228,13 +229,12 @@ export const about = {
   photo: kamilPhoto,
   lead: 'Pomagam właścicielom domów i firmom realnie obniżyć rachunki i uniezależnić się energetycznie — w oparciu o twarde liczby, nie obietnice.',
   paragraphs: [
-    'Od 5 lat doradzam w branży OZE i specjalizuję się w tym, co dziś decyduje o opłacalności: inteligentnych magazynach energii ze sztuczną inteligencją oraz nowoczesnym zarządzaniu energią całego domu (HEMS).',
-    'Zamiast „sprzedawać instalację”, najpierw analizuję Twoją sytuację i dobieram system, który naprawdę się opłaca — bez przewymiarowania. Pracuję w modelu konsultingowym: najpierw bezpłatna analiza i konkretne wyliczenia, a decyzja zawsze należy do Ciebie.',
-    'Prowadzę Cię przez całość — od doboru rozwiązania i dotacji, przez montaż „pod klucz”, po opiekę i optymalizację taryf dynamicznych po uruchomieniu. A dom z fotowoltaiką i magazynem jest dodatkowo więcej wart na rynku.',
+    'Od 5 lat doradzam w branży OZE. Specjalizuję się w inteligentnych magazynach energii i zarządzaniu energią całego domu (HEMS).',
+    'Najpierw analizuję Twoją sytuację i liczę, co naprawdę się opłaca. Potem prowadzę Cię przez całość: od doboru i dotacji, przez montaż „pod klucz”, po opiekę po uruchomieniu. Decyzja zawsze należy do Ciebie.',
   ],
   highlights: [
-    { icon: 'battery-charging', image: icMagazyn, label: 'Specjalizacja: inteligentne magazyny energii' },
-    { icon: 'cpu', image: icHems, label: 'Zarządzanie energią domu (HEMS) i AI' },
+    { icon: 'battery-charging', image: icMagazyn, label: 'Inteligentne magazyny energii' },
+    { icon: 'cpu', image: icHems, label: 'Zarządzanie energią (HEMS) i AI' },
     { icon: 'gauge', image: icTaryfy, label: 'Optymalizacja taryf dynamicznych' },
     { icon: 'badge-percent', image: icDotacje, label: 'Pomoc w dotacjach 2027' },
   ],
@@ -257,6 +257,8 @@ export type Testimonial = {
   text: string
   rating: number
   photo: string
+  /** Co widać na zdjęciu — opis dla czytników ekranu i wyszukiwarek. */
+  photoAlt: string
 }
 
 export const testimonials: {
@@ -278,6 +280,7 @@ export const testimonials: {
       role: 'Dom jednorodzinny, Lublin',
       rating: 5,
       photo: r1,
+      photoAlt: 'magazyn energii Sigenergy przy ścianie domu',
       text: 'Kamil dobrał magazyn energii idealnie pod nasze zużycie — bez wciskania większej instalacji. Rachunki spadły o ponad 80%, a w aplikacji widzę wszystko na bieżąco.',
     },
     {
@@ -285,6 +288,7 @@ export const testimonials: {
       role: 'Właściciel firmy, Puławy',
       rating: 5,
       photo: r5,
+      photoAlt: 'wysoki magazyn energii Sigenergy',
       text: 'Konkretne wyliczenia, jasny czas zwrotu i zero żargonu. Magazyn z zarządzaniem energią zwróci się szybciej, niż zakładałem. Pełen profesjonalizm.',
     },
     {
@@ -292,6 +296,7 @@ export const testimonials: {
       role: 'Dom jednorodzinny, Świdnik',
       rating: 5,
       photo: r3,
+      photoAlt: 'falownik Sigenergy i rozdzielnia systemu z magazynem energii',
       text: 'Najbardziej doceniam podejście doradcze. Najpierw analiza i liczby, dopiero potem oferta. Taryfa dynamiczna z magazynem to u nas strzał w dziesiątkę.',
     },
     {
@@ -299,6 +304,7 @@ export const testimonials: {
       role: 'Gospodarstwo rolne, Wojciechów',
       rating: 5,
       photo: r6,
+      photoAlt: 'magazyn energii Sigenergy pod ścianą, obok okablowanie instalacji',
       text: 'Pomoc w dotacji na magazyn i sprawny montaż. Świetny kontakt po uruchomieniu — system jest zoptymalizowany pod nasze realne zużycie.',
     },
     {
@@ -306,6 +312,7 @@ export const testimonials: {
       role: 'Willa, Nałęczów',
       rating: 5,
       photo: r4,
+      photoAlt: 'magazyn energii i falownik Sigenergy w pomieszczeniu technicznym',
       text: 'Fotowoltaika, magazyn energii i sterowanie całym domem. Nowoczesne, ciche i naprawdę oszczędne. Polecam każdemu, kto myśli o niezależności.',
     },
     {
@@ -313,6 +320,7 @@ export const testimonials: {
       role: 'Dom z pompą ciepła, Kraśnik',
       rating: 5,
       photo: r2,
+      photoAlt: 'magazyn energii Sigenergy i ładowarka samochodu w garażu',
       text: 'Dom z pompą ciepła i autem elektrycznym to spore zużycie — Kamil policzył wszystko i dobrał magazyn tak, że rachunki są minimalne. Wielkie dzięki.',
     },
   ],
@@ -351,7 +359,7 @@ export const faq: { eyebrow: string; title: string; lead: string; items: Faq[] }
     },
     {
       q: 'Czy można otrzymać dofinansowanie?',
-      a: 'Tak. Nabór programu „Przydomowe Magazyny Energii" — do **16 000 zł** na magazyn energii — trwa do **1 października 2027** lub do wyczerpania środków. Dotacja pokrywa do **30% kosztów**, maksymalnie **800 zł za każdą kWh** pojemności: dla magazynu 10 kWh to najwyżej 8 000 zł, na pełną kwotę potrzeba co najmniej 20 kWh. Magazyn musi mieć co najmniej 10 kWh i pojemność minimum dwa razy większą niż moc fotowoltaiki, a do tego system zarządzania energią (EMS) i pracę wyspową. Poza tym dostępne są dofinansowania do magazynów ciepła oraz program Czyste Powietrze na termomodernizację i pompy ciepła. Sprawdzę, co Ci przysługuje, i pomogę z formalnościami.',
+      a: 'Tak. Nabór programu „Przydomowe Magazyny Energii” — do **16 000 zł** na magazyn energii — trwa do **1 października 2027** lub do wyczerpania środków. Dotacja pokrywa do **30% kosztów**, maksymalnie **800 zł za każdą kWh** pojemności: dla magazynu 10 kWh to najwyżej 8 000 zł, na pełną kwotę potrzeba co najmniej 20 kWh. Magazyn musi mieć co najmniej 10 kWh i pojemność minimum dwa razy większą niż moc fotowoltaiki, a do tego system zarządzania energią (EMS) i pracę wyspową. Poza tym dostępne są dofinansowania do magazynów ciepła oraz program Czyste Powietrze na termomodernizację i pompy ciepła. Sprawdzę, co Ci przysługuje, i pomogę z formalnościami.',
     },
     {
       q: 'Mam starszą instalację w net-meteringu — czy też dostanę dotację?',
@@ -524,19 +532,14 @@ export const sectionCtas = {
   },
 }
 
-// --- Miękki lead magnet (e-mail → checklista) ---
+// --- Checklista dotacji: prezent do formularza kontaktowego (Contact.tsx) ---
+// Wcześniej osobna sekcja „Bezpłatny poradnik" z drugim formularzem tuż nad kontaktem.
 export const leadMagnet = {
-  eyebrow: 'Bezpłatny poradnik',
-  title: 'Czy załapiesz się na dotację do magazynu energii w 2027?',
-  lead: 'Zostaw numer telefonu, a od razu odblokuję checklistę 7 punktów, które decydują o dotacji i opłacalności magazynu. Oddzwonię z bezpłatną, niezobowiązującą analizą.',
-  phonePlaceholder: 'Twój numer telefonu',
-  // krótko: dłuższa wersja była ucinana w polu na telefonie
-  emailPlaceholder: 'E-mail (opcjonalnie)',
-  button: 'Pokaż checklistę',
-  coverAlt: 'Okładka checklisty „Dotacja na magazyn energii 2027" na tablecie — 7 punktów, które decydują o dotacji i opłacalności magazynu',
-  consent: 'Zostawiając numer, zgadzasz się na kontakt telefoniczny w sprawie analizy. Bez zobowiązań.',
-  successTitle: 'Gotowe! Oto Twoja checklista 👇',
-  successNote: 'Oddzwonię w dogodnym terminie i prześlę pełny poradnik.',
+  eyebrow: 'W prezencie',
+  title: 'Checklista dotacji na magazyn 2027',
+  lead: '7 punktów, które decydują o dotacji i opłacalności. Zobaczysz je od razu po wysłaniu formularza.',
+  coverAlt: 'Okładka checklisty „Dotacja na magazyn energii 2027” na tablecie',
+  listTitle: 'Twoja checklista: 7 punktów, które decydują o dotacji i opłacalności',
   checklist: [
     'Magazyn ma system zarządzania energią (EMS/HEMS) — bez tego dotacja może nie przysługiwać.',
     'Magazyn potrafi pracować wyspowo (off-grid) — wymóg nowego programu.',

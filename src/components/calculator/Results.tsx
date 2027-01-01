@@ -297,7 +297,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             disabled={pdfLoading}
             className="btn-ghost disabled:opacity-60"
           >
-            <Download className="h-4 w-4" /> {pdfLoading ? 'Generuję PDF…' : 'Pobierz PDF z wyceną'}
+            <Download className="h-4 w-4" /> {pdfLoading ? 'Generuję PDF…' : 'Pobierz analizę w PDF'}
           </button>
           <a
             href={site.whatsappHref}

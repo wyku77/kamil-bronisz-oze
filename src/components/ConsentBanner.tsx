@@ -44,10 +44,10 @@ export function ConsentBanner() {
           .
         </p>
         <div className="mt-2.5 flex gap-2">
-          <button type="button" onClick={reject} className="btn-ghost flex-1 whitespace-nowrap !px-3 !py-2 !text-[13px]">
+          <button type="button" onClick={reject} className="btn-ghost min-h-[44px] flex-1 whitespace-nowrap !px-3 !py-2 !text-[13px]">
             Tylko niezbędne
           </button>
-          <button type="button" onClick={accept} className="btn-primary flex-1 whitespace-nowrap !px-3 !py-2 !text-[13px]">
+          <button type="button" onClick={accept} className="btn-primary min-h-[44px] flex-1 whitespace-nowrap !px-3 !py-2 !text-[13px]">
             Akceptuję
           </button>
         </div>

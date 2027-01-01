@@ -15,7 +15,7 @@ export function Logo({ className = '', href = '#top', compact = false }: LogoPro
   return (
     <a
       href={href}
-      className={`group flex shrink-0 items-center gap-2.5 ${className}`}
+      className={`group flex min-h-[44px] shrink-0 items-center gap-2.5 ${className}`}
       aria-label="Kamil Bronisz — strona główna"
     >
       <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#ecd28a_0%,#d4a017_55%,#bb8718_100%)] shadow-glow-gold transition-transform duration-300 group-hover:scale-105">
@@ -28,7 +28,7 @@ export function Logo({ className = '', href = '#top', compact = false }: LogoPro
           Kamil <span className="text-gradient">Bronisz</span>
         </span>
         {!compact && (
-          <span className="mt-[5px] whitespace-nowrap text-[11px] font-semibold uppercase leading-none tracking-[0.14em] text-white/60">
+          <span className="mt-[5px] whitespace-nowrap text-[11px] font-semibold uppercase leading-none tracking-[0.14em] text-white/60 max-[350px]:text-[9px] max-[350px]:tracking-[0.08em]">
             Konsultant energetyczny
           </span>
         )}

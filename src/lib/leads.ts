@@ -278,12 +278,11 @@ export async function submitLead(payload: LeadPayload): Promise<SubmitResult> {
 /** Czytelne nazwy źródeł lekkich leadów (temat e-maila i pole „typ"). */
 const SOURCE_LABELS: Record<string, string> = {
   powiadomienie_nabor: 'Powiadom o starcie naboru',
-  lead_magnet_dotacja: 'Checklista dotacji',
   exit_intent: 'Okienko przy wyjściu ze strony',
 }
 
 /**
- * Lekki lead z magnetu (telefon i/lub e-mail) — np. checklista/poradnik, exit-intent.
+ * Lekki lead (sam telefon i/lub e-mail) — okienko przy wyjściu, powiadomienie o naborze.
  * Wysyłka tą samą ścieżką co główne leady: webhook + e-mail → (awaryjnie) localStorage.
  */
 export async function submitLeadMagnet(
