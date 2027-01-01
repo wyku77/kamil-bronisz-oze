@@ -8,8 +8,13 @@ const KEY = 'kb_cookie_consent'
 
 export function getConsent(): ConsentValue | null {
   if (typeof window === 'undefined') return null
-  const v = localStorage.getItem(KEY)
-  return v === 'granted' || v === 'denied' ? v : null
+  // Przy zablokowanych cookies samo sięgnięcie do localStorage rzuca błędem, a wtedy cała strona była pusta.
+  try {
+    const v = localStorage.getItem(KEY)
+    return v === 'granted' || v === 'denied' ? v : null
+  } catch {
+    return null
+  }
 }
 
 export function setConsent(value: ConsentValue): void {

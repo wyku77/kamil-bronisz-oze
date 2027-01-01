@@ -265,7 +265,7 @@ export function LeadGate({ result, contact: form, onContactChange, onUnlock, onB
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-4 text-sm text-white/60">
+          <div className="flex items-center justify-center gap-4 text-sm max-[359px]:flex-wrap max-[359px]:gap-y-0 text-white/60">
             <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-1 whitespace-nowrap hover:text-white/70">
               <ArrowLeft className="h-3.5 w-3.5" /> Zmień dane
             </button>

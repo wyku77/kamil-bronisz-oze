@@ -112,6 +112,8 @@ export async function generateWycenaPdf(
     { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.5, lineColor: LINE }], margin: [0, 0, 0, 8] },
   ]
 
+  // Firma i za mały magazyn w stosunku do paneli: dotacji nie ma, tak samo jak na ekranie z wynikami
+  const zDotacja = result.subsidy > 0
   const docDefinition: any = {
     pageSize: 'A4',
     pageMargins: [40, 40, 40, 40],
@@ -194,7 +196,7 @@ export async function generateWycenaPdf(
           result.tariffGain > 0
             ? statBox('+' + plnum(result.tariffGain) + ' zł', 'Taryfa dynamiczna / rok')
             : statBox(Math.round(result.billReduction * 100) + '%', 'Niższy rachunek'),
-          statBox(plnum(result.paybackYears, 1) + ' lat', 'Zwrot po dotacji'),
+          statBox(plnum(result.paybackYears, 1) + ' lat', zDotacja ? 'Zwrot po dotacji' : 'Czas zwrotu (bez dotacji)'),
         ],
         columnGap: 10,
         margin: [0, 0, 0, 6],
@@ -214,9 +216,15 @@ export async function generateWycenaPdf(
             [
               {
                 stack: [
-                  { text: 'Dotacja 2027: do 16 000 zł', color: INK, bold: true, fontSize: 11 },
+                  { text: zDotacja ? 'Dotacja 2027: do 16 000 zł' : 'Dotacja 2027: nie obejmuje tego wariantu', color: INK, bold: true, fontSize: 11 },
                   {
-                    text: 'Program „Przydomowe Magazyny Energii" — nabór trwa do 1 października 2027 lub do wyczerpania środków. Dotacja pokrywa do 30% kosztów magazynu, maks. 800 zł za kWh, i jest dla osób fizycznych. Wymaga systemu zarządzania energią (EMS) i pracy wyspowej. Dobieram rozwiązania, które te wymogi spełniają.',
+                    text: !zDotacja
+                      ? `Program „Przydomowe Magazyny Energii" ${
+                          input.objectType === 'firma'
+                            ? 'jest dla osób fizycznych, nie dla firm.'
+                            : 'wymaga większego magazynu w stosunku do mocy paneli niż w tym wariancie.'
+                        } Czas zwrotu policzyłem bez dotacji.`
+                      : 'Program „Przydomowe Magazyny Energii" — nabór trwa do 1 października 2027 lub do wyczerpania środków. Dotacja pokrywa do 30% kosztów magazynu, maks. 800 zł za kWh, i jest dla osób fizycznych. Wymaga systemu zarządzania energią (EMS) i pracy wyspowej. Dobieram rozwiązania, które te wymogi spełniają.',
                     color: TEXT,
                     fontSize: 9,
                     margin: [0, 4, 0, 0],
@@ -241,7 +249,7 @@ export async function generateWycenaPdf(
       {
         ul: [
           'Dokładny dobór systemu i konkretną cenę — po sprawdzeniu dachu, przyłącza i realnego profilu zużycia.',
-          'Pewność kwalifikacji do dotacji i pomoc w formalnościach.',
+          ...(zDotacja ? ['Pewność kwalifikacji do dotacji i pomoc w formalnościach.'] : []),
           'Harmonogram montażu oraz opcje finansowania.',
         ],
         color: TEXT,

@@ -12,6 +12,18 @@ import { GoogleRating, rich } from './ui'
  */
 function Karta({ r, index, total }: { r: Realizacja; index: number; total: number }) {
   const [after, setAfter] = useState(true)
+  // Na słabym internecie zdjęcie „po" wczytuje się później. Do tego czasu podpis „Po" nie może stać na zdjęciu „przed".
+  const [poGotowe, setPoGotowe] = useState(false)
+  const poRef = useRef<HTMLImageElement>(null)
+  const [wjechala, setWjechala] = useState(false)
+  useEffect(() => {
+    if (poRef.current?.complete && poRef.current.naturalWidth) setPoGotowe(true)
+  }, [])
+  useEffect(() => {
+    if (!wjechala || !poGotowe) return
+    const t = window.setTimeout(() => !touched.current && setAfter(true), 1100)
+    return () => window.clearTimeout(t)
+  }, [wjechala, poGotowe])
   const touched = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
 
@@ -20,23 +32,17 @@ function Karta({ r, index, total }: { r: Realizacja; index: number; total: numbe
     const { top, left } = stageRef.current.getBoundingClientRect()
     if (top < window.innerHeight && left < window.innerWidth) return // klient już na nią patrzy
     if (!touched.current) setAfter(false)
-    let timer = 0
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((en) => en.intersectionRatio >= 0.6)) {
           io.disconnect()
-          timer = window.setTimeout(() => {
-            if (!touched.current) setAfter(true)
-          }, 1100)
+          setWjechala(true)
         }
       },
       { threshold: [0, 0.6] },
     )
     io.observe(stageRef.current)
-    return () => {
-      io.disconnect()
-      window.clearTimeout(timer)
-    }
+    return () => io.disconnect()
   }, [])
 
   const pokaz = (po: boolean) => {
@@ -67,9 +73,11 @@ function Karta({ r, index, total }: { r: Realizacja; index: number; total: numbe
           width={1200}
           height={800}
           alt={r.before.alt}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`absolute inset-0 h-full w-full object-cover ${after && !poGotowe ? 'invisible' : ''}`}
         />
         <img
+          ref={poRef}
+          onLoad={() => setPoGotowe(true)}
           loading="lazy"
           decoding="async"
           src={r.after.src}

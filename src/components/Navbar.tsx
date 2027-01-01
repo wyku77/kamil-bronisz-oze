@@ -156,7 +156,9 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
           >
             <div className="flex items-center justify-between">
               {/* compact: z podpisem logo ściskało przycisk „X" do 20 px i spychało go na krawędź */}
-              <Logo href={logoHref} compact />
+              <div onClick={() => setOpen(false)}>
+                <Logo href={logoHref} compact />
+              </div>
               <button
                 ref={closeButtonRef}
                 type="button"

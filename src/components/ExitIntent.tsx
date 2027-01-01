@@ -19,7 +19,11 @@ export function ExitIntent() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    if (sessionStorage.getItem(SEEN_KEY)) return
+    try {
+      if (sessionStorage.getItem(SEEN_KEY)) return
+    } catch {
+      return // zablokowane cookies: nie da się zapamiętać, że okienko już było, więc go nie pokazujemy
+    }
     if (window.matchMedia('(hover: none)').matches) return // pomijamy dotyk/mobile
 
     const onLeave = (e: MouseEvent) => {
