@@ -5,7 +5,7 @@ import { CtaBand, SectionHead, rich } from './ui'
 
 /** Na telefonie jedna karta z wierszami (osobne karty zajmowały dużo miejsca), od sm siatka kart. */
 const KARTA_NA_TELEFONIE =
-  'mt-6 divide-y divide-white/10 rounded-3xl border border-white/10 bg-white/[0.03] px-4 sm:mt-10 sm:grid sm:gap-5 sm:divide-y-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0'
+  'mt-6 rounded-3xl max-sm:divide-y max-sm:divide-white/10 border border-white/10 bg-white/[0.03] px-4 sm:mt-10 sm:grid sm:gap-5 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0'
 
 /** Co możesz sfinansować (#finansowanie) — z opisem programu przeniesionym z pierwszego ekranu. */
 export function Financing() {

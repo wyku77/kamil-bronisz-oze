@@ -14,8 +14,8 @@ import type { KnownContact } from '../lib/klient'
 import cover600 from '../assets/grafiki/checklista-tablet-600.webp'
 
 // Pierwsza odpowiedź zgodna z obietnicą „oddzwonię w ciągu godziny". Wcześniej domyślnie było „Rano (8:00–12:00)",
-// więc kto nie ruszył tego pola po południu, wysyłał błędną informację.
-const times = ['Jak najszybciej (do godziny)', 'Rano (8:00–12:00)', 'Popołudnie (12:00–16:00)', 'Po 16:00']
+// więc kto nie ruszył tego pola po południu, wysyłał błędną informację. Krótko: dłuższy tekst był ucinany w polu.
+const times = ['W ciągu godziny', 'Rano (8:00–12:00)', 'Popołudnie (12:00–16:00)', 'Po 16:00']
 
 type FormState = {
   name: string
@@ -99,7 +99,12 @@ export function Contact({ known = null, onSent }: ContactProps = {}) {
   useEffect(() => {
     if (!switched.current) return
     headingRef.current?.focus({ preventScroll: true })
-    panelRef.current?.scrollIntoView({ block: 'start' })
+    const pokaz = () => panelRef.current?.scrollIntoView({ block: 'start' })
+    pokaz()
+    // Ten numer odblokowuje też wyniki w kalkulatorze wyżej na stronie. Są dłuższe niż formularz, który zastępują,
+    // i spychały podziękowanie poza ekran — pokazujemy je jeszcze raz, gdy już się pojawią.
+    const t = window.setTimeout(pokaz, 100)
+    return () => window.clearTimeout(t)
   }, [sent])
   // Na telefonie komunikat o błędzie wypadał pod dolnym paskiem — przesuwamy go na środek ekranu.
   const failureRef = useRef<HTMLDivElement>(null)
@@ -221,7 +226,7 @@ export function Contact({ known = null, onSent }: ContactProps = {}) {
             <div className="hidden items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:flex">
               {/* object-top: w kwadracie widać całą głowę (środek kadru ucinał czubek głowy) */}
               <SmartImage
-                src={about.photo}
+                src={about.photoSmall}
                 alt={`${site.name} — ${site.role}`}
                 className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top ring-1 ring-gold-400/30"
               />
@@ -475,11 +480,11 @@ export function Contact({ known = null, onSent }: ContactProps = {}) {
                     </div>
                   )}
 
+                  <SlowSendNote sending={sending} />
                   <button type="submit" disabled={sending} className="btn-primary w-full disabled:opacity-60">
                     {sending ? 'Wysyłam…' : 'Zostaw numer — oddzwonię'}
                     {!sending && <Phone className="h-4 w-4" />}
                   </button>
-                  <SlowSendNote sending={sending} />
 
                   <p className="text-center text-sm text-white/60">{leadMicrocopy}</p>
                   <div className="flex items-center justify-center gap-1.5 text-sm text-gold-300/90">

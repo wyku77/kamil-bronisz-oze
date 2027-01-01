@@ -7,10 +7,11 @@ import { track } from '../lib/analytics'
 
 export function Stars({ rating }: { rating: number }) {
   return (
-    <div className="flex gap-0.5" aria-label={`Ocena ${rating} na 5`}>
+    <div role="img" className="flex gap-0.5" aria-label={`Ocena ${rating} na 5`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
+          aria-hidden
           className={`h-4 w-4 ${i < rating ? 'fill-gold-400 text-gold-400' : 'text-white/20'}`}
         />
       ))}
@@ -126,6 +127,11 @@ export function Testimonials() {
           <div
             ref={scrollerRef}
             onScroll={measure}
+            // tabIndex: karuzelę można przewijać strzałkami z klawiatury
+            role="region"
+            aria-roledescription="karuzela"
+            aria-label="Opinie klientów"
+            tabIndex={0}
             className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:gap-5 md:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {testimonials.items.map((t) => (
@@ -162,16 +168,17 @@ export function Testimonials() {
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <div className="flex items-center md:gap-1.5">
+            <div className="flex items-center">
               {Array.from({ length: pozycje }).map((_, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => idzDo(i)}
                   aria-label={`Opinie — pozycja ${i + 1} z ${pozycje}`}
-                  className="grid h-11 min-w-6 place-items-center md:h-6 md:min-w-0"
+                  aria-current={i === aktywna ? 'true' : undefined}
+                  className="grid h-11 min-w-6 place-items-center"
                 >
-                  <span className={`block h-1.5 rounded-full transition-all ${i === aktywna ? 'w-5 bg-gold-400' : 'w-1.5 bg-white/25'}`} />
+                  <span className={`block h-2 rounded-full transition-all ${i === aktywna ? 'w-6 bg-gold-400' : 'w-2 bg-white/45'}`} />
                 </button>
               ))}
             </div>

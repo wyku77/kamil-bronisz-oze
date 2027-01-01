@@ -18,7 +18,7 @@ export function Process() {
         </Reveal>
 
         {/* Telefon: jedna karta z czterema krokami (osobne karty zajmowały ok. 1,6 ekranu). Od sm osobne karty. */}
-        <div className="mt-6 divide-y divide-white/10 rounded-3xl border border-white/10 bg-white/[0.03] px-4 sm:mt-10 sm:grid sm:gap-5 sm:divide-y-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 rounded-3xl max-sm:divide-y max-sm:divide-white/10 border border-white/10 bg-white/[0.03] px-4 sm:mt-10 sm:grid sm:gap-5 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 md:grid-cols-2 lg:grid-cols-4">
           {process.steps.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.08} className="relative">
               <div className="flex h-full items-start gap-3.5 py-4 sm:card sm:block sm:p-7">

@@ -17,6 +17,27 @@
       })
     </script>
 
+    <!-- Dotknięcie przycisku, zanim wczyta się kod strony (wolny internet): od razu pokazujemy, że zostało
+         przyjęte, a src/lib/start.tsx powtarza je, gdy strona jest gotowa. Linki działają bez tego. -->
+    <script>
+      ;(function () {
+        var w = (window.kbWczesne = {
+          przycisk: null,
+          y: 0,
+          lap: function (e) {
+            var b = e.target.closest && e.target.closest('#root button')
+            if (!b) return
+            e.preventDefault()
+            if (w.przycisk) w.przycisk.classList.remove('czeka')
+            b.classList.add('czeka')
+            w.przycisk = b
+            w.y = window.scrollY
+          },
+        })
+        document.addEventListener('click', w.lap, true)
+      })()
+    </script>
+
     <!-- Primary SEO -->
     <title>Magazyn energii i fotowoltaika — Lublin, woj. lubelskie | Kamil Bronisz</title>
     <meta
@@ -58,27 +79,9 @@
     />
     <meta name="twitter:image" content="https://kamilbronisz.pl/og-kamilbronisz-2027-01.jpg" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Czcionki ładowane nieblokująco (preload + swap) — szybszy pierwszy render -->
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
-      />
-    </noscript>
+    <!-- Czcionki z naszej strony, nie z serwera Google: szybciej i bez łączenia się z Google (@font-face w src/index.css) -->
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Dane strukturalne: osoba-ekspert + usługa -->
     <script type="application/ld+json">

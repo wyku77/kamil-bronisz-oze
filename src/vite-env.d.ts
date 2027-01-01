@@ -21,5 +21,8 @@ interface ImportMeta {
   readonly env: ImportMetaEnv
 }
 
+/** Dzień publikacji strony, np. „2027-01-01" (vite.config.ts). */
+declare const __DZIEN_BUDOWY__: string
+
 declare module 'pdfmake/build/pdfmake'
 declare module 'pdfmake/build/vfs_fonts'

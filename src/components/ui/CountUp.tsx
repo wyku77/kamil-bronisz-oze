@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { useInView, useReducedMotion } from 'framer-motion'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { formatNumber } from '../../lib/format'
+import { bezAnimacji, gdyWidac } from '../../lib/ruch'
 
 type CountUpProps = {
   to: number
@@ -9,89 +10,66 @@ type CountUpProps = {
   decimals?: number
   prefix?: string
   suffix?: string
-  /** Formatuj liczbę z separatorami tysięcy (pl-PL). */
-  separator?: boolean
   className?: string
 }
 
 /**
- * Animowany licznik (count-up). Startuje, gdy element pojawi się w viewport.
+ * Animowany licznik (count-up). Startuje, gdy pojawi się na ekranie.
  * Reaguje na zmianę `to` (np. po przeliczeniu kalkulatora) — animuje od bieżącej wartości.
+ * Czytnik ekranu dostaje od razu wynik końcowy, bez przelatujących liczb.
  */
-export function CountUp({
-  to,
-  from = 0,
-  duration = 1.4,
-  decimals = 0,
-  prefix = '',
-  suffix = '',
-  separator = true,
-  className,
-}: CountUpProps) {
+export function CountUp({ to, from = 0, duration = 1.4, decimals = 0, prefix = '', suffix = '', className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-40px' })
-  const prefersReduced = useReducedMotion()
-  const [value, setValue] = useState(() => (prefersReduced ? to : from))
+  // W gotowym HTML i przy wyłączonych animacjach od razu wartość końcowa — nigdy „0 zł".
+  const [value, setValue] = useState(to)
   const startedFrom = useRef(from)
 
+  useLayoutEffect(() => {
+    if (!bezAnimacji()) setValue(startedFrom.current)
+  }, [])
+
   useEffect(() => {
-    // Reduced-motion: pokazujemy wartość końcową od razu, NIEZALEŻNIE od `inView`.
-    // Wcześniej ten warunek był pod `if (!inView) return`, więc gdy IntersectionObserver
-    // nie zdążył zadziałać (np. w prerenderze, który emuluje reduced-motion i nie scrolluje),
-    // licznik zostawał na 0 — do statycznego HTML trafiało „0 opinii" i „0 zł dotacji".
-    if (prefersReduced) {
+    if (bezAnimacji() || !ref.current) {
       setValue(to)
       startedFrom.current = to
       return
     }
-
-    if (!inView) return
-
-    const start = startedFrom.current
-    const startTime = performance.now()
     let raf = 0
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - startTime) / (duration * 1000), 1)
-      // easeOutExpo
-      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress)
-      setValue(start + (to - start) * eased)
-      if (progress < 1) {
+    const przestan = gdyWidac(
+      ref.current,
+      () => {
+        const start = startedFrom.current
+        const startTime = performance.now()
+        const tick = (now: number) => {
+          const progress = Math.min((now - startTime) / (duration * 1000), 1)
+          // easeOutExpo
+          const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress)
+          setValue(start + (to - start) * eased)
+          if (progress < 1) raf = requestAnimationFrame(tick)
+          else startedFrom.current = to
+        }
         raf = requestAnimationFrame(tick)
-      } else {
-        startedFrom.current = to
-      }
+      },
+      '-40px',
+    )
+    return () => {
+      przestan()
+      cancelAnimationFrame(raf)
     }
+  }, [to, duration])
 
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [inView, to, duration, prefersReduced])
-
-  const fmt = (n: number) =>
-    new Intl.NumberFormat('pl-PL', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-      useGrouping: separator,
-    }).format(n)
-
-  const formatted = fmt(value)
-  const finalText = `${prefix}${fmt(to)}${suffix}`
+  const tekst = (n: number) => `${prefix}${formatNumber(n, decimals)}${suffix}`
 
   // „Duch" rezerwuje docelową szerokość, więc liczba animuje się w miejscu —
   // bez przeskakiwania układu (layout shift) podczas zliczania.
   return (
-    <span
-      ref={ref}
-      className={className}
-      style={{ display: 'inline-grid', fontVariantNumeric: 'tabular-nums' }}
-    >
+    <span ref={ref} className={className} style={{ display: 'inline-grid', fontVariantNumeric: 'tabular-nums' }}>
+      <span className="sr-only">{tekst(to)}</span>
       <span aria-hidden="true" style={{ visibility: 'hidden', gridArea: '1 / 1' }}>
-        {finalText}
+        {tekst(to)}
       </span>
-      <span style={{ gridArea: '1 / 1' }}>
-        {prefix}
-        {formatted}
-        {suffix}
+      <span aria-hidden="true" style={{ gridArea: '1 / 1' }}>
+        {tekst(value)}
       </span>
     </span>
   )

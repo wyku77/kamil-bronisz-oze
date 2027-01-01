@@ -7,6 +7,7 @@
 // Sekcja otwierająca: PRAWDZIWA realizacja (r6) — tylko kadr i skalowanie, bez AI.
 // Eksport: grafiki-ai/cp-grafiki/hero-realizacja-2026.mjs
 import heroPo960 from '../assets/grafiki/cp/hero-realizacja-po-960.webp'
+import heroPo1200 from '../assets/grafiki/cp/hero-realizacja-po-1200.webp'
 import heroPo1440 from '../assets/grafiki/cp/hero-realizacja-po-1440.webp'
 import heroPo2000 from '../assets/grafiki/cp/hero-realizacja-po-2000.webp'
 import heroPrzed240 from '../assets/grafiki/cp/hero-realizacja-przed-240.webp'
@@ -26,13 +27,19 @@ import pPerekoK from '../assets/producenci/kolor/pereko.webp'
 import pKfaK from '../assets/producenci/kolor/kfa-armatura.webp'
 import pWalendowscyK from '../assets/producenci/kolor/walendowscy.webp'
 
+import { site } from './content'
 import type { CpAnswers } from '../lib/leads'
 
 /** Grafiki z public/grafiki-czyste-powietrze/ (ścieżki względne — strona leży w katalogu głównym). */
 const g = (plik: string) => `grafiki-czyste-powietrze/${plik}`
 
-export const cpWhatsappText =
+const whatsappCp =
   'Dzień dobry, chcę zapytać o dotację Czyste Powietrze (wymiana pieca / termomodernizacja). Proszę o kontakt.'
+
+/** Na tej podstronie przyciski WhatsApp otwierają wiadomość o dotacji zamiast o magazynie energii. */
+export function ustawWhatsappCp() {
+  site.whatsappText = whatsappCp
+}
 
 export const cpNav = {
   items: [
@@ -43,7 +50,7 @@ export const cpNav = {
     { label: 'Kontakt', href: '#kontakt' },
   ],
   mobileItems: [
-    { label: 'Sprawdź, czy się łapiesz', href: '#kwalifikacja' },
+    { label: 'Sprawdź, czy się łapiesz', href: '#quiz' },
     { label: 'Realizacje', href: '#realizacje' },
     { label: 'Co możesz sfinansować', href: '#finansowanie' },
     { label: 'Na co wymienić piec', href: '#zrodla' },
@@ -70,7 +77,7 @@ export const cpHero = {
   },
   image: {
     src: heroPo1440,
-    srcSet: `${heroPo960} 960w, ${heroPo1440} 1440w, ${heroPo2000} 2000w`,
+    srcSet: `${heroPo960} 960w, ${heroPo1200} 1200w, ${heroPo1440} 1440w, ${heroPo2000} 2000w`,
     alt: 'Prawdziwa realizacja z województwa lubelskiego: dom po dociepleniu i nowej elewacji z brązowym pasem',
   },
   before: {
@@ -369,8 +376,8 @@ export const cpFaq = {
     { q: 'Czy mogę dostać pieniądze z góry?', a: 'Tak, ale tylko na poziomie podwyższonym i najwyższym. Zaliczka wynosi do 35% dotacji i dostaniesz ją wyłącznie przez operatora programu, czyli gminę lub wojewódzki fundusz. Na poziomie podstawowym pieniądze wracają do Ciebie po rozliczeniu prac.' },
     { q: 'Kiedy potrzebny jest operator programu?', a: 'Przy zaliczce i na najwyższym poziomie dotacji. Wniosek składa się wtedy z pomocą operatora, czyli gminy lub wojewódzkiego funduszu, a ta pomoc jest bezpłatna. Ja doradzam w wyborze sprzętu i zakresu prac oraz pomagam przygotować dokumenty.' },
     { q: 'Najpierw wniosek czy wymiana pieca?', a: 'Najbezpieczniej w tej kolejności: audyt, wniosek, a dopiero potem prace. Możesz zacząć wcześniej, ale audyt musi powstać przed pracami, a pierwsza faktura może być wystawiona najwyżej 6 miesięcy przed złożeniem wniosku.' },
-    { q: 'Czy stary piec trzeba zlikwidować?', a: 'Tak. Jeśli bierzesz dotację na nowe źródło ciepła, stary piec musi zostać trwale wyłączony z użytku i trzeba to udokumentować. Powiem Ci, jaki dokument będzie potrzebny.' },
     { q: 'Mam piec gazowy — czy się łapię?', a: 'Na nowe źródło ciepła nie. Możesz za to dostać dotację na ocieplenie, okna, drzwi, bramy garażowe i rekuperację. Tak samo jest przy ogrzewaniu elektrycznym i kotle 5 klasy.' },
+    { q: 'Czy stary piec trzeba zlikwidować?', a: 'Tak. Jeśli bierzesz dotację na nowe źródło ciepła, stary piec musi zostać trwale wyłączony z użytku i trzeba to udokumentować. Powiem Ci, jaki dokument będzie potrzebny.' },
     { q: 'Czy dostanę dotację na ogrzewanie elektryczne?', a: 'Od 1 stycznia 2027 r. nie. Program nie dopłaca już do kotłów elektrycznych, mat ani grzejników na prąd. Wyjątkiem jest pompa ciepła.' },
     { q: 'Co to jest lista ZUM?', a: 'To oficjalna lista zielonych urządzeń i materiałów. Pompa ciepła, kocioł na pellet i kocioł zgazowujący drewno muszą być na niej w dniu wystawienia faktury, inaczej nie dostaniesz na nie dotacji. Sprawdzam to przed zamówieniem sprzętu.' },
     { q: 'Ile czeka się na wypłatę?', a: 'Czas zależy od kompletności dokumentów i etapu programu. Pilnuję terminów i statusu wniosku, żeby nie było przestojów.' },

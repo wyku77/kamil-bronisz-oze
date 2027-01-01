@@ -1,66 +1,41 @@
 /**
- * Prerendering stron (SPA → statyczny HTML): strona główna i podstrona Czyste Powietrze.
+ * Gotowy HTML obu stron: głównej i Czystego Powietrza.
  *
- * Po `vite build` strony to pusty <div id="root"></div> — roboty (Bing, social,
- * crawlery AI) nie wykonują JS i widzą pustą stronę. Ten skrypt uruchamia realną
- * przeglądarkę (Chromium), renderuje aplikację i wstrzykuje gotową treść do
- * dist/*.html. React następnie renderuje stronę od nowa (patrz src/main.tsx).
+ * Po `vite build` strony to pusty <div id="root"></div>. Klient czekałby na wczytanie kodu, a roboty (Bing,
+ * Facebook, crawlery AI) widziałyby pustą stronę. Ten skrypt buduje src/prerender.tsx dla Node, rysuje strony
+ * i wstawia treść do dist/*.html. W przeglądarce React tylko podpina się pod nią (src/lib/start.tsx).
  *
- * Wstrzykujemy WYŁĄCZNIE zawartość #root — nagłówek <head> (meta, dane
- * strukturalne, fonty) zostaje nietknięty, więc nic się nie dubluje.
+ * Wstawiamy WYŁĄCZNIE zawartość #root — nagłówek <head> (meta, dane strukturalne, czcionki) zostaje nietknięty.
  *
- * Uruchamiane automatycznie jako `postbuild` (po `npm run build`).
+ * Uruchamiane automatycznie jako `postbuild` (po `npm run build`). Inny katalog niż dist: podaj go jako argument.
  */
-import { preview } from 'vite'
-import puppeteer from 'puppeteer'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { build } from 'vite'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-const PORT = 4188
-const PAGES = [
-  { path: '/', file: 'dist/index.html' },
-  { path: '/czyste-powietrze.html', file: 'dist/czyste-powietrze.html' },
-]
+const DIST = resolve(process.argv[2] ?? 'dist')
+const ROBOCZY = resolve('node_modules/.prerender')
 
-const server = await preview({ preview: { port: PORT, strictPort: true } })
-const origin = `http://localhost:${PORT}`
-
-const browser = await puppeteer.launch({
-  headless: true,
-  args: ['--no-sandbox', '--disable-setuid-sandbox'],
+await build({
+  logLevel: 'warn',
+  build: { ssr: 'src/prerender.tsx', outDir: ROBOCZY, emptyOutDir: true, copyPublicDir: false },
 })
 
 try {
-  for (const { path, file } of PAGES) {
-    const page = await browser.newPage()
-    // Ograniczamy ruch — liczniki i animacje wejścia od razu ustawiają stan końcowy.
-    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
-    await page.goto(origin + path, { waitUntil: 'networkidle0', timeout: 60000 })
-    await page.waitForSelector('#root > *', { timeout: 30000 })
-    // Daj animacjom wejścia (framer-motion) chwilę na ustabilizowanie się.
-    await new Promise((r) => setTimeout(r, 2000))
-
-    const rawRootHtml = await page.$eval('#root', (el) => el.innerHTML)
-    await page.close()
-    // Puppeteer serializuje bezwzględne URL-e zasobów z origin podglądu
-    // (http://localhost:4188/assets/...). Na produkcji muszą być względne, więc
-    // usuwamy origin — zostają ścieżki typu /assets/... (działają na kamilbronisz.pl).
-    const rootHtml = rawRootHtml.split(origin).join('')
-
-    const filePath = resolve(file)
-    const template = readFileSync(filePath, 'utf8')
-    const out = template.replace(/<div id="root"><\/div>/, `<div id="root">${rootHtml}</div>`)
-
-    if (out === template) {
-      throw new Error(`Nie znaleziono pustego <div id="root"></div> w ${file}`)
+  const { strony } = await import(pathToFileURL(join(ROBOCZY, 'prerender.js')).href)
+  for (const [plik, tresc] of Object.entries(strony())) {
+    // Te same obrazki muszą leżeć w paczce dla przeglądarki — inaczej na stronie byłyby puste miejsca.
+    for (const [, zasob] of tresc.matchAll(/\.\/(assets\/[^"\s,]+)/g)) {
+      if (!existsSync(join(DIST, zasob))) throw new Error(`${plik}: brak pliku ${zasob}`)
     }
-
-    writeFileSync(filePath, out, 'utf8')
-    console.log(`✓ Prerender ${path}: wstrzyknięto ${rootHtml.length} B treści do ${file}`)
+    const sciezka = join(DIST, plik)
+    const szablon = readFileSync(sciezka, 'utf8')
+    const wynik = szablon.replace('<div id="root"></div>', () => `<div id="root">${tresc}</div>`)
+    if (wynik === szablon) throw new Error(`Nie znaleziono pustego <div id="root"></div> w ${plik}`)
+    writeFileSync(sciezka, wynik)
+    console.log(`✓ ${plik}: wstawiono ${Math.round(tresc.length / 1024)} KB treści`)
   }
 } finally {
-  await browser.close()
-  await server.httpServer.close()
+  rmSync(ROBOCZY, { recursive: true, force: true })
 }
-
-process.exit(0)

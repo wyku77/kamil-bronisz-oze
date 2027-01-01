@@ -17,8 +17,8 @@ const bladKontaktu = (v: string): string => {
   return numer.ok ? '' : numer.error
 }
 
-function daysLeft(target: string): number {
-  const ms = new Date(target).getTime() - Date.now()
+function daysLeft(target: string, teraz = Date.now()): number {
+  const ms = new Date(target).getTime() - teraz
   return Math.max(0, Math.ceil(ms / 86_400_000))
 }
 
@@ -27,12 +27,12 @@ function daysLeft(target: string): number {
  *  - brak daty (termin niepewny) → stała plakietka `badge` + `text`, bez licznika,
  *  - data w przyszłości → licznik dni w kafelkach + `text`,
  *  - data minęła → `passed` + `textStarted` (nabór trwa do wyczerpania środków).
- * Strona jest prerenderowana, więc w HTML zapisuje się liczba dni z chwili builda —
- * main.tsx renderuje wszystko od nowa (createRoot), więc odwiedzający widzi aktualną.
+ * W gotowym HTML jest liczba dni z dnia publikacji strony. Pierwsze rysowanie w przeglądarce używa tej samej
+ * (musi się zgadzać z HTML), a zaraz potem wpisujemy aktualną.
  */
 export function SubsidyDeadline() {
   const target = subsidyDeadline.targetDate
-  const [days, setDays] = useState<number | null>(() => (target ? daysLeft(target) : null))
+  const [days, setDays] = useState<number | null>(() => (target ? daysLeft(target, Date.parse(__DZIEN_BUDOWY__)) : null))
 
   useEffect(() => {
     if (!target) return
@@ -73,7 +73,7 @@ export function SubsidyDeadline() {
   return (
     <div className="border-y border-gold-400/20 bg-gradient-to-r from-gold-400/10 via-ink-900 to-ink-900">
       <div className="container-px py-3.5">
-        <div className="flex flex-col items-start justify-center gap-2.5 text-left sm:flex-row sm:items-center sm:gap-5">
+        <div className="flex flex-col items-start justify-center gap-2.5 text-left lg:flex-row lg:items-center lg:gap-5">
           {counting ? (
             <div className="flex shrink-0 items-center gap-3">
               {/* Cyfry w kafelkach tylko wizualnie; czytnik ekranu dostaje pełne zdanie poniżej */}
@@ -108,7 +108,7 @@ export function SubsidyDeadline() {
           <p className="text-sm leading-relaxed text-white/70">
             {started ? subsidyDeadline.textStarted : subsidyDeadline.text}
           </p>
-          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto lg:ml-auto">
             <a
               href="#zostaw-numer"
               onClick={() => track.ctaClick('subsidy_deadline')}

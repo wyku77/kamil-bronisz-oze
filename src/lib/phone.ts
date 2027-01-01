@@ -13,7 +13,8 @@ const PRZYKLAD = 'Wpisz 9 cyfr, np. 600 100 200.'
 const jednakowe = (cyfry: string) => new Set(cyfry).size === 1
 
 export function checkPhone(raw: string): PhoneCheck {
-  let cyfry = raw.replace(/\D/g, '')
+  // „+44 (0)7911…": zera w nawiasie nie wybiera się z zagranicy
+  let cyfry = raw.replace(/\(\s*0\s*\)/g, '').replace(/\D/g, '')
   if (!cyfry) return { ok: false, error: `Podaj numer telefonu. ${PRZYKLAD}` }
 
   let prefiks = /^[^\d+]*\+/.test(raw)
@@ -41,7 +42,9 @@ export function checkPhone(raw: string): PhoneCheck {
   }
   if (roznica > 0) {
     const cyfr = roznica === 1 ? 'cyfrę' : roznica < 5 ? 'cyfry' : 'cyfr'
-    return { ok: false, error: `W numerze jest o ${roznica} ${cyfr} za dużo. ${PRZYKLAD}` }
+    // Inaczej ktoś skróciłby zagraniczny numer do 9 cyfr i wyszedłby z niego polski numer obcej osoby.
+    const zagraniczny = prefiks ? '' : ' Numer zagraniczny zacznij od +, np. +49.'
+    return { ok: false, error: `W numerze jest o ${roznica} ${cyfr} za dużo. ${PRZYKLAD}${zagraniczny}` }
   }
   if (krajowy.startsWith('0') || jednakowe(krajowy)) {
     return { ok: false, error: `Ten numer wygląda na pomyłkę. ${PRZYKLAD}` }

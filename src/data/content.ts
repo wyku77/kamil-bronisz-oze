@@ -8,6 +8,8 @@
 // pod ścieżką GitHub Pages /kamil-bronisz-oze/). Aby zmienić zdjęcie, podmień plik
 // src/assets/kamil-bronisz.webp (WebP z grafiki-ai/zdjecia-webp.mjs; oryginał JPG w grafiki-ai/oryginaly-zdjec/).
 import kamilPhoto from '../assets/kamil-bronisz.webp'
+// To samo zdjęcie zmniejszone do 168 px — do małych wizytówek (44–56 px na ekranie), żeby nie pobierać tam całego pliku.
+import kamilPhotoMaly from '../assets/kamil-bronisz-168.webp'
 
 // Zdjęcia realizacji — przypisane do opinii klientów. Poziome kadry 4:3 (maks. 960 px) wycięte z oryginałów,
 // żeby wypełniały całą kartę opinii. Pełne pionowe ujęcia leżą obok, w src/assets/realizacje/.
@@ -227,6 +229,7 @@ export const about = {
   name: 'Kamil Bronisz',
   role: 'Konsultant energetyczny',
   photo: kamilPhoto,
+  photoSmall: kamilPhotoMaly,
   lead: 'Pomagam właścicielom domów i firmom realnie obniżyć rachunki i uniezależnić się energetycznie — w oparciu o twarde liczby, nie obietnice.',
   paragraphs: [
     'Od 5 lat doradzam w branży OZE. Specjalizuję się w inteligentnych magazynach energii i zarządzaniu energią całego domu (HEMS).',
@@ -411,6 +414,7 @@ export const energyStorage = {
     loss: 'Z samymi panelami większość taniej energii oddajesz do sieci za grosze, a wieczorem odkupujesz ją drożej. Magazyn to zmienia. Dla porównania: bez instalacji taki dom płaci ok. 460 zł miesięcznie.',
     before: { label: 'Sama fotowoltaika', self: '~30%', selfLabel: 'autokonsumpcja', bill: '~290 zł', billLabel: 'rachunek / mies.' },
     after: { label: 'Fotowoltaika + magazyn z AI', self: '~70%', selfLabel: 'autokonsumpcja', bill: '~110 zł', billLabel: 'rachunek / mies.' },
+    diff: { text: 'Z magazynem płacisz ok.', amount: '180 zł mniej', unit: 'co miesiąc' },
   },
   tariff: {
     title: 'Tak pracuje magazyn z taryfą dynamiczną',
@@ -518,12 +522,6 @@ export const approach = {
 
 // --- Lekkie paski CTA pomiędzy sekcjami ---
 export const sectionCtas = {
-  afterBenefits: {
-    text: 'Ciekawi Cię, ile magazyn energii zaoszczędzi właśnie u Ciebie?',
-    button: 'Oblicz moje oszczędności',
-    href: '#kalkulator',
-    label: 'cta_after_benefits',
-  },
   afterTestimonials: {
     text: 'Chcesz takie same oszczędności u siebie?',
     button: 'Umów bezpłatną analizę',

@@ -1,27 +1,12 @@
-/** Pomocnicze funkcje formatujące liczby w polskim formacie. */
-
-export function formatPLN(value: number, decimals = 0): string {
-  return new Intl.NumberFormat('pl-PL', {
-    style: 'currency',
-    currency: 'PLN',
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value)
-}
-
+/**
+ * Liczby w polskim zapisie. Grupowanie robimy sami: starsze przeglądarki nie dzielą liczb czterocyfrowych
+ * („1380" zamiast „1 380"), a tekst w gotowym HTML i w przeglądarce musi być identyczny.
+ */
 export function formatNumber(value: number, decimals = 0): string {
-  return new Intl.NumberFormat('pl-PL', {
-    useGrouping: true, // „1 380", nie „1380" — bez tego pl-PL nie dzieli liczb czterocyfrowych
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value)
+  const [calosc, ulamek] = Math.abs(value).toFixed(decimals).split('.')
+  const minus = value < 0 && Number(Math.abs(value).toFixed(decimals)) !== 0 ? '-' : ''
+  return minus + calosc.replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (ulamek ? `,${ulamek}` : '')
 }
 
-/** Kwota do tekstu: „4 560 zł" — grupowanie także dla 4 cyfr (jak w licznikach) i twarda spacja przed „zł". */
-export function formatZl(value: number): string {
-  const n = new Intl.NumberFormat('pl-PL', {
-    maximumFractionDigits: 0,
-    useGrouping: 'always',
-  } as unknown as Intl.NumberFormatOptions).format(value)
-  return `${n} zł`
-}
+/** Kwota do tekstu: „4 560 zł", z twardą spacją przed „zł". */
+export const formatZl = (value: number): string => `${formatNumber(value)}\u00a0zł`

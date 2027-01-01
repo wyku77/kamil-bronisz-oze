@@ -35,7 +35,10 @@ npm run typecheck  # sprawdzenie typów TypeScript
 
 - **Vite 5** + **React 18** + **TypeScript** (spójne z projektem „OZE Business Club")
 - **Tailwind CSS 3** — system stylów, paleta: złoto / grafit / czerń + akcent niebieski
-- **Framer Motion** — delikatne animacje wejścia, liczniki, wykresy
+- Animacje w CSS i Web Animations API (`src/lib/ruch.ts`), bez dodatkowej biblioteki
+- **Gotowy HTML** — po `vite build` `scripts/prerender.mjs` rysuje obie strony (`src/prerender.tsx`) i wstawia treść
+  do plików HTML; w przeglądarce React tylko się pod nią podpina (`src/lib/start.tsx`)
+- **Czcionki** Inter i Sora leżą w `public/fonts/` — nic nie pobiera się z serwerów Google
 - **lucide-react** — ikony
 
 Kod jest podzielony na komponenty, w pełni responsywny, zoptymalizowany pod SEO i

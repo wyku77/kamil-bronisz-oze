@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, CheckCircle2, CircleAlert, Lock, Pencil, XCircle } from 'lucide-react'
 import { cpQuiz } from '../data/cp'
 import { Reveal } from '../components/ui/Reveal'
@@ -18,6 +18,8 @@ import { SectionHead, rich } from './ui'
 type Props = {
   answers: CpAnswers
   setAnswer: (key: keyof CpAnswers, value: string) => void
+  /** Odpowiedzi zapamiętane z wcześniejszego wejścia (np. po odświeżeniu strony). */
+  onWczytaj: (answers: CpAnswers) => void
   /** Dane zostawione wcześniej w formularzu na dole strony — pola są już nimi wypełnione. */
   known?: KnownContact | null
   onSent?: (contact: KnownContact) => void
@@ -77,9 +79,9 @@ const initialForm: FormState = { name: '', phone: '', city: '', consent: false }
  * Quiz kwalifikacyjny (#kwalifikacja): jedno pytanie na ekranie → wstępny wynik → formularz oddzwonienia.
  * Pytania i wynik liczy quizLogic.ts. Lead idzie tą samą drogą co dotąd (Make → Telegram, Web3Forms → e-mail).
  */
-export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
+export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Props) {
   const pytania = pytaniaDla(answers)
-  const [krok, setKrok] = useState(() => odczytajQuiz().krok)
+  const [krok, setKrok] = useState(0)
   const koniec = krok >= pytania.length
   const pytanie = pytania[Math.min(krok, pytania.length - 1)]
 
@@ -87,7 +89,7 @@ export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
-  const reported = useRef(koniec) // po odświeżeniu na wyniku zdarzenie już poszło
+  const reported = useRef(false)
   const ruszyl = useRef(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const naglowekRef = useRef<HTMLHeadingElement>(null)
@@ -97,6 +99,16 @@ export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }))
 
+  // Powrót do zapamiętanego miejsca. Dopiero tutaj, a nie na starcie: gotowy HTML strony zawsze pokazuje
+  // pierwsze pytanie i pierwsze rysowanie w przeglądarce musi być z nim zgodne.
+  useLayoutEffect(() => {
+    const zapis = odczytajQuiz()
+    if (!zapis.krok && !zapis.answers.years) return
+    reported.current = zapis.krok >= pytaniaDla(zapis.answers).length // na wyniku zdarzenie już poszło
+    onWczytaj(zapis.answers)
+    setKrok(zapis.krok)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Po zmianie pytania: fokus na nowym pytaniu (czytniki ekranu) i — gdy karta uciekła poza ekran — przewinięcie.
   useEffect(() => {
     if (!ruszyl.current) return
@@ -105,7 +117,7 @@ export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
     // Telefon: pytanie zawsze tuż pod paskiem menu. Gdy zaczynało się w połowie ekranu, odpowiedzi chowały się
     // za dolnym paskiem „Zadzwoń" (przy dochodzie nie było widać żadnej).
     const gora = odstepOdGory()
-    const dol = window.innerWidth < 640 ? gora + 32 : window.innerHeight * 0.5
+    const dol = window.innerWidth < 640 ? gora + 8 : window.innerHeight * 0.5
     if (top < gora - 16 || top > dol) {
       panelRef.current?.scrollIntoView({ block: 'start' })
     }
@@ -223,9 +235,9 @@ export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
           <span className="max-sm:hidden">{cpQuiz.lead}</span>
         </SectionHead>
 
-        {/* Cel przycisków „Sprawdź dotację": na telefonie od razu karta z pytaniem, od sm góra sekcji */}
-        <span id="quiz" className="absolute sm:-top-20" />
+        {/* #quiz to cel przycisków „Sprawdź dotację": na telefonie od razu karta z pytaniem, od sm góra sekcji */}
         <div ref={panelRef} className="mt-6 sm:mt-10">
+          <span id="quiz" className="absolute sm:-top-20" />
           {!wynik ? (
             <Reveal className="card p-5 sm:p-8">
               <div className="flex min-h-[44px] items-center justify-between gap-4">
@@ -389,10 +401,10 @@ export function Quiz({ answers, setAnswer, known = null, onSent }: Props) {
                       </div>
                     )}
 
+                    <SlowSendNote sending={sending} />
                     <button type="submit" disabled={sending} className="btn-primary w-full disabled:opacity-60">
                       {sending ? 'Wysyłam…' : cpQuiz.submit}
                     </button>
-                    <SlowSendNote sending={sending} />
                     <p className="flex items-center justify-center gap-1.5 text-center text-sm text-white/60">
                       <Lock className="h-3.5 w-3.5 shrink-0 text-gold-300/80" />
                       {cpQuiz.note.replace('🔒 ', '')}

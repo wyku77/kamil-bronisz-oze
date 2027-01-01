@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion'
-import { formatPLN } from '../../lib/format'
+import { useRef } from 'react'
+import { formatZl } from '../../lib/format'
+import { useRosnaceSlupki } from '../../lib/ruch'
 
 type Point = { year: number; value: number }
 
@@ -11,28 +12,31 @@ type SavingsChartProps = {
 
 /**
  * Lekki, responsywny wykres słupkowy skumulowanych oszczędności w czasie (SVG).
- * Bez zewnętrznych bibliotek — animacja słupków przez Framer Motion.
+ * Bez zewnętrznych bibliotek.
  */
 export function SavingsChart({ data, paybackYear }: SavingsChartProps) {
   const max = Math.max(...data.map((d) => d.value), 1)
+  const ref = useRef<HTMLDivElement>(null)
+  useRosnaceSlupki(ref, 800, 30)
 
   return (
     <div className="w-full">
-      <div className="flex items-stretch gap-1.5 sm:gap-2" style={{ height: 180 }}>
+      <div ref={ref} className="flex items-stretch gap-1.5 sm:gap-2" style={{ height: 180 }}>
         {data.map((d) => {
           const heightPct = Math.max((d.value / max) * 100, 2)
           const isPayback = d.year === paybackYear
           return (
             <div key={d.year} className="group relative flex h-full flex-1 flex-col items-center justify-end">
               {/* Tooltip */}
-              <div className="pointer-events-none absolute -top-9 z-10 whitespace-nowrap rounded-lg border border-white/15 bg-ink-800 px-2 py-1 text-sm font-medium text-white opacity-0 shadow-card transition-opacity group-hover:opacity-100">
-                Rok {d.year}: {formatPLN(d.value)}
+              <div
+                // przy brzegach wykresu dymek wyrównany do słupka — wyśrodkowany wychodził poza ekran telefonu
+                className={`${d.year > data.length - 5 ? 'right-0' : d.year <= 5 ? 'left-0' : ''} pointer-events-none absolute -top-9 z-10 whitespace-nowrap rounded-lg border border-white/15 bg-ink-800 px-2 py-1 text-sm font-medium text-white opacity-0 shadow-card transition-opacity group-hover:opacity-100`}
+              >
+                Rok {d.year}: {formatZl(d.value)}
               </div>
-              <motion.div
-                initial={{ height: 0 }}
-                whileInView={{ height: `${heightPct}%` }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: d.year * 0.03, ease: [0.22, 1, 0.36, 1] }}
+              <div
+                data-slupek
+                style={{ height: `${heightPct}%` }}
                 className={`w-full rounded-t-md ${
                   isPayback
                     ? 'bg-gradient-to-t from-brand-500 to-brand-300 ring-2 ring-brand-300'

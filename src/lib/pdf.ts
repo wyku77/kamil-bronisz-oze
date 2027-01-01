@@ -10,7 +10,9 @@ import okladkaUrl from '../assets/grafiki/pdf-okladka.jpg'
 /** Pobiera obraz jako data URL dla pdfmake; przy błędzie zwraca null (PDF powstaje bez okładki). */
 async function loadImageDataUrl(url: string): Promise<string | null> {
   try {
-    const blob = await (await fetch(url)).blob()
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const blob = await res.blob()
     return await new Promise((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = () => resolve(reader.result as string)
@@ -283,5 +285,6 @@ export async function generateWycenaPdf(
   }
 
   const fileName = `wycena-magazyn-energii-${new Date().toISOString().slice(0, 10)}.pdf`
-  pdfMake.createPdf(docDefinition).download(fileName)
+  // await: bez niego błąd przy tworzeniu pliku przechodził po cichu i klient nie widział komunikatu
+  await pdfMake.createPdf(docDefinition).download(fileName)
 }

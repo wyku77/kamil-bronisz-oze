@@ -1,4 +1,4 @@
-import { ArrowRight, Calculator as CalcIcon, Sparkles } from 'lucide-react'
+import { ArrowRight, Calculator as CalcIcon, Phone, Sparkles } from 'lucide-react'
 import { about, googleReviews, hero, site } from '../data/content'
 import { Reveal } from './ui/Reveal'
 import { track } from '../lib/analytics'
@@ -15,7 +15,7 @@ export function Hero() {
       {/* Scena: grafika + tekst. Na telefonie grafika to pas u góry (pod przezroczystą nawigacją),
           od lg — tło całej sceny z tekstem po lewej. */}
       <div className="relative">
-        <div className="relative h-[280px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-auto">
+        <div className="zdjecie-hero relative lg:absolute lg:inset-0 lg:h-auto">
           <img
             loading="eager"
             decoding="async"
@@ -62,11 +62,20 @@ export function Hero() {
                 {hero.primaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
-              {/* Drugi przycisk od sm; na telefonie niżej jako link — w pierwszym ekranie jest jeden cel */}
+              {/* Tablet i mniejszy laptop: numer telefonu (w górnym pasku jest dopiero od xl). Telefon ma „Zadzwoń" na dole ekranu. */}
+              <a
+                href={site.phoneHref}
+                onClick={() => track.ctaClick('hero_phone')}
+                className="btn-ghost hidden whitespace-nowrap bg-ink-950/40 sm:inline-flex xl:hidden"
+              >
+                <Phone className="h-4 w-4" />
+                <span>Zadzwoń: {site.phone}</span>
+              </a>
+              {/* Kalkulator jako przycisk od xl; niżej jako link pod wizytówką */}
               <a
                 href="#kalkulator"
                 onClick={() => track.ctaClick('hero_calculator')}
-                className="btn-ghost hidden bg-ink-950/40 sm:inline-flex"
+                className="btn-ghost hidden bg-ink-950/40 xl:inline-flex"
               >
                 <CalcIcon className="h-4 w-4" />
                 {hero.secondaryCta}
@@ -92,7 +101,7 @@ export function Hero() {
               <img
                 loading="eager"
                 decoding="async"
-                src={about.photo}
+                src={about.photoSmall}
                 width={52}
                 height={52}
                 alt={site.name}
@@ -115,7 +124,7 @@ export function Hero() {
             <a
               href="#kalkulator"
               onClick={() => track.ctaClick('hero_calculator')}
-              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-300 sm:hidden"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-300 xl:hidden"
             >
               <CalcIcon className="h-4 w-4" /> {hero.secondaryCta} <ArrowRight className="h-4 w-4" />
             </a>
@@ -127,9 +136,9 @@ export function Hero() {
       <Reveal className="container-px relative mt-6 pb-10 sm:mt-12 sm:pb-14 lg:mt-4 lg:pb-16">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md md:grid-cols-4">
           {hero.stats.map((s) => (
-            <div key={s.label} className="bg-ink-900/40 px-3 py-5 text-center sm:px-6 sm:py-7">
-              {/* Telefon: mniejszy krój i węższe marginesy kafelka — inaczej „16 000 zł" traciło ostatnią literę */}
-              <p className="whitespace-nowrap font-display text-[1.65rem] font-bold text-gradient max-[340px]:text-2xl sm:text-4xl">
+            <div key={s.label} className="bg-ink-900/40 px-3 py-5 text-center sm:px-6 sm:py-7 md:px-4 lg:px-6">
+              {/* Telefon i tablet: mniejszy krój i węższe marginesy kafelka — inaczej „16 000 zł" traciło końcówkę */}
+              <p className="whitespace-nowrap font-display text-[1.65rem] font-bold text-gradient max-[340px]:text-2xl sm:text-4xl md:text-[1.75rem] lg:text-4xl">
                 {s.prefix}
                 {formatNumber(s.value)}
                 {s.suffix}

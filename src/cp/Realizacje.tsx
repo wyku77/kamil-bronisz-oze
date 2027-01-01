@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cpRealizacje, type Realizacja } from '../data/cp'
 import { Reveal } from '../components/ui/Reveal'
+import { bezAnimacji } from '../lib/ruch'
 import { GoogleRating, rich } from './ui'
 
 /**
- * Karta „przed–po". Bez JS i w prerenderze (ograniczony ruch) widać zdjęcie „po".
- * W przeglądarce karta startuje od „przed" i sama przechodzi w „po", gdy wjedzie w ekran
- * (chyba że klient już kliknął przełącznik).
+ * Karta „przed–po". W gotowym HTML (i przy wyłączonych animacjach) widać zdjęcie „po".
+ * Karta, która jest jeszcze poza ekranem, przestawia się na „przed" i sama przechodzi w „po", gdy w niego
+ * wjedzie (chyba że klient już kliknął przełącznik).
  */
 function Karta({ r, index, total }: { r: Realizacja; index: number; total: number }) {
-  const reduce = useReducedMotion()
-  const [after, setAfter] = useState<boolean>(() => !!reduce || typeof IntersectionObserver === 'undefined')
+  const [after, setAfter] = useState(true)
   const touched = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (reduce || typeof IntersectionObserver === 'undefined' || !stageRef.current) return
+    if (bezAnimacji() || !stageRef.current) return
+    const { top, left } = stageRef.current.getBoundingClientRect()
+    if (top < window.innerHeight && left < window.innerWidth) return // klient już na nią patrzy
+    if (!touched.current) setAfter(false)
     let timer = 0
     const io = new IntersectionObserver(
       (entries) => {
@@ -35,7 +37,7 @@ function Karta({ r, index, total }: { r: Realizacja; index: number; total: numbe
       io.disconnect()
       window.clearTimeout(timer)
     }
-  }, [reduce])
+  }, [])
 
   const pokaz = (po: boolean) => {
     touched.current = true
@@ -61,7 +63,7 @@ function Karta({ r, index, total }: { r: Realizacja; index: number; total: numbe
           decoding="async"
           src={r.before.src}
           srcSet={r.before.srcSet}
-          sizes="(min-width: 1280px) 620px, (min-width: 768px) 48vw, 88vw"
+          sizes="(min-width: 1280px) 620px, (min-width: 768px) 48vw, 60vw"
           width={1200}
           height={800}
           alt={r.before.alt}
@@ -72,7 +74,7 @@ function Karta({ r, index, total }: { r: Realizacja; index: number; total: numbe
           decoding="async"
           src={r.after.src}
           srcSet={r.after.srcSet}
-          sizes="(min-width: 1280px) 620px, (min-width: 768px) 48vw, 88vw"
+          sizes="(min-width: 1280px) 620px, (min-width: 768px) 48vw, 60vw"
           width={1200}
           height={800}
           alt={r.after.alt}
@@ -171,6 +173,7 @@ export function Realizacje() {
             role="region"
             aria-roledescription="karuzela"
             aria-label="Realizacje przed i po"
+            tabIndex={0}
             className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:gap-5 md:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {items.map((r, i) => (
@@ -195,9 +198,10 @@ export function Realizacje() {
                   type="button"
                   onClick={() => idzDo(i)}
                   aria-label={`Pokaż realizację ${i + 1}`}
+                  aria-current={i === aktywna ? 'true' : undefined}
                   className="grid h-11 min-w-[24px] place-items-center"
                 >
-                  <span className={`block h-1.5 rounded-full transition-all ${i === aktywna ? 'w-5 bg-gold-400' : 'w-1.5 bg-white/25'}`} />
+                  <span className={`block h-2 rounded-full transition-all ${i === aktywna ? 'w-6 bg-gold-400' : 'w-2 bg-white/45'}`} />
                 </button>
               ))}
             </div>

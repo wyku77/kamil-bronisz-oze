@@ -134,7 +134,9 @@ export function buildLeadPayload(
   result: CalcResult,
   source = 'kalkulator',
 ): LeadPayload {
-  const { score, temperature } = scoreLead(contact, input, result)
+  // Klient podał zużycie: kwoty z suwaka nie ruszał, więc zamiast niej wysyłamy rachunek policzony ze zużycia.
+  const monthlyBill = input.annualConsumption > 0 ? Math.round(result.annualBill / 12) : input.monthlyBill
+  const { score, temperature } = scoreLead(contact, { ...input, monthlyBill }, result)
   return {
     name: contact.name.trim(),
     phone: normalizePhone(contact.phone),
@@ -146,7 +148,7 @@ export function buildLeadPayload(
 
     objectType: input.objectType,
     voivodeship: input.voivodeship,
-    monthlyBill: input.monthlyBill,
+    monthlyBill,
     annualConsumption: input.annualConsumption,
     heatPump: input.heatPump,
     ev: input.ev,

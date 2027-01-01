@@ -15,7 +15,7 @@ import type { KnownContact } from '../lib/klient'
 import { CpHero } from './CpHero'
 import { Quiz } from './Quiz'
 import { zapiszOdpowiedz } from './quizLogic'
-import { odczytajQuiz } from './quizPamiec'
+import { pusteOdpowiedzi } from './quizPamiec'
 import { Financing, Levels, CpProcess, Sources } from './Sections'
 import { Realizacje } from './Realizacje'
 import { CpAbout } from './CpAbout'
@@ -28,7 +28,7 @@ import { CpContact } from './CpContact'
 export default function CpApp() {
   useEffect(przewinDoKotwicy, [])
   // Odpowiedzi z quizu są wspólne z formularzem na dole strony (termin wymiany + kontekst leada).
-  const [answers, setAnswers] = useState<CpAnswers>(() => odczytajQuiz().answers)
+  const [answers, setAnswers] = useState<CpAnswers>(pusteOdpowiedzi)
   const setAnswer = (key: keyof CpAnswers, value: string) => setAnswers((a) => zapiszOdpowiedz(a, key, value))
   // Kto zostawił numer w quizie, na dole strony widzi „Mam już Twój numer" zamiast pustego formularza — i odwrotnie.
   const [zQuizu, setZQuizu] = useState<KnownContact | null>(null)
@@ -57,14 +57,14 @@ export default function CpApp() {
       <main>
         <CpHero />
         <Brands id="producenci" label={cpProducers.label} items={cpProducers.items} />
-        <Quiz answers={answers} setAnswer={setAnswer} known={zKontaktu} onSent={setZQuizu} />
+        <Quiz answers={answers} setAnswer={setAnswer} onWczytaj={setAnswers} known={zKontaktu} onSent={setZQuizu} />
         <Realizacje />
         <Financing />
         <Sources />
         <Levels />
         <CpProcess />
         <CpAbout />
-        <FAQ data={cpFaq} />
+        <FAQ data={cpFaq} mobileLimit={7} />
         <CpContact answers={answers} setAnswer={setAnswer} known={zQuizu} onSent={setZKontaktu} />
       </main>
       <Footer

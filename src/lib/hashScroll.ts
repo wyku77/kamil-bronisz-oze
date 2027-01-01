@@ -2,8 +2,8 @@
 export const odstepOdGory = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 88
 
 /**
- * Wejście z linku z kotwicą (np. /#poradnik, /#kontakt). React podmienia treść wstawioną przy budowaniu strony,
- * a wysokość strony się przy tym zmienia — klient czasem zostawał na samej górze albo lądował daleko za sekcją.
+ * Wejście z linku z kotwicą (np. /#poradnik, /#kontakt). Gdy wczytują się czcionki i zdjęcia, wysokość strony
+ * jeszcze się zmienia — klient czasem zostawał na samej górze albo lądował daleko za sekcją.
  * Przez pierwszą chwilę pilnujemy więc położenia sekcji. Przestajemy, gdy klient sam czegoś dotknie.
  */
 export function przewinDoKotwicy(): () => void {

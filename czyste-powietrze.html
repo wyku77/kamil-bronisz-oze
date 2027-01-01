@@ -12,6 +12,27 @@
         return false
       })
     </script>
+
+    <!-- Dotknięcie przycisku, zanim wczyta się kod strony (wolny internet): od razu pokazujemy, że zostało
+         przyjęte, a src/lib/start.tsx powtarza je, gdy strona jest gotowa. Linki działają bez tego. -->
+    <script>
+      ;(function () {
+        var w = (window.kbWczesne = {
+          przycisk: null,
+          y: 0,
+          lap: function (e) {
+            var b = e.target.closest && e.target.closest('#root button')
+            if (!b) return
+            e.preventDefault()
+            if (w.przycisk) w.przycisk.classList.remove('czeka')
+            b.classList.add('czeka')
+            w.przycisk = b
+            w.y = window.scrollY
+          },
+        })
+        document.addEventListener('click', w.lap, true)
+      })()
+    </script>
     <!-- Ograniczenie cache'owania HTML, by zmiany były widoczne szybciej -->
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
@@ -43,26 +64,9 @@
     <meta name="twitter:image" content="https://kamilbronisz.pl/og-czyste-powietrze-2027-01.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Czcionki ładowane nieblokująco (preload + swap) — szybszy pierwszy render -->
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <!-- Czcionki z naszej strony, nie z serwera Google: szybciej i bez łączenia się z Google (@font-face w src/index.css) -->
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Dane strukturalne: FAQ (rich results), nawigacja okruszkowa, usługa -->
     <script type="application/ld+json">
@@ -120,18 +124,18 @@
           },
           {
             "@type": "Question",
-            "name": "Czy stary piec trzeba zlikwidować?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Tak. Jeśli bierzesz dotację na nowe źródło ciepła, stary piec musi zostać trwale wyłączony z użytku i trzeba to udokumentować. Powiem Ci, jaki dokument będzie potrzebny."
-            }
-          },
-          {
-            "@type": "Question",
             "name": "Mam piec gazowy — czy się łapię?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Na nowe źródło ciepła nie. Możesz za to dostać dotację na ocieplenie, okna, drzwi, bramy garażowe i rekuperację. Tak samo jest przy ogrzewaniu elektrycznym i kotle 5 klasy."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Czy stary piec trzeba zlikwidować?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tak. Jeśli bierzesz dotację na nowe źródło ciepła, stary piec musi zostać trwale wyłączony z użytku i trzeba to udokumentować. Powiem Ci, jaki dokument będzie potrzebny."
             }
           },
           {
@@ -224,8 +228,8 @@
     </script>
   </head>
   <body>
-    <!-- Treść renderuje React (src/cp/main.tsx); po buildzie scripts/prerender.mjs wstrzykuje tu
-         gotowy HTML, żeby roboty (Google, Bing, Facebook, AI) widziały pełną treść bez JS. -->
+    <!-- Treść renderuje React (src/cp/main.tsx); po buildzie scripts/prerender.mjs wstawia tu
+         gotowy HTML: klient widzi treść od razu, a roboty (Google, Bing, Facebook, AI) bez uruchamiania kodu. -->
     <div id="root"></div>
     <script type="module" src="/src/cp/main.tsx"></script>
   </body>

@@ -16,7 +16,7 @@ export function CpHero() {
   return (
     <section id="top" className="relative overflow-hidden bg-ink-950 text-white">
       <div className="relative">
-        <div className="relative h-[280px] sm:h-[380px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%] xl:w-[56%]">
+        <div className="zdjecie-hero relative [--reszta:445px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%] xl:w-[56%]">
           <img
             loading="eager"
             decoding="async"
@@ -31,7 +31,7 @@ export function CpHero() {
             className="absolute inset-0 h-full w-full object-cover object-[50%_45%]"
           />
           {/* Telefon: przyciemnienie pod logo u góry i płynne przejście w tekst na dole */}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,11,18,0.7)_0%,rgba(7,11,18,0)_30%,rgba(7,11,18,0)_60%,#070b12_100%)] lg:hidden" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,11,18,0.75)_0%,rgba(7,11,18,0.6)_20%,rgba(7,11,18,0)_42%,rgba(7,11,18,0)_60%,#070b12_100%)] lg:hidden" />
           {/* Komputer: zdjęcie wtapia się w tło z lewej, u góry pod nawigacją i na dole w statystyki */}
           <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,#070b12_0%,rgba(7,11,18,0.55)_16%,rgba(7,11,18,0)_42%)] lg:block" />
           <div className="absolute inset-x-0 top-0 hidden h-32 bg-gradient-to-b from-ink-950/80 to-transparent lg:block" />
@@ -124,7 +124,7 @@ export function CpHero() {
               <img
                 loading="eager"
                 decoding="async"
-                src={about.photo}
+                src={about.photoSmall}
                 width={52}
                 height={52}
                 alt={site.name}

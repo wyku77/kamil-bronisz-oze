@@ -74,7 +74,7 @@ export function CpAbout() {
         </div>
 
         {/* Dlaczego ja: telefon — jedna karta z wierszami, od sm osobne karty */}
-        <div className="mt-6 divide-y divide-white/10 rounded-3xl border border-white/10 bg-white/[0.03] px-4 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-5 sm:divide-y-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 lg:grid-cols-4">
+        <div className="mt-6 rounded-3xl max-sm:divide-y max-sm:divide-white/10 border border-white/10 bg-white/[0.03] px-4 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-5 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 lg:grid-cols-4">
           {cpAbout.why.map((w, i) => (
             <Reveal as="article" key={w.title} delay={i * 0.06} className="flex gap-3.5 py-4 sm:card sm:card-hover sm:block sm:p-6">
               <img

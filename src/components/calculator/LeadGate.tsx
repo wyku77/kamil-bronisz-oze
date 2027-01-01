@@ -19,10 +19,8 @@ type Props = {
   onBack: () => void
 }
 
-export function LeadGate({ result, contact: form, onContactChange, onUnlock, onBack }: Props) {
-  const set = <K extends keyof LeadContact>(key: K, v: LeadContact[K]) => onContactChange({ ...form, [key]: v })
-
-  // Kolejność jak na ekranie — pierwszy błąd to pierwsze złe pole od góry.
+/** Błędy w danych klienta. Kolejność jak na ekranie — pierwszy błąd to pierwsze złe pole od góry. */
+export function bledyKontaktu(form: LeadContact) {
   const errors: FieldErrors<'name' | 'phone' | 'email' | 'timeframe' | 'consent'> = {}
   const phoneCheck = checkPhone(form.phone)
   if (!form.name.trim()) errors.name = 'Podaj imię.'
@@ -30,7 +28,13 @@ export function LeadGate({ result, contact: form, onContactChange, onUnlock, onB
   if (form.email.trim() && !isEmail(form.email)) errors.email = 'Popraw adres e-mail albo zostaw to pole puste.'
   if (!form.timeframe) errors.timeframe = 'Wybierz, kiedy planujesz inwestycję.'
   if (!form.consent) errors.consent = 'Zaznacz zgodę, żeby zobaczyć pełne wyniki.'
-  const { field, error, errorId, validate, hasErrors } = useFormErrors('l', errors)
+  return errors
+}
+
+export function LeadGate({ result, contact: form, onContactChange, onUnlock, onBack }: Props) {
+  const set = <K extends keyof LeadContact>(key: K, v: LeadContact[K]) => onContactChange({ ...form, [key]: v })
+
+  const { field, error, errorId, validate, hasErrors } = useFormErrors('l', bledyKontaktu(form))
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -48,11 +52,13 @@ export function LeadGate({ result, contact: form, onContactChange, onUnlock, onB
         </span>
         {/* Nagłówkiem jest sam niższy rachunek — nigdy większy niż rachunek. Zarobek na taryfie
             dynamicznej osobno, żeby klient nie widział „oszczędzisz więcej, niż płacisz". */}
-        <p className="mt-5 text-sm uppercase tracking-wider text-white/65">Twój rachunek za prąd niższy o</p>
-        <p className="mt-1 font-display text-5xl font-extrabold text-gradient sm:text-6xl">
-          <CountUp to={result.billSavings} suffix={' zł'} />
-          <span className="ml-2 font-sans text-lg font-semibold text-white/60 sm:text-xl">rocznie</span>
-        </p>
+        <h3 data-krok tabIndex={-1} className="mt-5 outline-none">
+          <span className="block text-sm uppercase tracking-wider text-white/65">Twój rachunek za prąd niższy o</span>{' '}
+          <span className="mt-1 block font-display text-5xl font-extrabold text-gradient sm:text-6xl">
+            <CountUp to={result.billSavings} suffix={' zł'} />{' '}
+            <span className="ml-1 font-sans text-lg font-semibold text-white/60 sm:text-xl">rocznie</span>
+          </span>
+        </h3>
         <p className="mt-2 text-sm text-white/65">
           To ok. <span className="font-semibold text-white">{Math.round(result.billReduction * 100)}%</span> obecnego
           rachunku ({formatZl(result.annualBill)} rocznie).
@@ -259,12 +265,12 @@ export function LeadGate({ result, contact: form, onContactChange, onUnlock, onB
             </span>
           </div>
 
-          <div className="flex items-center justify-center gap-4 text-sm text-white/60">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 text-sm text-white/60">
             <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-1 whitespace-nowrap hover:text-white/70">
               <ArrowLeft className="h-3.5 w-3.5" /> Zmień dane
             </button>
             <span className="flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-gold-300" /> Dane bezpieczne, zgodnie z RODO
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-gold-300" /> Dane bezpieczne, zgodnie z RODO
             </span>
           </div>
         </form>

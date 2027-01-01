@@ -18,7 +18,11 @@ export function MobileCTA({
 }: MobileCTAProps = {}) {
   const SecondaryIcon = secondary.icon
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-900/95 backdrop-blur sm:hidden">
+    <div
+      role="region"
+      aria-label="Szybki kontakt"
+      className="pasek-telefon fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-900/95 backdrop-blur sm:hidden"
+    >
       <p className="flex items-center justify-center gap-x-1.5 whitespace-nowrap pt-1.5 text-sm leading-5 text-white/70 max-[359px]:text-xs">
         <span className="font-semibold text-gold-300">★ {googleReviews.rating} Google (Begolden)</span>
         <span aria-hidden>•</span> oddzwaniam w 1 h

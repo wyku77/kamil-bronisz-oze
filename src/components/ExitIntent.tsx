@@ -1,5 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, Phone, X } from 'lucide-react'
 import { exitIntent } from '../data/content'
 import { submitLeadMagnet } from '../lib/leads'
@@ -38,7 +37,15 @@ export function ExitIntent() {
     }
   }, [])
 
-  const close = () => setOpen(false)
+  // <dialog> sam pilnuje klawiatury: Tab krąży w okienku, Esc zamyka, a potem fokus wraca tam, gdzie był.
+  const okno = useRef<HTMLDialogElement>(null)
+  const pole = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!open) return
+    okno.current?.showModal()
+    pole.current?.focus()
+  }, [open])
+  const close = () => okno.current?.close()
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -63,95 +70,88 @@ export function ExitIntent() {
     }
   }
 
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[60] grid place-items-center bg-ink-950/70 p-4 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={close}
-        >
-          <motion.div
-            className="relative w-full max-w-md rounded-3xl border border-gold-400/25 bg-gradient-to-br from-ink-800 to-ink-900 p-7 shadow-2xl"
-            initial={{ scale: 0.92, y: 20 }}
-            animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Zamknij"
-              className="absolute right-2 top-2 grid h-11 w-11 place-items-center text-white/65 transition-colors hover:text-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
+  if (!open) return null
 
-            {status !== 'done' ? (
-              <>
-                <h3 className="font-display text-2xl font-bold text-white">{exitIntent.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/65">{exitIntent.text}</p>
-                <form onSubmit={handleSubmit} className="mt-5 space-y-3" noValidate>
-                  <Honeypot />
-                  <div className="relative">
-                    <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      placeholder={exitIntent.phonePlaceholder}
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value)
-                        if (error && checkPhone(e.target.value).ok) setError('')
-                      }}
-                      className="field pl-11"
-                      aria-label="Numer telefonu"
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? 'exit-phone-blad' : undefined}
-                    />
-                  </div>
-                  {error && (
-                    <p id="exit-phone-blad" role="alert" className="text-sm font-medium text-red-300">
-                      {error}
-                    </p>
-                  )}
-                  {status === 'failed' && <SendFailure source="exit_intent" />}
-                  <button
-                    type="submit"
-                    disabled={status === 'sending'}
-                    className="btn-primary w-full disabled:opacity-60"
-                  >
-                    {status === 'sending' ? 'Wysyłam…' : status === 'failed' ? 'Spróbuj ponownie' : exitIntent.button}
-                  </button>
-                  <SlowSendNote sending={status === 'sending'} />
-                  <button
-                    type="button"
-                    onClick={close}
-                    className="w-full text-center text-sm text-white/60 transition-colors hover:text-white/70"
-                  >
-                    {exitIntent.dismiss}
-                  </button>
-                </form>
-              </>
-            ) : (
-              <div className="py-4 text-center">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
-                  <CheckCircle2 className="h-8 w-8" />
-                </span>
-                <h3 className="mt-4 font-display text-xl font-bold text-white">{exitIntent.successTitle}</h3>
-                <p className="mt-2 text-sm text-white/60">{exitIntent.successText}</p>
-                <button type="button" onClick={close} className="btn-outline mt-5">
-                  Zamknij
-                </button>
+  return (
+    <dialog
+      ref={okno}
+      aria-labelledby="exit-tytul"
+      onClose={() => setOpen(false)}
+      // kliknięcie w tło trafia w sam <dialog>, w treść okienka — w element w środku
+      onClick={(e) => e.target === e.currentTarget && close()}
+      className="m-auto w-[calc(100%-2rem)] max-w-md animate-krok rounded-3xl bg-transparent text-white backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm"
+    >
+      <div className="relative rounded-3xl border border-gold-400/25 bg-gradient-to-br from-ink-800 to-ink-900 p-7 shadow-2xl">
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Zamknij"
+          className="absolute right-2 top-2 grid h-11 w-11 place-items-center text-white/65 transition-colors hover:text-white"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        {status !== 'done' ? (
+          <>
+            <h3 id="exit-tytul" className="font-display text-2xl font-bold text-white">{exitIntent.title}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-white/65">{exitIntent.text}</p>
+            <form onSubmit={handleSubmit} className="mt-5 space-y-3" noValidate>
+              <Honeypot />
+              <div className="relative">
+                <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
+                <input
+                  ref={pole}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder={exitIntent.phonePlaceholder}
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value)
+                    if (error && checkPhone(e.target.value).ok) setError('')
+                  }}
+                  className="field pl-11"
+                  aria-label="Numer telefonu"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? 'exit-phone-blad' : undefined}
+                />
               </div>
-            )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+              {error && (
+                <p id="exit-phone-blad" role="alert" className="text-sm font-medium text-red-300">
+                  {error}
+                </p>
+              )}
+              {status === 'failed' && <SendFailure source="exit_intent" />}
+              <SlowSendNote sending={status === 'sending'} />
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="btn-primary w-full disabled:opacity-60"
+              >
+                {status === 'sending' ? 'Wysyłam…' : status === 'failed' ? 'Spróbuj ponownie' : exitIntent.button}
+              </button>
+              <button
+                type="button"
+                onClick={close}
+                className="w-full text-center text-sm text-white/60 transition-colors hover:text-white/70"
+              >
+                {exitIntent.dismiss}
+              </button>
+            </form>
+          </>
+        ) : (
+          <div className="py-4 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+              <CheckCircle2 className="h-8 w-8" />
+            </span>
+            <h3 id="exit-tytul" className="mt-4 font-display text-xl font-bold text-white">{exitIntent.successTitle}</h3>
+            <p className="mt-2 text-sm text-white/60">{exitIntent.successText}</p>
+            <button type="button" onClick={close} className="btn-outline mt-5">
+              Zamknij
+            </button>
+          </div>
+        )}
+      </div>
+    </dialog>
   )
 }

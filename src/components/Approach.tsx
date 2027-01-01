@@ -95,7 +95,7 @@ export function Approach() {
             <table className="w-full border-collapse text-[13px] sm:text-sm">
               <thead>
                 <tr className="bg-white/[0.04] text-left">
-                  <th className="px-2.5 py-3 sm:px-4 font-medium text-white/60">{approach.table.head[0]}</th>
+                  <th className="px-2.5 py-3 sm:px-4 font-medium text-white/60">{approach.table.head[0] || <span className="sr-only">Cecha</span>}</th>
                   <th className="px-2.5 py-3 sm:px-4 text-center font-medium text-white/60">{approach.table.head[1]}</th>
                   <th className="px-2.5 py-3 sm:px-4 text-center font-semibold text-gold-300">{approach.table.head[2]}</th>
                 </tr>

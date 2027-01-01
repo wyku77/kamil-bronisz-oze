@@ -1,8 +1,9 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { useRef } from 'react'
 import { ArrowRight, Zap } from 'lucide-react'
 import { energyStorage } from '../data/content'
 import { Reveal } from './ui/Reveal'
 import { track } from '../lib/analytics'
+import { useRosnaceSlupki } from '../lib/ruch'
 import { EnergySystem } from './EnergySystem'
 
 // Reprezentatywna dobowa krzywa cen energii (zł/kWh) — ilustracja taryfy dynamicznej.
@@ -15,9 +16,9 @@ const DISCHARGE_MIN = 0.95
 const MAXP = Math.max(...PRICES)
 
 function TariffChart() {
-  // Reduced-motion (także prerender): słupki od razu w docelowej wysokości — bez tego do
-  // statycznego HTML trafiał pusty wykres (wszystkie słupki height: 0px).
-  const reduce = useReducedMotion()
+  // W HTML słupki mają od razu docelową wysokość; rosną dopiero w przeglądarce, gdy wykres wjedzie w ekran.
+  const ref = useRef<HTMLDivElement>(null)
+  useRosnaceSlupki(ref, 600, 20)
   return (
     <div className="card flex h-full flex-col p-5 sm:p-6">
       <div className="flex items-center gap-2">
@@ -31,7 +32,7 @@ function TariffChart() {
       <p className="mt-3 text-sm leading-relaxed text-white/70">{energyStorage.tariff.lead}</p>
 
       {/* Od lg wykres wypełnia wysokość karty — obok stoi wyższa karta z przykładem i zostawała pusta dolna część */}
-      <div className="mt-5 flex h-[150px] items-stretch gap-[3px] lg:h-auto lg:min-h-[150px] lg:flex-1">
+      <div ref={ref} className="mt-5 flex h-[150px] items-stretch gap-[3px] lg:h-auto lg:min-h-[150px] lg:flex-1">
         {PRICES.map((p, h) => {
           const charge = p <= CHARGE_MAX
           const discharge = p >= DISCHARGE_MIN
@@ -42,13 +43,7 @@ function TariffChart() {
               : 'bg-white/15'
           return (
             <div key={h} className="flex flex-1 flex-col justify-end">
-              <motion.div
-                initial={{ height: reduce ? `${(p / MAXP) * 100}%` : 0 }}
-                whileInView={{ height: `${(p / MAXP) * 100}%` }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: h * 0.02, ease: [0.22, 1, 0.36, 1] }}
-                className={`w-full rounded-t-sm ${color}`}
-              />
+              <div data-slupek style={{ height: `${(p / MAXP) * 100}%` }} className={`w-full rounded-t-sm ${color}`} />
             </div>
           )
         })}
@@ -103,25 +98,30 @@ export function EnergyStorage() {
             <p className="mt-4 text-sm leading-relaxed text-white/75">
               <span className="font-semibold text-gold-200">Co miesiąc tracisz:</span> {energyStorage.miniCase.loss}
             </p>
-            <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 sm:mt-6 sm:items-center sm:gap-3">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] px-2 py-4 text-center sm:p-5">
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2 max-[359px]:gap-1 sm:mt-6 sm:items-center sm:gap-3">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.02] px-2 py-4 text-center max-[359px]:px-1 sm:p-5">
                 <p className="grid min-h-8 place-items-center text-sm text-white/70 sm:min-h-0">{energyStorage.miniCase.before.label}</p>
-                <p className="mt-3 font-display text-3xl font-bold text-white/70">{energyStorage.miniCase.before.self}</p>
-                <p className="text-sm text-white/65">{energyStorage.miniCase.before.selfLabel}</p>
-                <p className="mt-3 font-display text-xl font-bold text-white/70">{energyStorage.miniCase.before.bill}</p>
+                <p className="mt-3 whitespace-nowrap font-display text-2xl font-bold text-white/80 sm:text-3xl">{energyStorage.miniCase.before.bill}</p>
                 <p className="text-sm text-white/65">{energyStorage.miniCase.before.billLabel}</p>
+                <p className="mt-3 font-display text-base font-semibold text-white/70">{energyStorage.miniCase.before.self}</p>
+                <p className="text-sm max-[359px]:text-xs text-white/65">{energyStorage.miniCase.before.selfLabel}</p>
               </div>
               <div className="grid place-items-center text-gold-300">
                 <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
-              <div className="rounded-2xl border border-gold-400/30 bg-gold-400/10 px-2 py-4 text-center sm:p-5">
+              <div className="rounded-2xl border border-gold-400/30 bg-gold-400/10 px-2 py-4 text-center max-[359px]:px-1 sm:p-5">
                 <p className="grid min-h-8 place-items-center text-sm text-gold-200/90 sm:min-h-0">{energyStorage.miniCase.after.label}</p>
-                <p className="mt-3 font-display text-3xl font-extrabold text-gradient">{energyStorage.miniCase.after.self}</p>
-                <p className="text-sm text-white/60">{energyStorage.miniCase.after.selfLabel}</p>
-                <p className="mt-3 font-display text-xl font-extrabold text-gradient">{energyStorage.miniCase.after.bill}</p>
+                <p className="mt-3 whitespace-nowrap font-display text-2xl font-extrabold text-gradient sm:text-3xl">{energyStorage.miniCase.after.bill}</p>
                 <p className="text-sm text-white/60">{energyStorage.miniCase.after.billLabel}</p>
+                <p className="mt-3 font-display text-base font-semibold text-gold-200">{energyStorage.miniCase.after.self}</p>
+                <p className="text-sm max-[359px]:text-xs text-white/60">{energyStorage.miniCase.after.selfLabel}</p>
               </div>
             </div>
+            <p className="mt-4 text-center text-base text-white/80 sm:mt-5">
+              {energyStorage.miniCase.diff.text}{' '}
+              <span className="whitespace-nowrap font-display text-lg font-bold text-gold-300">{energyStorage.miniCase.diff.amount}</span>{' '}
+              {energyStorage.miniCase.diff.unit}.
+            </p>
           </div>
         </Reveal>
 

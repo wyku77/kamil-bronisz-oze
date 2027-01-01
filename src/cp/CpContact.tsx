@@ -112,7 +112,7 @@ export function CpContact({ answers, setAnswer, known = null, onSent }: Props) {
           <Reveal direction="right" className="order-2 space-y-4 lg:order-1">
             <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <SmartImage
-                src={about.photo}
+                src={about.photoSmall}
                 alt={`${site.name} — ${site.role}`}
                 className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top ring-1 ring-gold-400/30"
               />
@@ -303,11 +303,11 @@ export function CpContact({ answers, setAnswer, known = null, onSent }: Props) {
                     </div>
                   )}
 
+                  <SlowSendNote sending={sending} />
                   <button type="submit" disabled={sending} className="btn-primary w-full disabled:opacity-60">
                     {sending ? 'Wysyłam…' : cpContact.submit}
                     {!sending && <Phone className="h-4 w-4" />}
                   </button>
-                  <SlowSendNote sending={sending} />
 
                   <p className="flex items-center justify-center gap-1.5 text-center text-sm text-white/60">
                     <Lock className="h-3.5 w-3.5 shrink-0 text-gold-300/80" />

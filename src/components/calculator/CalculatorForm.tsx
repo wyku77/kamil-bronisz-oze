@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Building2, Car, Gauge, Home, Minus, Plus, Snowflake, ThermometerSun, Tractor } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CalcInput, ObjectType } from '../../lib/calc'
-import { VOIVODESHIPS } from '../../lib/calc'
+import { VOIVODESHIPS, calculate } from '../../lib/calc'
 import { formatNumber, formatZl } from '../../lib/format'
 import { parseKwh } from '../../lib/kwh'
 import { useFormErrors } from '../../lib/useFormErrors'
@@ -60,6 +60,20 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
     set('annualConsumption', parsed.ok ? parsed.value : 0)
   }
   const fromKwh = kwh.ok && kwh.value > 0
+  // Zużycie większe, niż odpowiada końcowi suwaka: wyliczenie tak samo byłoby zaniżone (patrz BILL wyżej).
+  const overLimit = fromKwh && calculate(value).annualBill > bill.max * 12
+  const callMe = (
+    <>
+      Zadzwoń, policzę indywidualnie:{' '}
+      <a
+        href={site.phoneHref}
+        onClick={() => track.ctaClick('calculator_bill_max')}
+        className="whitespace-nowrap font-semibold underline decoration-gold-300/40 underline-offset-4"
+      >
+        {site.phone}
+      </a>
+    </>
+  )
   const stepButton =
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.03] text-white/80 transition-colors hover:border-gold-400/50 hover:text-gold-300 disabled:opacity-30'
 
@@ -74,9 +88,11 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
     >
       {/* Typ obiektu */}
       <div>
-        <p className="field-label">Rodzaj obiektu</p>
+        <p id="calc-obiekt" data-krok tabIndex={-1} className="field-label outline-none">
+          Rodzaj obiektu
+        </p>
         {/* Telefon: trzecia kolumna na szerokość napisu — „Gospodarstwo" wychodziło poza kafelek */}
-        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-3 sm:gap-2.5">
+        <div role="group" aria-labelledby="calc-obiekt" className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-3 sm:gap-2.5">
           {objectTypes.map((o) => {
             const active = value.objectType === o.value
             return (
@@ -147,14 +163,7 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
         </div>
         {value.monthlyBill >= bill.max && !fromKwh && (
           <p className="mt-2 text-sm leading-relaxed text-gold-300">
-            Masz wyższy rachunek? Zadzwoń, policzę indywidualnie:{' '}
-            <a
-              href={site.phoneHref}
-              onClick={() => track.ctaClick('calculator_bill_max')}
-              className="whitespace-nowrap font-semibold underline decoration-gold-300/40 underline-offset-4"
-            >
-              {site.phone}
-            </a>
+            Masz wyższy rachunek? {callMe}
           </p>
         )}
       </div>
@@ -185,7 +194,8 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
           <FieldError id={errorId('consumption')}>{error('consumption')}</FieldError>
           {fromKwh && (
             <p role="status" className="mt-1.5 text-sm leading-snug text-gold-300">
-              Liczę z podanego zużycia ({formatNumber(kwh.ok ? kwh.value : 0)} kWh), kwotę rachunku pomijam.
+              Liczę z podanego zużycia ({formatNumber(kwh.ok ? kwh.value : 0)} kWh), kwotę rachunku pomijam.{' '}
+              {overLimit && <>To duże zużycie, więc wynik będzie zaniżony. {callMe}</>}
             </p>
           )}
         </div>
@@ -211,8 +221,10 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
 
       {/* Dodatkowe odbiory */}
       <div>
-        <p className="field-label">Co posiadasz lub planujesz? (opcjonalnie)</p>
-        <div className="grid grid-cols-2 gap-2.5 max-[340px]:grid-cols-1">
+        <p id="calc-odbiory" className="field-label">
+          Co posiadasz lub planujesz? (opcjonalnie)
+        </p>
+        <div role="group" aria-labelledby="calc-odbiory" className="grid grid-cols-2 gap-2.5 max-[340px]:grid-cols-1">
           {toggles.map((t) => {
             const active = value[t.key]
             return (
