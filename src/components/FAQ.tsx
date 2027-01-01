@@ -29,7 +29,8 @@ export function FAQ({ data = faq, mobileLimit }: FAQProps = {}) {
   // Ukryte pytania zostają w HTML (tylko klasa CSS na telefonie), więc zgadzają się z FAQPage w <head>.
   const limit = mobileLimit && !showAll ? mobileLimit : data.items.length
   const ukryte = data.items.length - limit
-  const [open, setOpen] = useState<number | null>(0)
+  // Kilka pytań może być otwartych naraz: gdy poprzednie się zwijało, dotknięte pytanie uciekało w górę ekranu.
+  const [open, setOpen] = useState<number[]>([0])
   const polowa = Math.ceil(data.items.length / 2)
   const zNumerem = data.items.map((item, i) => ({ item, i }))
   const kolumny = [zNumerem.slice(0, polowa), zNumerem.slice(polowa)]
@@ -53,7 +54,7 @@ export function FAQ({ data = faq, mobileLimit }: FAQProps = {}) {
           {kolumny.map((kol, k) => (
             <div key={k} className="space-y-3">
               {kol.map(({ item, i }) => {
-                const isOpen = open === i
+                const isOpen = open.includes(i)
                 return (
                   <div
                     key={item.q}
@@ -63,7 +64,7 @@ export function FAQ({ data = faq, mobileLimit }: FAQProps = {}) {
                   >
                     <button
                       type="button"
-                      onClick={() => setOpen(isOpen ? null : i)}
+                      onClick={() => setOpen((o) => (isOpen ? o.filter((n) => n !== i) : [...o, i]))}
                       className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left sm:px-6 sm:py-5"
                       aria-expanded={isOpen}
                     >
@@ -82,7 +83,7 @@ export function FAQ({ data = faq, mobileLimit }: FAQProps = {}) {
                         odpowiedzi, zgodnie z danymi FAQPage w <head>. Wcześniej zamknięte odpowiedzi nie
                         istniały w kodzie strony. */}
                     <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                      className={`odpowiedz grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
                         isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                       }`}
                     >

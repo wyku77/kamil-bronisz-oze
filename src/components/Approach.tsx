@@ -92,20 +92,20 @@ export function Approach() {
           <div id="porownanie-pv" className={showTable ? '' : 'hidden sm:block'}>
           <h3 className="hidden text-center font-display text-lg font-bold text-white sm:block">{approach.table.title}</h3>
           <div className="mt-3 overflow-hidden rounded-2xl sm:mt-5 border border-white/10">
-            <table className="w-full border-collapse text-[13px] sm:text-sm">
+            <table className="w-full border-collapse text-[13px] max-[359px]:text-xs sm:text-sm">
               <thead>
                 <tr className="bg-white/[0.04] text-left">
-                  <th className="px-2.5 py-3 sm:px-4 font-medium text-white/60">{approach.table.head[0] || <span className="sr-only">Cecha</span>}</th>
-                  <th className="px-2.5 py-3 sm:px-4 text-center font-medium text-white/60">{approach.table.head[1]}</th>
-                  <th className="px-2.5 py-3 sm:px-4 text-center font-semibold text-gold-300">{approach.table.head[2]}</th>
+                  <th className="px-2.5 py-3 max-[359px]:px-1.5 sm:px-4 font-medium text-white/60">{approach.table.head[0] || <span className="sr-only">Cecha</span>}</th>
+                  <th className="px-2.5 py-3 max-[359px]:px-1.5 sm:px-4 text-center font-medium text-white/60">{approach.table.head[1]}</th>
+                  <th className="px-2.5 py-3 max-[359px]:px-1.5 sm:px-4 text-center font-semibold text-gold-300">{approach.table.head[2]}</th>
                 </tr>
               </thead>
               <tbody>
                 {approach.table.rows.map((r, i) => (
                   <tr key={r.label} className={i % 2 ? 'bg-white/[0.015]' : ''}>
-                    <td className="px-2.5 py-3 sm:px-4 text-white/75">{r.label}</td>
-                    <td className="px-2.5 py-3 sm:px-4 text-center text-white/60">{r.pv}</td>
-                    <td className="px-2.5 py-3 sm:px-4 text-center font-medium text-gold-200">{r.full}</td>
+                    <td className="px-2.5 py-3 max-[359px]:px-1.5 sm:px-4 text-white/75">{r.label}</td>
+                    <td className="px-2.5 py-3 max-[359px]:px-1.5 sm:px-4 text-center text-white/60">{r.pv}</td>
+                    <td className="px-2.5 py-3 max-[359px]:px-1.5 sm:px-4 text-center font-medium text-gold-200">{r.full}</td>
                   </tr>
                 ))}
               </tbody>

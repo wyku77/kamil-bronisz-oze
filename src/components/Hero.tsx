@@ -30,8 +30,8 @@ export function Hero() {
             // lg: kadr przesunięty o 30% — przy „left" na ekranach 1280 px magazyn przy garażu wypadał poza kadr
             className="absolute inset-0 h-full w-full object-cover object-[76%_62%] lg:object-[30%_center]"
           />
-          {/* Telefon: przyciemnienie pod logo u góry i płynne przejście w tekst na dole */}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,16,24,0.75)_0%,rgba(10,16,24,0)_32%,rgba(10,16,24,0)_62%,#0a1018_100%)] lg:hidden" />
+          {/* Telefon: przyciemnienie pod logo u góry (w px, bo zdjęcie bywa niskie) i płynne przejście w tekst na dole */}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,16,24,0.75)_0,rgba(10,16,24,0.5)_60px,rgba(10,16,24,0)_110px),linear-gradient(180deg,rgba(10,16,24,0)_62%,#0a1018_100%)] lg:hidden" />
           {/* Komputer: tekst po lewej na ciemnym niebie, u góry pod nawigacją i na dole przejście w statystyki */}
           <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(10,16,24,0.8)_0%,rgba(10,16,24,0.5)_34%,rgba(10,16,24,0)_56%)] lg:block" />
           <div className="absolute inset-x-0 top-0 hidden h-36 bg-gradient-to-b from-ink-950/70 to-transparent lg:block" />
@@ -47,7 +47,7 @@ export function Hero() {
               <span className="hidden sm:inline">{hero.badge}</span>
             </div>
 
-            <h1 className="mt-4 font-display text-[2rem] font-extrabold leading-[1.08] tracking-tight sm:mt-6 sm:text-5xl lg:text-[3rem] xl:text-[3.4rem]">
+            <h1 className="mt-4 font-display text-[2rem] font-extrabold leading-[1.08] tracking-tight max-[340px]:mt-3 max-[340px]:text-[1.5rem] sm:mt-6 sm:text-5xl lg:text-[3rem] xl:text-[3.4rem]">
               {hero.title}{' '}
               <span className="text-gradient">{hero.titleAccent}</span>{' '}
               {hero.titleEnd}
@@ -57,7 +57,7 @@ export function Hero() {
               {hero.subtitle}
             </p>
 
-            <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center lg:mt-7">
+            <div className="mt-5 flex flex-col gap-3 max-[340px]:mt-4 sm:mt-8 sm:flex-row sm:items-center lg:mt-7">
               <a href="#zostaw-numer" onClick={() => track.ctaClick('hero_primary')} className="btn-primary group">
                 {hero.primaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

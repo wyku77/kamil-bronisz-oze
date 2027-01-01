@@ -7,7 +7,14 @@ export const odstepOdGory = () => parseFloat(getComputedStyle(document.documentE
  * Przez pierwszą chwilę pilnujemy więc położenia sekcji. Przestajemy, gdy klient sam czegoś dotknie.
  */
 export function przewinDoKotwicy(): () => void {
-  const id = decodeURIComponent(window.location.hash.slice(1))
+  // Klient zdążył już coś zrobić, zanim wczytał się kod strony (wolny internet) — nie odrywamy go od tego.
+  if (window.kbWczesne?.dotkniete) return () => {}
+  let id = window.location.hash.slice(1)
+  try {
+    id = decodeURIComponent(id)
+  } catch {
+    /* uszkodzony adres (np. „#%zz") nie może zatrzymać całej strony */
+  }
   // Po odświeżeniu i „wstecz" przeglądarka sama wraca do poprzedniego miejsca — tego nie ruszamy.
   const wejscie = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
   if (!id || id === 'top' || (wejscie && wejscie.type !== 'navigate')) return () => {}

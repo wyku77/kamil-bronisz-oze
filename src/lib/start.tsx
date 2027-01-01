@@ -2,8 +2,12 @@ import { StrictMode, useEffect, type ReactNode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { initClickTracking } from './trackClicks'
 
-/** Zbiera dotknięcia przycisków, zanim wczyta się kod strony — skrypt w <head> obu stron. */
-type Wczesne = { przycisk: HTMLButtonElement | null; y: number; lap: (e: Event) => void }
+declare global {
+  interface Window {
+    /** Zbiera dotknięcia, zanim wczyta się kod strony (scripts/wczesne.js). */
+    kbWczesne?: { przyciski: HTMLButtonElement[]; y: number; dotkniete: boolean; koniec: () => void }
+  }
+}
 
 /**
  * Uruchamia stronę na gotowym HTML (scripts/prerender.mjs). React podpina się pod istniejącą treść zamiast
@@ -28,20 +32,22 @@ function PoStarcie({ children }: { children: ReactNode }) {
   return children
 }
 
-/** Klient działał, zanim strona była gotowa: odczytujemy to, co wpisał, i powtarzamy jego ostatnie dotknięcie. */
+/** Klient działał, zanim strona była gotowa: odczytujemy to, co wpisał, i powtarzamy jego dotknięcia. */
 function nadrobWczesne() {
-  const okno = window as Window & { kbWczesne?: Wczesne }
-  const wczesne = okno.kbWczesne
+  const wczesne = window.kbWczesne
   if (!wczesne) return
-  delete okno.kbWczesne
-  document.removeEventListener('click', wczesne.lap, true)
+  delete window.kbWczesne
+  wczesne.koniec()
 
   document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('#root input, #root select').forEach(przekazWpisane)
 
-  const { przycisk, y } = wczesne
-  przycisk?.classList.remove('czeka')
   // Nie powtarzamy, gdy klient zdążył już odejść w inne miejsce strony.
-  if (przycisk?.isConnected && Math.abs(window.scrollY - y) < window.innerHeight / 2) setTimeout(() => przycisk.click())
+  if (Math.abs(window.scrollY - wczesne.y) > window.innerHeight / 2) return
+  // „Oblicz" i „Wyślij" na końcu: mają objąć wszystko, co klient wybrał. Każde dotknięcie osobno, jak prawdziwe.
+  const wysylka = (b: HTMLButtonElement) => Number(b.type === 'submit')
+  wczesne.przyciski
+    .sort((a, b) => wysylka(a) - wysylka(b))
+    .forEach((przycisk) => setTimeout(() => przycisk.isConnected && przycisk.click()))
 }
 
 /** React nie wie o tym, co wpisano (albo co przeglądarka odtworzyła po odświeżeniu) przed jego startem. */

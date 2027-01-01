@@ -17,27 +17,6 @@
       })
     </script>
 
-    <!-- Dotknięcie przycisku, zanim wczyta się kod strony (wolny internet): od razu pokazujemy, że zostało
-         przyjęte, a src/lib/start.tsx powtarza je, gdy strona jest gotowa. Linki działają bez tego. -->
-    <script>
-      ;(function () {
-        var w = (window.kbWczesne = {
-          przycisk: null,
-          y: 0,
-          lap: function (e) {
-            var b = e.target.closest && e.target.closest('#root button')
-            if (!b) return
-            e.preventDefault()
-            if (w.przycisk) w.przycisk.classList.remove('czeka')
-            b.classList.add('czeka')
-            w.przycisk = b
-            w.y = window.scrollY
-          },
-        })
-        document.addEventListener('click', w.lap, true)
-      })()
-    </script>
-
     <!-- Primary SEO -->
     <title>Magazyn energii i fotowoltaika — Lublin, woj. lubelskie | Kamil Bronisz</title>
     <meta

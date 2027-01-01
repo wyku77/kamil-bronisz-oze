@@ -12,7 +12,8 @@ import { track } from '../../lib/analytics'
 
 type Props = {
   value: CalcInput
-  onChange: (next: CalcInput) => void
+  /** Zawsze funkcją od poprzednich danych: kilka zmian naraz (src/lib/start.tsx) nie może się nawzajem kasować. */
+  onChange: (next: (prev: CalcInput) => CalcInput) => void
   onSubmit: () => void
 }
 
@@ -41,14 +42,14 @@ const BILL: Record<ObjectType, { min: number; max: number; step: number }> = {
 }
 
 export function CalculatorForm({ value, onChange, onSubmit }: Props) {
-  const set = <K extends keyof CalcInput>(key: K, v: CalcInput[K]) => onChange({ ...value, [key]: v })
+  const set = <K extends keyof CalcInput>(key: K, v: CalcInput[K]) => onChange((p) => ({ ...p, [key]: v }))
 
   const bill = BILL[value.objectType]
   /** Kwota dopasowana do zakresu i kroku suwaka dla danego rodzaju obiektu. */
   const fitBill = (amount: number, r = bill) => Math.min(r.max, Math.max(r.min, Math.round(amount / r.step) * r.step))
-  const stepBill = (d: number) => set('monthlyBill', fitBill(value.monthlyBill + d))
+  const stepBill = (d: number) => onChange((p) => ({ ...p, monthlyBill: fitBill(p.monthlyBill + d) }))
   const setObjectType = (objectType: ObjectType) =>
-    onChange({ ...value, objectType, monthlyBill: fitBill(value.monthlyBill, BILL[objectType]) })
+    onChange((p) => ({ ...p, objectType, monthlyBill: fitBill(p.monthlyBill, BILL[objectType]) }))
 
   // Zużycie trzymamy jako tekst klienta („5.000", „5 000 kWh"), a do wyliczenia idzie odczytana z niego liczba.
   const [kwhText, setKwhText] = useState(value.annualConsumption ? String(value.annualConsumption) : '')
@@ -101,7 +102,7 @@ export function CalculatorForm({ value, onChange, onSubmit }: Props) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setObjectType(o.value)}
-                className={`flex flex-col items-center gap-2 rounded-2xl border px-3 py-4 text-sm font-medium transition-all ${
+                className={`flex flex-col items-center gap-2 rounded-2xl border px-3 py-4 text-sm font-medium transition-all max-[359px]:px-2 ${
                   active
                     ? 'border-gold-400 bg-gold-400/10 text-gold-200 shadow-glow-gold'
                     : 'border-white/15 bg-white/[0.03] text-white/70 hover:border-white/30'

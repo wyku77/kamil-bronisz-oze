@@ -30,8 +30,8 @@ export function CpHero() {
             alt={cpHero.image.alt}
             className="absolute inset-0 h-full w-full object-cover object-[50%_45%]"
           />
-          {/* Telefon: przyciemnienie pod logo u góry i płynne przejście w tekst na dole */}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,11,18,0.75)_0%,rgba(7,11,18,0.6)_20%,rgba(7,11,18,0)_42%,rgba(7,11,18,0)_60%,#070b12_100%)] lg:hidden" />
+          {/* Telefon: przyciemnienie pod logo u góry (w px, bo zdjęcie bywa niskie) i płynne przejście w tekst na dole */}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,11,18,0.75)_0,rgba(7,11,18,0.6)_60px,rgba(7,11,18,0)_115px),linear-gradient(180deg,rgba(7,11,18,0)_60%,#070b12_100%)] lg:hidden" />
           {/* Komputer: zdjęcie wtapia się w tło z lewej, u góry pod nawigacją i na dole w statystyki */}
           <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,#070b12_0%,rgba(7,11,18,0.55)_16%,rgba(7,11,18,0)_42%)] lg:block" />
           <div className="absolute inset-x-0 top-0 hidden h-32 bg-gradient-to-b from-ink-950/80 to-transparent lg:block" />
@@ -41,7 +41,7 @@ export function CpHero() {
           <a
             href="#realizacje"
             onClick={() => track.ctaClick('cp_hero_przed_po')}
-            className="group absolute bottom-10 right-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-ink-950/70 p-1.5 shadow-card backdrop-blur-md sm:right-6 lg:bottom-24 lg:right-8 lg:p-2 lg:pr-4"
+            className="group absolute bottom-10 right-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-ink-950/70 p-1.5 shadow-card backdrop-blur-md sm:right-6 lg:bottom-24 lg:z-10 lg:right-8 lg:p-2 lg:pr-4"
           >
             <span className="relative block overflow-hidden rounded-xl">
               <img
@@ -79,7 +79,7 @@ export function CpHero() {
               <span className="hidden sm:inline lg:hidden xl:inline">{cpHero.badge}</span>
             </div>
 
-            <h1 className="mt-4 font-display text-[1.75rem] font-extrabold leading-[1.1] tracking-tight sm:mt-6 sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem]">
+            <h1 className="mt-4 font-display text-[1.75rem] font-extrabold leading-[1.1] tracking-tight max-[340px]:mt-3 max-[340px]:text-[1.5rem] sm:mt-6 sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem]">
               {cpHero.title} <span className="text-gradient">{cpHero.titleAccent}</span> {cpHero.titleEnd}
             </h1>
 
@@ -87,7 +87,7 @@ export function CpHero() {
               {cpHero.subtitle}
             </p>
 
-            <div className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center">
+            <div className="mt-5 flex flex-col gap-3 max-[340px]:mt-4 sm:mt-7 sm:flex-row sm:items-center">
               <a href="#quiz" onClick={() => track.ctaClick('cp_hero_primary')} className="btn-primary group whitespace-nowrap">
                 {cpHero.primaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -38,6 +38,8 @@ npm run typecheck  # sprawdzenie typów TypeScript
 - Animacje w CSS i Web Animations API (`src/lib/ruch.ts`), bez dodatkowej biblioteki
 - **Gotowy HTML** — po `vite build` `scripts/prerender.mjs` rysuje obie strony (`src/prerender.tsx`) i wstawia treść
   do plików HTML; w przeglądarce React tylko się pod nią podpina (`src/lib/start.tsx`)
+- **Zanim wczyta się kod** — `scripts/wczesne.js` (prerender wstawia go do `<head>`) zbiera dotknięcia przycisków na
+  wolnym internecie, a `src/lib/start.tsx` je powtarza. Gdy kod się nie wczyta, klient widzi komunikat z telefonem.
 - **Czcionki** Inter i Sora leżą w `public/fonts/` — nic nie pobiera się z serwerów Google
 - **lucide-react** — ikony
 

@@ -11,14 +11,14 @@ import { checkPhone } from '../lib/phone'
 const SEEN_KEY = 'kb_exit_seen'
 
 /** Pop-up przy próbie wyjścia (desktop). Pokazuje się maks. raz na sesję. */
-export function ExitIntent() {
+export function ExitIntent({ maNumer = false }: { /** Klient zostawił już numer — nie prosimy drugi raz. */ maNumer?: boolean }) {
   const [open, setOpen] = useState(false)
   const [phone, setPhone] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle')
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (maNumer) return
     try {
       if (sessionStorage.getItem(SEEN_KEY)) return
     } catch {
@@ -39,7 +39,7 @@ export function ExitIntent() {
       window.clearTimeout(timer)
       document.removeEventListener('mouseout', onLeave)
     }
-  }, [])
+  }, [maNumer])
 
   // <dialog> sam pilnuje klawiatury: Tab krąży w okienku, Esc zamyka, a potem fokus wraca tam, gdzie był.
   const okno = useRef<HTMLDialogElement>(null)
@@ -50,6 +50,12 @@ export function ExitIntent() {
     pole.current?.focus()
   }, [open])
   const close = () => okno.current?.close()
+
+  // „Dziękuję" odczytuje też czytnik ekranu, tak jak w pozostałych formularzach.
+  const dziekujeRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (status === 'done') dziekujeRef.current?.focus()
+  }, [status])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -148,7 +154,7 @@ export function ExitIntent() {
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
               <CheckCircle2 className="h-8 w-8" />
             </span>
-            <h3 id="exit-tytul" className="mt-4 font-display text-xl font-bold text-white">{exitIntent.successTitle}</h3>
+            <h3 id="exit-tytul" ref={dziekujeRef} tabIndex={-1} className="mt-4 font-display text-xl font-bold text-white outline-none">{exitIntent.successTitle}</h3>
             <p className="mt-2 text-sm text-white/60">{exitIntent.successText}</p>
             <button type="button" onClick={close} className="btn-outline mt-5">
               Zamknij

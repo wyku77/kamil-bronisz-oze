@@ -65,10 +65,10 @@ export function CountUp({ to, from = 0, duration = 1.4, decimals = 0, prefix = '
   return (
     <span ref={ref} className={className} style={{ display: 'inline-grid', fontVariantNumeric: 'tabular-nums' }}>
       <span className="sr-only">{tekst(to)}</span>
-      <span aria-hidden="true" style={{ visibility: 'hidden', gridArea: '1 / 1' }}>
+      <span aria-hidden="true" className="licznik-wynik" style={{ visibility: 'hidden', gridArea: '1 / 1' }}>
         {tekst(to)}
       </span>
-      <span aria-hidden="true" style={{ gridArea: '1 / 1' }}>
+      <span aria-hidden="true" className="licznik-ruch" style={{ gridArea: '1 / 1' }}>
         {tekst(value)}
       </span>
     </span>

@@ -37,6 +37,8 @@ export default function App() {
       >
         Przejdź do treści
       </a>
+      {/* Przed menu: z klawiatury da się go zamknąć od razu, a nie po 90 naciśnięciach Tab */}
+      <ConsentBanner />
       <Navbar />
       <main>
         <Hero />
@@ -56,8 +58,7 @@ export default function App() {
       </main>
       <Footer />
       <FloatingActions />
-      <ExitIntent />
-      <ConsentBanner />
+      <ExitIntent maNumer={Boolean(zKalkulatora || zKontaktu)} />
       <MobileCTA />
       <DesktopCTA />
     </>

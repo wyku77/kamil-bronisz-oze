@@ -58,6 +58,16 @@ export function Calculator({ known = null, onSent }: CalculatorProps = {}) {
   const queue = useRef(Promise.resolve())
   const repeats = useRef(0)
   const panelRef = useRef<HTMLDivElement>(null)
+  const failureRef = useRef<HTMLDivElement>(null)
+
+  // Numer nie dotarł, a klient mógł już przewinąć do wyników: pokazujemy mu komunikat. Nie wtedy, gdy jest przy
+  // formularzu kontaktowym — tam właśnie zostawia numer.
+  useEffect(() => {
+    if (delivery !== 'failed') return
+    const kontakt = document.getElementById('kontakt')?.getBoundingClientRect()
+    if (kontakt && kontakt.top < window.innerHeight && kontakt.bottom > 0) return
+    failureRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [delivery])
 
   // Po przejściu do kolejnego kroku fokus idzie na jego nagłówek (data-krok), więc czytnik ekranu od razu
   // odczytuje wynik. Tylko po kliknięciu w kalkulatorze: gdy wynik odblokuje formularz kontaktowy, klient
@@ -71,6 +81,12 @@ export function Calculator({ known = null, onSent }: CalculatorProps = {}) {
 
   const scrollToPanel = () => {
     krokPoKliknieciu.current = true
+    // Drugie z podwójnych dotknięć trafiało w nowy krok i zmieniało dane (np. „Dom" na „Firma").
+    const panel = panelRef.current
+    if (panel) {
+      panel.style.pointerEvents = 'none'
+      window.setTimeout(() => (panel.style.pointerEvents = ''), 450)
+    }
     // delikatne wyśrodkowanie panelu po zmianie kroku
     requestAnimationFrame(() => {
       panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -115,7 +131,7 @@ export function Calculator({ known = null, onSent }: CalculatorProps = {}) {
         if (isLatest()) setDelivery('ok')
       } else if (isLatest()) {
         requested.current = '' // „Spróbuj ponownie" ma wysłać to samo jeszcze raz
-        if (quiet) return
+        if (quiet || isQuiet()) return // w międzyczasie dotarł z formularza kontaktowego
         track.leadError('kalkulator')
         setDelivery('failed')
       }
@@ -223,7 +239,7 @@ export function Calculator({ known = null, onSent }: CalculatorProps = {}) {
             {stage === 'results' && result && (
               <div key="results" className="animate-krok">
                 {delivery === 'failed' ? (
-                  <div className="mb-6">
+                  <div ref={failureRef} className="mb-6">
                     <SendFailure
                       source="kalkulator"
                       message="Twoje wyniki są poniżej, ale Twój numer do mnie nie dotarł. Zadzwoń albo napisz — omówię je z Tobą."

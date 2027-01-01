@@ -22,7 +22,7 @@ export function FloatingActions() {
     <div
       role="region"
       aria-label="WhatsApp i powrót na górę"
-      className="fixed bottom-5 right-5 z-40 hidden flex-col items-end gap-3 sm:flex"
+      className="dymki fixed bottom-5 right-5 z-40 hidden flex-col items-end gap-3 sm:flex"
     >
       <button
         type="button"

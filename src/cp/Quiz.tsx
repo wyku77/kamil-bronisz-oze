@@ -31,7 +31,14 @@ const ikonaWyniku = {
   nie: { Ikona: XCircle, kolor: 'text-amber-400' },
 }
 
-function KartaWyniku({ wynik, onPopraw }: { wynik: Wynik; /** Brak = bez przycisku (po wysłaniu poprawki już by nie doszły). */ onPopraw?: () => void }) {
+type KartaWynikuProps = {
+  wynik: Wynik
+  /** Brak = bez przycisku (po wysłaniu poprawki już by nie doszły). */
+  onPopraw?: () => void
+  wysylam: boolean
+}
+
+function KartaWyniku({ wynik, onPopraw, wysylam }: KartaWynikuProps) {
   const { Ikona, kolor } = ikonaWyniku[wynik.ton]
   return (
     <div className="rounded-3xl border border-gold-400/25 bg-gold-400/[0.06] p-5 sm:p-7">
@@ -62,7 +69,8 @@ function KartaWyniku({ wynik, onPopraw }: { wynik: Wynik; /** Brak = bez przycis
         <button
           type="button"
           onClick={onPopraw}
-          className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-gold-300 hover:text-gold-200"
+          disabled={wysylam}
+          className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-gold-300 hover:text-gold-200 disabled:opacity-40"
         >
           <Pencil className="h-4 w-4" /> Popraw odpowiedzi
         </button>
@@ -305,7 +313,7 @@ export function Quiz({ answers, setAnswer, onWczytaj, known = null, onSent }: Pr
           ) : (
             <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
               <div ref={naglowekRef} tabIndex={-1} className="outline-none" aria-live="polite">
-                <KartaWyniku wynik={wynik} onPopraw={sent ? undefined : () => cofnij(0)} />
+                <KartaWyniku wynik={wynik} onPopraw={sent ? undefined : () => cofnij(0)} wysylam={sending} />
               </div>
 
               <div className="rounded-3xl border border-white/10 bg-ink-950/70 p-5 shadow-2xl backdrop-blur-sm sm:p-7">

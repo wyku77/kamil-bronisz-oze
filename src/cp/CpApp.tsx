@@ -42,6 +42,8 @@ export default function CpApp() {
       >
         Przejdź do treści
       </a>
+      {/* Przed menu: z klawiatury da się go zamknąć od razu, a nie na końcu strony */}
+      <ConsentBanner />
       <Navbar
         items={cpNav.items}
         mobileItems={cpNav.mobileItems}
@@ -75,7 +77,6 @@ export default function CpApp() {
         disclaimer={cpFooter.disclaimer}
       />
       <FloatingActions />
-      <ConsentBanner />
       <MobileCTA
         secondary={{ href: '#quiz', label: 'Sprawdź dotację', icon: ClipboardCheck, track: 'cp_mobilebar_quiz' }}
       />

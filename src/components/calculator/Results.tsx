@@ -45,8 +45,8 @@ function Ring({ value }: { value: number }) {
     )
   }, [c, offset])
   return (
-    <div className="relative grid h-32 w-32 place-items-center">
-      <svg viewBox="0 0 120 120" className="h-32 w-32 -rotate-90">
+    <div className="relative grid h-32 w-32 shrink-0 place-items-center max-[359px]:h-20 max-[359px]:w-20">
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="10" />
         <circle
           ref={luk}
@@ -68,7 +68,7 @@ function Ring({ value }: { value: number }) {
         </defs>
       </svg>
       <div className="absolute text-center">
-        <p className="font-display text-3xl font-extrabold text-white">
+        <p className="font-display text-3xl font-extrabold text-white max-[359px]:text-xl">
           <CountUp to={pct} suffix="%" />
         </p>
       </div>
@@ -110,7 +110,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
   return (
     <div className="space-y-6">
       {/* Nagłówek */}
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <span className="eyebrow">Twoja spersonalizowana analiza</span>
           <h3 data-krok tabIndex={-1} className="mt-3 text-white/60 outline-none">
@@ -139,7 +139,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
       </div>
 
       {/* Główne metryki */}
-      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <div className="card relative flex items-center gap-4 overflow-hidden p-4 sm:block sm:p-6">
           <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gold-400/10 blur-2xl" />
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-300">
@@ -147,7 +147,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           </span>
           <div>
             <p className="text-sm text-white/70 sm:mt-4">Łączna korzyść rocznie</p>
-            <p className="mt-1 font-display text-3xl font-extrabold text-gradient">
+            <p className="mt-1 font-display text-3xl font-extrabold sm:text-2xl lg:text-3xl text-gradient">
               <CountUp to={result.annualSavings} suffix={' zł'} />
             </p>
             <p className="mt-1 text-sm leading-relaxed text-white/60">
@@ -165,7 +165,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             <p className="text-sm text-white/70 sm:mt-4">
               {result.subsidy > 0 ? 'Zwrot po dofinansowaniu' : 'Czas zwrotu'}
             </p>
-            <p className="mt-1 font-display text-3xl font-extrabold text-white">
+            <p className="mt-1 font-display text-3xl font-extrabold sm:text-2xl lg:text-3xl text-white">
               <CountUp to={result.paybackYears} decimals={1} suffix=" lat" />
             </p>
             <p className="mt-1 text-sm text-emerald-300/80">
@@ -180,7 +180,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           </span>
           <div>
             <p className="text-sm text-white/70 sm:mt-4">Redukcja CO₂ rocznie</p>
-            <p className="mt-1 font-display text-3xl font-extrabold text-white">
+            <p className="mt-1 font-display text-3xl font-extrabold sm:text-2xl lg:text-3xl text-white">
               <CountUp to={result.co2PerYear} suffix=" kg" />
             </p>
             <p className="mt-1 text-sm text-white/60">
@@ -204,8 +204,8 @@ export function Results({ result, input, name, onRecalculate }: Props) {
         </div>
       )}
 
-      {/* Rekomendacja systemu */}
-      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+      {/* Rekomendacja systemu: trzy kolumny dopiero od lg, na tablecie kółko wychodziło z karty */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         <div className="card flex items-center gap-4 p-4 sm:p-6">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-300">
             <Sun className="h-6 w-6" />
@@ -230,7 +230,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           </div>
         </div>
 
-        <div className="card flex items-center justify-between gap-2 p-4 sm:p-6">
+        <div className="card flex items-center justify-between gap-2 p-4 sm:p-6 sm:max-lg:col-span-2">
           <div>
             <p className="text-sm text-white/70">Autokonsumpcja</p>
             <p className="text-sm text-white/60">udział własnej energii</p>

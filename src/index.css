@@ -38,6 +38,12 @@
       scroll-padding-bottom: 7rem;
     }
   }
+  /* Od sm baner leży na dole: pole albo przycisk wybrany z klawiatury zatrzymuje się nad nim */
+  @media (min-width: 640px) {
+    html.cookies-open {
+      scroll-padding-bottom: 8rem;
+    }
+  }
 
   body {
     @apply bg-ink-950 font-sans text-white antialiased;
@@ -207,6 +213,12 @@
   }
 }
 
+/* Poświaty wystają poza krawędź sekcji. Przy hidden przeglądarka może przesunąć całą sekcję w bok
+   (np. pokazując pole formularza), przy clip nie. Starsze przeglądarki zostają przy hidden. */
+.section.overflow-hidden {
+  overflow: clip;
+}
+
 /* Zdjęcie na pierwszym ekranie (Hero, CpHero) do lg: niższe na niskich ekranach, żeby główny przycisk
    nie chował się za dolnym paskiem. --reszta: ile zajmują tekst, przycisk i dolny pasek.
    svh = wysokość ekranu z widocznym paskiem przeglądarki. */
@@ -220,6 +232,37 @@
 @media (max-width: 639px) and (max-height: 600px) {
   .zdjecie-hero > a {
     display: none;
+  }
+  /* Baner cookies w jednym rzędzie — wyższy zasłaniał początek nagłówka na pierwszym ekranie */
+  html.cookies-open {
+    scroll-padding-top: 10.5rem;
+  }
+  .baner-cookies > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .baner-cookies p {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .baner-cookies p + div {
+    margin-top: 0;
+  }
+  .baner-cookies.baner-cookies button {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+}
+@media (max-width: 359px) and (max-height: 600px) {
+  .zdjecie-hero {
+    min-height: 140px;
+  }
+  .baner-cookies.baner-cookies button {
+    padding: 4px 6px !important;
+    letter-spacing: normal;
   }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -241,14 +284,18 @@
   html {
     scroll-padding-bottom: 6rem;
   }
+  html.cookies-open {
+    scroll-padding-bottom: 13rem;
+  }
   .baner-cookies.baner-cookies {
     bottom: 5.75rem;
   }
 }
 
 /* Duże powiększenie (od ok. 250%): przyklejone paski zabierałyby większość ekranu, więc dolny znika,
-   a górny zostaje na początku strony. Telefon trzymany pionowo jest wyższy i się tu nie łapie. */
-@media (max-width: 639px) and (max-height: 480px) {
+   a górny zostaje na początku strony. Próg dla najwęższych ekranów jest niższy: mały iPhone z paskami
+   przeglądarki ma ok. 454 px wysokości, a na nim „Zadzwoń" musi zostać. */
+@media (max-width: 639px) and (max-height: 430px), (min-width: 341px) and (max-width: 639px) and (max-height: 480px) {
   .pasek-telefon.pasek-telefon {
     display: none;
   }
@@ -263,6 +310,15 @@
   html.cookies-open {
     scroll-padding-block: 1rem;
   }
+  html.cookies-open {
+    scroll-padding-bottom: 7.5rem;
+  }
+}
+/* Klawiatura ekranowa zmniejszyła stronę: baner nie zasłania pola, w które klient właśnie pisze */
+@media (max-width: 639px) and (max-height: 480px) {
+  body:has(:is(input:not([type='checkbox']):not([type='range']), textarea, select):focus) .baner-cookies.baner-cookies {
+    display: none;
+  }
 }
 
 /* Przycisk dotknięty, zanim wczytał się kod strony (src/lib/start.tsx): pulsuje, a potem sam zadziała */
@@ -275,10 +331,68 @@
   }
 }
 
-/* Wydruk i „Zapisz jako PDF": sekcje czekające na animację wejścia (Reveal.tsx) też mają być widoczne */
+/* Kod strony się nie wczytał albo wczytuje się bardzo długo (scripts/wczesne.js) — nad dolnym paskiem */
+.komunikat-startu {
+  position: fixed;
+  inset: auto 0.5rem 7rem;
+  z-index: 55;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(212, 160, 23, 0.5);
+  border-radius: 1rem;
+  background: #0a1018;
+  color: #fff;
+  line-height: 1.5;
+}
+.komunikat-startu a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  font-weight: 700;
+  color: #ecd28a;
+  text-decoration: underline;
+}
+
+/* Wydruk i „Zapisz jako PDF" */
 @media print {
+  /* Sekcje czekające na animację wejścia (Reveal.tsx) */
   main [style*='opacity: 0'] {
     opacity: 1 !important;
+  }
+  /* Wynik kalkulatora wydrukowany od razu po wyliczeniu, w połowie animacji, był pusty */
+  .animate-krok {
+    animation: none !important;
+  }
+  /* Złote napisy są tłem przyciętym do liter, a tła domyślnie się nie drukują */
+  .text-gradient,
+  .text-gradient-blue {
+    background: none !important;
+    color: #9a6c18 !important;
+    -webkit-text-fill-color: #9a6c18;
+  }
+  [data-slupek] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Liczniki, do których klient nie przewinął, stoją na zerze: drukujemy wynik końcowy */
+  .licznik-wynik {
+    visibility: visible !important;
+  }
+  .licznik-ruch {
+    display: none !important;
+  }
+  #faq .odpowiedz {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .naglowek.naglowek {
+    position: absolute;
+  }
+  .pasek-telefon.pasek-telefon,
+  .pasek-kontaktu.pasek-kontaktu,
+  .baner-cookies.baner-cookies,
+  .dymki.dymki {
+    display: none;
   }
 }
 
