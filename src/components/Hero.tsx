@@ -146,7 +146,7 @@ export function Hero() {
             <a
               href="#kalkulator"
               onClick={() => track.ctaClick('hero_calculator')}
-              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gold-300 sm:hidden"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-300 sm:hidden"
             >
               <CalcIcon className="h-4 w-4" /> {hero.secondaryCta} <ArrowRight className="h-4 w-4" />
             </a>
@@ -157,12 +157,12 @@ export function Hero() {
       {/* Statystyki */}
       {/* Reveal (nie motion.div z whileInView): przy ograniczonym ruchu — także w prerenderze — pasek
           od razu jest widoczny. Wcześniej trafiał do HTML z opacity: 0. */}
-      <Reveal className="container-px relative mt-12 pb-14 lg:mt-4 lg:pb-16">
+      <Reveal className="container-px relative mt-6 pb-10 sm:mt-12 sm:pb-14 lg:mt-4 lg:pb-16">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md md:grid-cols-4">
           {hero.stats.map((s) => (
-            <div key={s.label} className="bg-ink-900/40 px-6 py-7 text-center">
-              {/* text-[1.65rem] na telefonie — przy text-3xl „16 000 zł" nie mieściło się w połowie szerokości */}
-              <p className="whitespace-nowrap font-display text-[1.65rem] font-bold text-gradient sm:text-4xl">
+            <div key={s.label} className="bg-ink-900/40 px-3 py-5 text-center sm:px-6 sm:py-7">
+              {/* Telefon: mniejszy krój i węższe marginesy kafelka — inaczej „16 000 zł" traciło ostatnią literę */}
+              <p className="whitespace-nowrap font-display text-[1.65rem] font-bold text-gradient max-[340px]:text-2xl sm:text-4xl">
                 <CountUp to={s.value} prefix={s.prefix ?? ''} suffix={s.suffix ?? ''} />
               </p>
               <p className="mt-2 text-sm text-white/70">{s.label}</p>

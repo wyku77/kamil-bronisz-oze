@@ -82,7 +82,7 @@ export function Testimonials() {
         <Reveal>
           <span className="eyebrow">{testimonials.eyebrow}</span>
           <h2 className="mt-5 h-section text-white">{testimonials.title}</h2>
-          <p className="mt-5 text-lg leading-relaxed text-white/65">{testimonials.lead}</p>
+          <p className="lead mt-4 sm:mt-5">{testimonials.lead}</p>
         </Reveal>
 
         <div>
@@ -104,14 +104,14 @@ export function Testimonials() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track.ctaClick('google_reviews')}
-            className="btn-outline !py-2.5 !text-sm sm:ml-auto"
+            className="btn-outline min-h-11 whitespace-nowrap !px-5 !py-2.5 !text-sm sm:ml-auto"
           >
             {googleReviews.cta}
           </a>
         </Reveal>
 
         {/* Lokalny dowód społeczny (statyczny, prawdziwy) */}
-        <Reveal className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-white/70 lg:justify-start">
+        <Reveal className="mt-3 flex items-start gap-2 text-xs text-white/70 sm:items-center sm:justify-center lg:justify-start">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-300" />
           {googleReviews.local}
         </Reveal>
@@ -122,7 +122,7 @@ export function Testimonials() {
             naraz ze strzałkami — wcześniej na komputerze siatka 2×3 zajmowała ok. 2 ekrany.
             Karty bez własnego Reveal: przy przesuwaniu w bok animacja wejścia zostawiała pustą,
             wystającą kartę, dopóki nie wjechała cała. */}
-        <Reveal className="relative mt-10">
+        <Reveal className="relative mt-6 sm:mt-10">
           <div
             ref={scrollerRef}
             onScroll={measure}
@@ -164,7 +164,7 @@ export function Testimonials() {
           </div>
 
           {/* Nawigacja: strzałki (od md) i kropki — jedna kropka na pozycję karuzeli */}
-          <div className="mt-5 flex items-center justify-center gap-4">
+          <div className="mt-2 flex items-center justify-center gap-4 md:mt-5">
             <button
               type="button"
               onClick={() => idzDo(aktywna - 1)}
@@ -174,14 +174,14 @@ export function Testimonials() {
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center md:gap-1.5">
               {Array.from({ length: pozycje }).map((_, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => idzDo(i)}
                   aria-label={`Opinie — pozycja ${i + 1} z ${pozycje}`}
-                  className="grid h-6 place-items-center"
+                  className="grid h-11 min-w-6 place-items-center md:h-6 md:min-w-0"
                 >
                   <span className={`block h-1.5 rounded-full transition-all ${i === aktywna ? 'w-5 bg-gold-400' : 'w-1.5 bg-white/25'}`} />
                 </button>
@@ -200,7 +200,7 @@ export function Testimonials() {
           </div>
 
           {/* Obowiązek informacyjny (Omnibus): skąd pochodzą opinie i jak je weryfikuję */}
-          <p className="mx-auto mt-6 flex max-w-2xl items-start justify-center gap-2 text-center text-xs leading-relaxed text-white/55">
+          <p className="mx-auto mt-4 flex max-w-2xl items-start justify-center gap-2 text-xs sm:mt-6 sm:text-center leading-relaxed text-white/55">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300/80" />
             <span>{testimonials.verification}</span>
           </p>

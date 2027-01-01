@@ -78,7 +78,7 @@ export function EnergySystem() {
               type="button"
               onClick={() => select(p.id)}
               aria-pressed={on}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+              className={`min-h-11 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors sm:min-h-0 sm:text-sm ${
                 on
                   ? 'border-gold-400 bg-gold-400/15 text-white'
                   : 'border-white/15 bg-white/[0.03] text-white/70 hover:border-gold-400/50 hover:text-white'

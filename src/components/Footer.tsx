@@ -37,8 +37,8 @@ export function Footer({
 
   return (
     <footer className="border-t border-white/10 bg-ink-900 text-white/70">
-      <div className="container-px pt-16 pb-28 sm:pb-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.2fr]">
+      <div className="container-px pt-12 pb-28 sm:pt-16 sm:pb-16">
+        <div className="grid gap-8 sm:gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.2fr]">
           {/* Marka */}
           <div>
             <Logo href={logoHref} />
@@ -49,7 +49,7 @@ export function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 transition-colors hover:bg-[#25D366] hover:text-white"
+                className="grid h-11 w-11 place-items-center rounded-xl bg-white/5 transition-colors hover:bg-[#25D366] hover:text-white"
               >
                 <MessageCircle className="h-5 w-5" />
               </a>
@@ -60,7 +60,7 @@ export function Footer({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className={`grid h-10 w-10 place-items-center rounded-xl bg-white/5 transition-colors hover:text-white ${s.hover}`}
+                  className={`grid h-11 w-11 place-items-center rounded-xl bg-white/5 transition-colors hover:text-white ${s.hover}`}
                 >
                   <s.icon className="h-5 w-5" />
                 </a>
@@ -71,16 +71,16 @@ export function Footer({
           {/* Nawigacja */}
           <div>
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">Nawigacja</h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-2 grid grid-cols-2 text-sm sm:mt-4 sm:block sm:space-y-2.5">
               {items.map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} className="transition-colors hover:text-gold-300">
+                  <a href={n.href} className="flex min-h-11 items-center transition-colors hover:text-gold-300 sm:inline">
                     {n.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href={crossLink.href} className="transition-colors hover:text-gold-300">
+                <a href={crossLink.href} className="flex min-h-11 items-center transition-colors hover:text-gold-300 sm:inline">
                   {crossLink.label}
                 </a>
               </li>
@@ -90,18 +90,18 @@ export function Footer({
           {/* Kontakt */}
           <div>
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">Kontakt</h3>
-            <ul className="mt-4 space-y-3 text-sm">
+            <ul className="mt-2 text-sm sm:mt-4 sm:space-y-3">
               <li>
-                <a href={site.phoneHref} className="flex items-center gap-2.5 transition-colors hover:text-gold-300">
+                <a href={site.phoneHref} className="flex min-h-11 items-center gap-2.5 transition-colors hover:text-gold-300 sm:min-h-0">
                   <Phone className="h-4 w-4 text-gold-400" /> {site.phone}
                 </a>
               </li>
               <li>
-                <a href={site.emailHref} className="flex items-center gap-2.5 transition-colors hover:text-gold-300">
+                <a href={site.emailHref} className="flex min-h-11 items-center gap-2.5 transition-colors hover:text-gold-300 sm:min-h-0">
                   <Mail className="h-4 w-4 text-gold-400" /> {site.email}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5">
+              <li className="flex items-start gap-2.5 pt-2 sm:pt-0">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" /> {site.area}
               </li>
             </ul>
@@ -137,7 +137,7 @@ export function Footer({
           <p>
             © {year} {site.name} — {site.role}.
           </p>
-          <div className="flex gap-5">
+          <div className="flex gap-5 max-sm:[&>a]:flex max-sm:[&>a]:min-h-11 max-sm:[&>a]:items-center">
             <a href="polityka-prywatnosci.html" className="transition-colors hover:text-gold-300">
               Polityka prywatności
             </a>

@@ -50,7 +50,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
     <div className="grid gap-8 lg:grid-cols-[1fr_1.05fr]">
       {/* Teaser — haczyk */}
       <div className="relative flex flex-col justify-center">
-        <span className="eyebrow w-fit">
+        <span className="eyebrow w-fit max-sm:tracking-[0.06em]">
           <Sparkles className="h-3.5 w-3.5" /> Twoja wstępna analiza jest gotowa
         </span>
         {/* Nagłówkiem jest sam niższy rachunek — nigdy większy niż rachunek. Zarobek na taryfie
@@ -94,7 +94,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
       </div>
 
       {/* Formularz lead magnet */}
-      <div className="rounded-3xl border border-gold-400/25 bg-white/[0.04] p-6 shadow-glow-gold backdrop-blur-sm sm:p-8">
+      <div className="rounded-3xl border border-gold-400/25 bg-white/[0.04] p-4 shadow-glow-gold backdrop-blur-sm sm:p-8">
         <h3 className="font-display text-xl font-bold text-white">Odblokuj pełne wyniki</h3>
         <p className="mt-1.5 text-sm text-white/70">
           Oddzwonię i omówię wyniki. E-mail opcjonalnie — wyślę na niego pełną analizę. Bez spamu.
@@ -142,7 +142,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
                 inputMode="numeric"
                 autoComplete="postal-code"
                 className="field"
-                placeholder="40-750"
+                placeholder="20-001"
                 value={form.postalCode}
                 onChange={(e) => set('postalCode', e.target.value)}
               />
@@ -186,7 +186,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
           <label className="flex items-start gap-3 text-xs leading-relaxed text-white/70">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
               checked={form.consent}
               onChange={(e) => set('consent', e.target.checked)}
             />
@@ -203,7 +203,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
           <label className="flex items-start gap-3 text-xs leading-relaxed text-white/60">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
               checked={form.marketingConsent}
               onChange={(e) => set('marketingConsent', e.target.checked)}
             />
@@ -226,7 +226,7 @@ export function LeadGate({ result, onUnlock, onBack }: Props) {
           </div>
 
           <div className="flex items-center justify-center gap-4 text-xs text-white/60">
-            <button type="button" onClick={onBack} className="flex items-center gap-1 hover:text-white/70">
+            <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-1 whitespace-nowrap hover:text-white/70">
               <ArrowLeft className="h-3.5 w-3.5" /> Zmień dane
             </button>
             <span className="flex items-center gap-1">

@@ -104,11 +104,11 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             <span className="font-bold text-gold-300">{Math.round(result.billReduction * 100)}%</span>. Oto szczegóły.
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <a
             href="#kontakt"
             onClick={() => track.ctaClick('results_book_top')}
-            className="btn-primary group !py-2.5 !text-sm"
+            className="btn-primary group min-h-11 whitespace-nowrap !py-2.5 !text-sm"
           >
             Zarezerwuj 15-min rozmowę
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -116,7 +116,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           <button
             type="button"
             onClick={onRecalculate}
-            className="flex items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:border-white/35 hover:text-white"
+            className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:border-white/35 hover:text-white"
           >
             <RefreshCw className="h-4 w-4" /> Przelicz ponownie
           </button>
@@ -124,48 +124,54 @@ export function Results({ result, input, name, onRecalculate }: Props) {
       </div>
 
       {/* Główne metryki */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card relative overflow-hidden p-6">
+      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="card relative flex items-center gap-4 overflow-hidden p-4 sm:block sm:p-6">
           <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gold-400/10 blur-2xl" />
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold-400/15 text-gold-300">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-300">
             <PiggyBank className="h-6 w-6" />
           </span>
-          <p className="mt-4 text-sm text-white/70">Łączna korzyść rocznie</p>
-          <p className="mt-1 font-display text-3xl font-extrabold text-gradient">
-            <CountUp to={result.annualSavings} suffix={' zł'} />
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-white/60">
-            {formatZl(result.billSavings)} niższy rachunek
-            {result.tariffGain > 0 && <> + {formatZl(result.tariffGain)} z taryfy dynamicznej</>}
-          </p>
+          <div>
+            <p className="text-sm text-white/70 sm:mt-4">Łączna korzyść rocznie</p>
+            <p className="mt-1 font-display text-3xl font-extrabold text-gradient">
+              <CountUp to={result.annualSavings} suffix={' zł'} />
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-white/60">
+              {formatZl(result.billSavings)} niższy rachunek
+              {result.tariffGain > 0 && <> + {formatZl(result.tariffGain)} z taryfy dynamicznej</>}
+            </p>
+          </div>
         </div>
 
-        <div className="card relative overflow-hidden p-6">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-500/20 text-brand-300">
+        <div className="card relative flex items-center gap-4 overflow-hidden p-4 sm:block sm:p-6">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-500/20 text-brand-300">
             <Clock className="h-6 w-6" />
           </span>
-          <p className="mt-4 text-sm text-white/70">
-            {result.subsidy > 0 ? 'Zwrot po dofinansowaniu' : 'Czas zwrotu'}
-          </p>
-          <p className="mt-1 font-display text-3xl font-extrabold text-white">
-            <CountUp to={result.paybackYears} decimals={1} suffix=" lat" />
-          </p>
-          <p className="mt-1 text-xs text-emerald-300/80">
-            {result.subsidy > 0 ? 'z dotacją na magazyn energii' : 'bez dotacji'}
-          </p>
+          <div>
+            <p className="text-sm text-white/70 sm:mt-4">
+              {result.subsidy > 0 ? 'Zwrot po dofinansowaniu' : 'Czas zwrotu'}
+            </p>
+            <p className="mt-1 font-display text-3xl font-extrabold text-white">
+              <CountUp to={result.paybackYears} decimals={1} suffix=" lat" />
+            </p>
+            <p className="mt-1 text-xs text-emerald-300/80">
+              {result.subsidy > 0 ? 'z dotacją na magazyn energii' : 'bez dotacji'}
+            </p>
+          </div>
         </div>
 
-        <div className="card relative overflow-hidden p-6">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
+        <div className="card relative flex items-center gap-4 overflow-hidden p-4 sm:block sm:p-6">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
             <Leaf className="h-6 w-6" />
           </span>
-          <p className="mt-4 text-sm text-white/70">Redukcja CO₂ rocznie</p>
-          <p className="mt-1 font-display text-3xl font-extrabold text-white">
-            <CountUp to={result.co2PerYear} suffix=" kg" />
-          </p>
-          <p className="mt-1 text-xs text-white/60">
-            ~{formatNumber(Math.round(result.co2Over20y / 1000))} ton w 20 lat
-          </p>
+          <div>
+            <p className="text-sm text-white/70 sm:mt-4">Redukcja CO₂ rocznie</p>
+            <p className="mt-1 font-display text-3xl font-extrabold text-white">
+              <CountUp to={result.co2PerYear} suffix=" kg" />
+            </p>
+            <p className="mt-1 text-xs text-white/60">
+              ~{formatNumber(Math.round(result.co2Over20y / 1000))} ton w 20 lat
+            </p>
+          </div>
         </div>
       </div>
 
@@ -184,8 +190,8 @@ export function Results({ result, input, name, onRecalculate }: Props) {
       )}
 
       {/* Rekomendacja systemu */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card flex items-center gap-4 p-6">
+      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="card flex items-center gap-4 p-4 sm:p-6">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-300">
             <Sun className="h-6 w-6" />
           </span>
@@ -197,7 +203,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           </div>
         </div>
 
-        <div className="card flex items-center gap-4 p-6">
+        <div className="card flex items-center gap-4 p-4 sm:p-6">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-300">
             <BatteryCharging className="h-6 w-6" />
           </span>
@@ -209,7 +215,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           </div>
         </div>
 
-        <div className="card flex items-center justify-between gap-2 p-6">
+        <div className="card flex items-center justify-between gap-2 p-4 sm:p-6">
           <div>
             <p className="text-sm text-white/70">Autokonsumpcja</p>
             <p className="text-xs text-white/60">udział własnej energii</p>
@@ -219,7 +225,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
       </div>
 
       {/* Projekcja długoterminowa + wykres */}
-      <div className="card p-6 sm:p-8">
+      <div className="card p-4 sm:p-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
             <h4 className="font-display text-lg font-bold text-white">Twoja korzyść w czasie</h4>
@@ -227,16 +233,17 @@ export function Results({ result, input, name, onRecalculate }: Props) {
               Niższy rachunek{result.tariffGain > 0 ? ' i zarobek na taryfie dynamicznej' : ''} łącznie, z
               uwzględnieniem wzrostu cen energii (~5%/rok).
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            {/* Telefon: kwoty jedna pod drugą — w dwóch kolumnach sześciocyfrowe były ucinane */}
+            <div className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-4">
+              <div className="flex items-baseline justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:block sm:p-4">
                 <p className="text-xs text-white/65">W ciągu 10 lat</p>
-                <p className="mt-1 font-display text-2xl font-extrabold text-gradient">
+                <p className="whitespace-nowrap font-display text-2xl font-extrabold text-gradient sm:mt-1">
                   <CountUp to={result.savings10y} suffix={' zł'} />
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="flex items-baseline justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:block sm:p-4">
                 <p className="text-xs text-white/65">W ciągu 20 lat</p>
-                <p className="mt-1 font-display text-2xl font-extrabold text-gradient">
+                <p className="whitespace-nowrap font-display text-2xl font-extrabold text-gradient sm:mt-1">
                   <CountUp to={result.savings20y} suffix={' zł'} />
                 </p>
               </div>
@@ -248,7 +255,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
 
       {/* Podsumowanie inwestycji */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="card flex items-center gap-4 p-6">
+        <div className="card flex items-center gap-4 p-4 sm:p-6">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
             <BadgePercent className="h-6 w-6" />
           </span>
@@ -262,7 +269,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
             </p>
           </div>
         </div>
-        <div className="card flex flex-col justify-center p-6">
+        <div className="card flex flex-col justify-center p-4 sm:p-6">
           <p className="text-sm text-white/70">Roczna produkcja energii</p>
           <p className="mt-1 font-display text-2xl font-bold text-white">
             {formatNumber(result.pvProduction)} kWh
@@ -271,7 +278,7 @@ export function Results({ result, input, name, onRecalculate }: Props) {
       </div>
 
       {/* CTA */}
-      <div className="relative overflow-hidden rounded-3xl border border-gold-400/25 bg-gradient-to-br from-gold-400/15 via-ink-800 to-ink-900 p-6 text-center sm:p-8">
+      <div className="relative overflow-hidden rounded-3xl border border-gold-400/25 bg-gradient-to-br from-gold-400/15 via-ink-800 to-ink-900 p-4 py-6 text-center sm:p-8">
         <h4 className="font-display text-xl font-bold text-white sm:text-2xl">
           Następny krok: zarezerwuj bezpłatną 15-min rozmowę
         </h4>
@@ -279,8 +286,8 @@ export function Results({ result, input, name, onRecalculate }: Props) {
           To wynik orientacyjny. Na 15-minutowej rozmowie przejdę z Tobą przez dobór systemu, ofertę i czas zwrotu —
           w dogodnej dla Ciebie porze, bez zobowiązań.
         </p>
-        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href="#kontakt" onClick={() => track.ctaClick('results_book')} className="btn-primary group">
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row sm:items-center">
+          <a href="#kontakt" onClick={() => track.ctaClick('results_book')} className="btn-primary group whitespace-nowrap max-sm:!px-4">
             Zarezerwuj 15-min rozmowę
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </a>

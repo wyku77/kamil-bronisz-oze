@@ -99,19 +99,19 @@ export function Calculator() {
       <div className="pointer-events-none absolute -right-20 top-20 h-80 w-80 rounded-full bg-gold-400/10 blur-3xl" />
 
       <div className="container-px relative">
-        <Reveal className="mx-auto max-w-2xl text-center">
+        <Reveal className="max-w-2xl sm:mx-auto sm:text-center">
           <span className="eyebrow">
             <CalcIcon className="h-3.5 w-3.5" /> Kalkulator oszczędności
           </span>
           <h2 className="mt-5 h-section text-white">Sprawdź, ile zaoszczędzisz w 60 sekund</h2>
-          <p className="mt-5 text-lg leading-relaxed text-white/65">
+          <p className="lead mt-4 sm:mt-5">
             Podaj kilka informacji o swoim obiekcie, a kalkulator dobierze instalację, magazyn energii i policzy Twoje
             oszczędności oraz czas zwrotu inwestycji.
           </p>
         </Reveal>
 
-        <div ref={panelRef} className="mx-auto mt-12 max-w-5xl scroll-mt-28">
-          <div className="rounded-[2rem] border border-white/10 bg-ink-950/60 p-6 shadow-card backdrop-blur-sm sm:p-8 lg:p-10">
+        <div ref={panelRef} className="mx-auto mt-8 max-w-5xl scroll-mt-20 sm:mt-12 sm:scroll-mt-28">
+          <div className="rounded-[2rem] border border-white/10 bg-ink-950/60 p-4 shadow-card backdrop-blur-sm sm:p-8 lg:p-10">
             <AnimatePresence mode="wait">
               {stage === 'form' && (
                 <motion.div

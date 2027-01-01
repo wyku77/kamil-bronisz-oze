@@ -127,11 +127,12 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
               className="absolute right-0 top-0 flex h-full w-[82%] max-w-sm flex-col bg-ink-900 p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between">
-                <Logo href={logoHref} />
+                {/* compact: z podpisem logo ściskało przycisk „X" do 20 px i spychało go na krawędź */}
+                <Logo href={logoHref} compact />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="grid h-11 w-11 place-items-center rounded-xl border border-white/15 text-white"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 text-white"
                   aria-label="Zamknij menu"
                 >
                   <X className="h-5 w-5" />
@@ -159,7 +160,7 @@ export function Navbar({ items = nav, mobileItems, pill = defaultPill, ctaHref =
               </div>
 
               <div className="mt-auto flex flex-col gap-3 border-t border-white/10 pt-6">
-                <a href={site.phoneHref} className="flex items-center gap-2 font-semibold text-white">
+                <a href={site.phoneHref} className="flex min-h-11 items-center gap-2 font-semibold text-white">
                   <Phone className="h-4 w-4 text-gold-400" />
                   {site.phone}
                 </a>

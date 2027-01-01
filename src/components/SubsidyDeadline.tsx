@@ -64,7 +64,7 @@ export function SubsidyDeadline() {
   return (
     <div className="border-y border-gold-400/20 bg-gradient-to-r from-gold-400/10 via-ink-900 to-ink-900">
       <div className="container-px py-3.5">
-        <div className="flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-5 sm:text-left">
+        <div className="flex flex-col items-start justify-center gap-2.5 text-left sm:flex-row sm:items-center sm:gap-5">
           {counting ? (
             <div className="flex shrink-0 items-center gap-3">
               {/* Cyfry w kafelkach tylko wizualnie; czytnik ekranu dostaje pełne zdanie poniżej */}
@@ -89,8 +89,8 @@ export function SubsidyDeadline() {
               </span>
             </div>
           ) : (
-            <span className="flex shrink-0 items-center gap-2 text-gold-300">
-              <Clock className="h-4 w-4" />
+            <span className="flex items-start gap-2 text-gold-300 sm:items-center lg:shrink-0">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
               <span className="font-display text-sm font-bold text-white">
                 {started ? subsidyDeadline.passed : <span className="text-gradient">{subsidyDeadline.badge}</span>}
               </span>
@@ -99,11 +99,11 @@ export function SubsidyDeadline() {
           <p className="text-sm leading-relaxed text-white/70">
             {started ? subsidyDeadline.textStarted : subsidyDeadline.text}
           </p>
-          <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 sm:ml-auto">
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
             <a
               href="#kontakt"
               onClick={() => track.ctaClick('subsidy_deadline')}
-              className="btn-primary !py-2 !text-xs"
+              className="btn-primary min-h-11 w-full !py-2 sm:min-h-0 sm:w-auto sm:!text-xs"
             >
               {subsidyDeadline.cta}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -115,7 +115,7 @@ export function SubsidyDeadline() {
                   setOpen(true)
                   track.ctaClick('subsidy_notify_open')
                 }}
-                className="btn-ghost !py-2 !text-xs"
+                className="btn-ghost min-h-11 w-full !py-2 sm:min-h-0 sm:w-auto sm:!text-xs"
               >
                 <Bell className="h-3.5 w-3.5" /> {notify.button}
               </button>
@@ -140,7 +140,7 @@ export function SubsidyDeadline() {
                     aria-label={notify.placeholder}
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
-                    className="field !py-2.5 text-sm"
+                    className="field !py-2.5"
                   />
                   <button
                     type="submit"

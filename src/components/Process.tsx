@@ -14,15 +14,15 @@ export function Process() {
             <span className="eyebrow">{process.eyebrow}</span>
             <h2 className="mt-5 h-section text-white">{process.title}</h2>
           </div>
-          <p className="text-lg leading-relaxed text-white/65">{process.lead}</p>
+          <p className="lead">{process.lead}</p>
         </Reveal>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-2 lg:grid-cols-4">
           {process.steps.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.08} className="relative">
               {/* Na telefonie ikona obok tekstu, a numer w rogu — karta o ok. 1/3 niższa. Od sm jak dotąd. */}
               <div className="card relative h-full p-5 sm:p-7">
-                <span className="absolute right-5 top-4 font-display text-3xl font-extrabold text-white/10 sm:hidden">
+                <span className="absolute right-4 top-4 font-display text-2xl font-extrabold text-white/10 sm:hidden">
                   {s.n}
                 </span>
                 <div className="flex items-start gap-4 sm:block">
@@ -44,8 +44,8 @@ export function Process() {
                   )}
                   <span className="hidden font-display text-4xl font-extrabold text-white/10 sm:inline">{s.n}</span>
                 </div>
-                <div className="pr-8 sm:pr-0">
-                  <h3 className="font-display text-lg font-bold text-white sm:mt-5">{s.title}</h3>
+                <div>
+                  <h3 className="pr-8 font-display text-lg sm:pr-0 font-bold text-white sm:mt-5">{s.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-white/60 sm:mt-2.5">{s.text}</p>
                 </div>
                 </div>
@@ -61,7 +61,7 @@ export function Process() {
           ))}
         </div>
 
-        <Reveal className="mt-10 text-center">
+        <Reveal className="mt-8 text-center sm:mt-10">
           <a href="#kontakt" className="btn-primary group">
             Zacznij od bezpłatnej analizy
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

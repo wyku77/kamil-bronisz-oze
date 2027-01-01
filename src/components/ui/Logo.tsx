@@ -1,6 +1,8 @@
 type LogoProps = {
   className?: string
   href?: string
+  /** Bez podpisu pod nazwą — do wąskich miejsc (menu na telefonie). */
+  compact?: boolean
 }
 
 /**
@@ -9,7 +11,7 @@ type LogoProps = {
  * ikona 40 px (radius 12, gradient 135° #ecd28a → #d4a017 → #bb8718), nazwa Sora 800 18 px,
  * podpis 11 px, wersaliki, odstęp liter 0.14em, w jednej linii.
  */
-export function Logo({ className = '', href = '#top' }: LogoProps) {
+export function Logo({ className = '', href = '#top', compact = false }: LogoProps) {
   return (
     <a
       href={href}
@@ -25,9 +27,11 @@ export function Logo({ className = '', href = '#top' }: LogoProps) {
         <span className="font-display text-[18px] font-extrabold leading-none tracking-[-0.01em] text-white">
           Kamil <span className="text-gradient">Bronisz</span>
         </span>
-        <span className="mt-[5px] whitespace-nowrap text-[11px] font-semibold uppercase leading-none tracking-[0.14em] text-white/60">
-          Konsultant energetyczny
-        </span>
+        {!compact && (
+          <span className="mt-[5px] whitespace-nowrap text-[11px] font-semibold uppercase leading-none tracking-[0.14em] text-white/60">
+            Konsultant energetyczny
+          </span>
+        )}
       </span>
     </a>
   )

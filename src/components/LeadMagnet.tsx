@@ -51,11 +51,11 @@ export function LeadMagnet() {
   const unlocked = status === 'done'
 
   return (
-    <section id="poradnik" className="relative overflow-hidden bg-ink-900 py-16 sm:py-20">
+    <section id="poradnik" className="relative overflow-hidden bg-ink-900 py-12 sm:py-20">
       <div className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-gold-400/10 blur-3xl" />
       <div className="container-px relative">
-        <Reveal className="mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 shadow-card sm:p-10">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+        <Reveal className="mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] p-5 shadow-card sm:p-10">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-center">
             <div>
               <span className="eyebrow">{leadMagnet.eyebrow}</span>
               <h2 className="mt-4 font-display text-2xl font-bold text-white sm:text-3xl">{leadMagnet.title}</h2>
@@ -148,7 +148,8 @@ export function LeadMagnet() {
                     width={1200}
                     height={1200}
                     alt={leadMagnet.coverAlt}
-                    className="block h-auto w-full rounded-2xl border border-white/10 shadow-card"
+                    // telefon: niższy kadr z tytułem checklisty — pełny kwadrat spychał formularz poza ekran
+                    className="block aspect-[3/2] w-full rounded-2xl border border-white/10 object-cover object-[50%_32%] shadow-card sm:aspect-square"
                   />
                   <figcaption className="mt-3 text-center text-xs font-medium text-white/60">
                     🔒 Pełna checklista po zostawieniu numeru

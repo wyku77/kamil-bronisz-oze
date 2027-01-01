@@ -83,9 +83,9 @@
     @apply inline-flex items-center gap-2 rounded-full border border-gold-400/25 bg-gold-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-300 backdrop-blur;
   }
 
-  /* py-16/py-20 (było py-20/py-28) — strona na komputerze była długa na ok. 16,6 ekranu */
+  /* Telefon py-12, od sm py-20 (było py-20/py-28) — strona na komputerze była długa na ok. 16,6 ekranu */
   .section {
-    @apply scroll-mt-24 py-16 sm:py-20;
+    @apply scroll-mt-24 py-12 sm:py-20;
   }
 
   /* Nagłówek sekcji „po lewej, opis po prawej" (od lg) — przełamuje powtarzalny układ
@@ -95,16 +95,45 @@
   }
 
   .h-section {
-    @apply font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl;
+    @apply text-balance font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl;
   }
 
-  /* Pola formularzy (na ciemnym tle) */
+  /* Opis pod nagłówkiem sekcji */
+  .lead {
+    @apply text-base leading-relaxed text-white/65 sm:text-lg;
+  }
+
+  /* Pola formularzy (na ciemnym tle). Na telefonie 16 px — przy mniejszym tekście iPhone
+     sam przybliża stronę po dotknięciu pola i trzeba ją ręcznie pomniejszać. */
   .field {
-    @apply w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/60 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30;
+    @apply w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-base text-white sm:text-sm placeholder:text-white/60 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30;
   }
 
   .field-label {
     @apply mb-1.5 block text-sm font-medium text-white/70;
+  }
+
+  /* Suwak: pole dotyku ma 44 px wysokości, kółko 28 px — wcześniej trzeba było trafić palcem w 8 px. */
+  .range {
+    @apply h-11 w-full cursor-pointer appearance-none bg-transparent focus:outline-none;
+  }
+  .range::-webkit-slider-runnable-track {
+    @apply h-2 rounded-full bg-white/15;
+  }
+  .range::-moz-range-track {
+    @apply h-2 rounded-full bg-white/15;
+  }
+  .range::-webkit-slider-thumb {
+    @apply -mt-2.5 h-7 w-7 appearance-none rounded-full border-4 border-ink-950 bg-gold-400 shadow-glow-gold;
+  }
+  .range::-moz-range-thumb {
+    @apply h-5 w-5 rounded-full border-4 border-ink-950 bg-gold-400;
+  }
+  .range:focus-visible::-webkit-slider-thumb {
+    @apply ring-2 ring-gold-200;
+  }
+  .range:focus-visible::-moz-range-thumb {
+    @apply ring-2 ring-gold-200;
   }
 
   /* Pole-pułapka na boty (Honeypot.tsx) — poza ekranem, nie „display:none”,

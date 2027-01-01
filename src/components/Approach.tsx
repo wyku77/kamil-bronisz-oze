@@ -1,4 +1,5 @@
-import { Check, X } from 'lucide-react'
+import { useState } from 'react'
+import { Check, ChevronDown, X } from 'lucide-react'
 import { approach } from '../data/content'
 import { Reveal } from './ui/Reveal'
 // Ikony 3D nagłówków kolumn. Akwizytor jest celowo w chłodnej szarości (bez złota),
@@ -7,19 +8,22 @@ import ikonaAkwizytor from '../assets/grafiki/ikony/akwizytor.webp'
 import ikonaKonsultant from '../assets/grafiki/ikony/konsultant.webp'
 
 export function Approach() {
+  // Na telefonie tabela jest zwinięta pod przyciskiem (od sm zawsze widoczna)
+  const [showTable, setShowTable] = useState(false)
+
   return (
     <section id="dlaczego-ja" className="section relative overflow-hidden bg-ink-950">
       <div className="pointer-events-none absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-brand-500/10 blur-3xl" />
       <div className="container-px relative">
-        <Reveal className="mx-auto max-w-2xl text-center">
+        <Reveal className="max-w-2xl sm:mx-auto sm:text-center">
           <span className="eyebrow">{approach.eyebrow}</span>
           <h2 className="mt-5 h-section text-white">{approach.title}</h2>
-          <p className="mt-5 text-lg leading-relaxed text-white/65">{approach.lead}</p>
+          <p className="lead mt-4 sm:mt-5">{approach.lead}</p>
         </Reveal>
 
         {/* Kontrast: akwizytor vs konsultant */}
-        <div className="mx-auto mt-12 grid max-w-4xl gap-5 sm:grid-cols-2">
-          <Reveal direction="right" className="rounded-3xl border border-white/10 bg-white/[0.02] p-6">
+        <div className="mx-auto mt-8 grid max-w-4xl gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-5">
+          <Reveal direction="right" className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 sm:p-6">
             <p className="flex items-center gap-3 font-display text-lg font-bold text-white/80">
               <img
                 loading="lazy"
@@ -46,7 +50,7 @@ export function Approach() {
 
           <Reveal
             direction="left"
-            className="rounded-3xl border border-gold-400/30 bg-gradient-to-br from-gold-400/10 to-ink-900 p-6 shadow-glow-gold"
+            className="rounded-3xl border border-gold-400/30 bg-gradient-to-br from-gold-400/10 to-ink-900 p-5 shadow-glow-gold sm:p-6"
           >
             <p className="flex items-center gap-3 font-display text-lg font-bold text-white">
               <img
@@ -74,27 +78,39 @@ export function Approach() {
         </div>
 
         {/* Tabela porównawcza */}
-        <Reveal className="mx-auto mt-10 max-w-4xl">
-          <h3 className="text-center font-display text-lg font-bold text-white">{approach.table.title}</h3>
-          <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
-            <table className="w-full border-collapse text-sm">
+        <Reveal className="mx-auto mt-4 max-w-4xl sm:mt-10">
+          <button
+            type="button"
+            onClick={() => setShowTable((v) => !v)}
+            aria-expanded={showTable}
+            aria-controls="porownanie-pv"
+            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/[0.03] px-4 py-3 text-left text-sm font-semibold text-gold-300 sm:hidden"
+          >
+            Porównaj: sama fotowoltaika a fotowoltaika z magazynem
+            <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${showTable ? 'rotate-180' : ''}`} />
+          </button>
+          <div id="porownanie-pv" className={showTable ? '' : 'hidden sm:block'}>
+          <h3 className="hidden text-center font-display text-lg font-bold text-white sm:block">{approach.table.title}</h3>
+          <div className="mt-3 overflow-hidden rounded-2xl sm:mt-5 border border-white/10">
+            <table className="w-full border-collapse text-[13px] sm:text-sm">
               <thead>
                 <tr className="bg-white/[0.04] text-left">
-                  <th className="px-4 py-3 font-medium text-white/60">{approach.table.head[0]}</th>
-                  <th className="px-4 py-3 text-center font-medium text-white/60">{approach.table.head[1]}</th>
-                  <th className="px-4 py-3 text-center font-semibold text-gold-300">{approach.table.head[2]}</th>
+                  <th className="px-2.5 py-3 sm:px-4 font-medium text-white/60">{approach.table.head[0]}</th>
+                  <th className="px-2.5 py-3 sm:px-4 text-center font-medium text-white/60">{approach.table.head[1]}</th>
+                  <th className="px-2.5 py-3 sm:px-4 text-center font-semibold text-gold-300">{approach.table.head[2]}</th>
                 </tr>
               </thead>
               <tbody>
                 {approach.table.rows.map((r, i) => (
                   <tr key={r.label} className={i % 2 ? 'bg-white/[0.015]' : ''}>
-                    <td className="px-4 py-3 text-white/75">{r.label}</td>
-                    <td className="px-4 py-3 text-center text-white/60">{r.pv}</td>
-                    <td className="px-4 py-3 text-center font-medium text-gold-200">{r.full}</td>
+                    <td className="px-2.5 py-3 sm:px-4 text-white/75">{r.label}</td>
+                    <td className="px-2.5 py-3 sm:px-4 text-center text-white/60">{r.pv}</td>
+                    <td className="px-2.5 py-3 sm:px-4 text-center font-medium text-gold-200">{r.full}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         </Reveal>
       </div>

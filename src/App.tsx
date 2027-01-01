@@ -37,14 +37,15 @@ export default function App() {
         <Benefits />
         <Approach />
         <SubsidyDeadline />
-        <SectionCTA {...sectionCtas.afterBenefits} />
+        {/* Na telefonie bez tego paska: wypadał tuż pod przyciskiem z paska dotacji (dwa złote przyciski z rzędu) */}
+        <SectionCTA {...sectionCtas.afterBenefits} hideOnMobile />
         <EnergyStorage />
         <Process />
         <Calculator />
         <Testimonials />
         <SectionCTA {...sectionCtas.afterTestimonials} />
         <About />
-        <FAQ />
+        <FAQ mobileLimit={7} />
         <LeadMagnet />
         <Contact />
       </main>

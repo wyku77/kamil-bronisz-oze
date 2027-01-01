@@ -18,7 +18,17 @@ function renderBold(text: string) {
 
 type FAQData = { eyebrow: string; title: string; lead: string; items: { q: string; a: string }[] }
 
-export function FAQ({ data = faq }: { data?: FAQData } = {}) {
+type FAQProps = {
+  data?: FAQData
+  /** Ile pytań widać na telefonie, zanim ktoś rozwinie resztę. Bez tej wartości — wszystkie. */
+  mobileLimit?: number
+}
+
+export function FAQ({ data = faq, mobileLimit }: FAQProps = {}) {
+  const [showAll, setShowAll] = useState(false)
+  // Ukryte pytania zostają w HTML (tylko klasa CSS na telefonie), więc zgadzają się z FAQPage w <head>.
+  const limit = mobileLimit && !showAll ? mobileLimit : data.items.length
+  const ukryte = data.items.length - limit
   const [open, setOpen] = useState<number | null>(0)
   const polowa = Math.ceil(data.items.length / 2)
   const zNumerem = data.items.map((item, i) => ({ item, i }))
@@ -34,12 +44,12 @@ export function FAQ({ data = faq }: { data?: FAQData } = {}) {
             </span>
             <h2 className="mt-5 h-section text-slate-900">{data.title}</h2>
           </div>
-          <p className="text-lg leading-relaxed text-slate-600">{data.lead}</p>
+          <p className="text-base leading-relaxed text-slate-600 sm:text-lg">{data.lead}</p>
         </Reveal>
 
         {/* Od lg dwie niezależne kolumny (każda rozwija się osobno) — jedna kolumna 14 pytań
             zajmowała ok. 1,9 ekranu. Kolejność czytania: najpierw lewa, potem prawa. */}
-        <Reveal className="mt-10 grid items-start gap-3 lg:grid-cols-2 lg:gap-5">
+        <Reveal className="mt-8 grid items-start gap-3 sm:mt-10 lg:grid-cols-2 lg:gap-5">
           {kolumny.map((kol, k) => (
             <div key={k} className="space-y-3">
               {kol.map(({ item, i }) => {
@@ -47,14 +57,14 @@ export function FAQ({ data = faq }: { data?: FAQData } = {}) {
                 return (
                   <div
                     key={item.q}
-                    className={`overflow-hidden rounded-2xl border transition-colors ${
+                    className={`${i >= limit ? 'hidden sm:block' : ''} overflow-hidden rounded-2xl border transition-colors ${
                       isOpen ? 'border-gold-400 bg-white shadow-sm' : 'border-slate-200 bg-white/70'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setOpen(isOpen ? null : i)}
-                      className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+                      className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left sm:px-6 sm:py-5"
                       aria-expanded={isOpen}
                     >
                       <span className="font-display text-base font-semibold text-slate-900 sm:text-lg">{item.q}</span>
@@ -77,7 +87,7 @@ export function FAQ({ data = faq }: { data?: FAQData } = {}) {
                       }`}
                     >
                       <div className="overflow-hidden" aria-hidden={!isOpen}>
-                        <p className="px-6 pb-5 leading-relaxed text-slate-600">{renderBold(item.a)}</p>
+                        <p className="px-4 pb-4 leading-relaxed sm:px-6 sm:pb-5 text-slate-600">{renderBold(item.a)}</p>
                       </div>
                     </div>
                   </div>
@@ -85,6 +95,15 @@ export function FAQ({ data = faq }: { data?: FAQData } = {}) {
               })}
             </div>
           ))}
+          {ukryte > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 font-semibold text-slate-900 sm:hidden"
+            >
+              <Plus className="h-4 w-4" /> Pokaż pozostałe pytania ({ukryte})
+            </button>
+          )}
         </Reveal>
       </div>
     </section>

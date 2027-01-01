@@ -98,19 +98,20 @@ export function Contact() {
       <div className="pointer-events-none absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-gold-400/15 blur-3xl" />
 
       <div className="container-px relative">
-        <Reveal className="mx-auto max-w-2xl text-center">
+        <Reveal className="max-w-2xl sm:mx-auto sm:text-center">
           <span className="eyebrow">Kontakt • bezpłatnie</span>
           <h2 className="mt-5 h-section text-white">Umów bezpłatną analizę energetyczną</h2>
-          <p className="mt-5 text-lg leading-relaxed text-white/65">
+          <p className="lead mt-4 sm:mt-5">
             Zostaw numer — oddzwonię w ciągu godziny, sprawdzę Twoje możliwości i powiem, ile możesz zaoszczędzić oraz
             czy łapiesz się na dotację. Bez zobowiązań i bez nachalnej sprzedaży.
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+        {/* grid-cols-1 (minmax(0,1fr)): bez tego długi adres e-mail rozpychał karty do krawędzi telefonu */}
+        <div className="mt-8 grid grid-cols-1 gap-8 sm:mt-14 lg:grid-cols-[1fr_1.1fr]">
           {/* Profil + kontakt — na mobile POD formularzem (order), na desktopie po lewej */}
           <Reveal direction="right" className="order-2 space-y-4 lg:order-1">
-            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:gap-4 sm:p-5">
               {/* object-top: w kwadracie widać całą głowę (środek kadru ucinał czubek głowy) */}
               <SmartImage
                 src={about.photo}
@@ -126,9 +127,9 @@ export function Contact() {
             <a
               href={site.phoneHref}
               onClick={() => track.ctaClick('contact_phone')}
-              className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-colors hover:bg-white/[0.08]"
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:gap-4 sm:p-5 transition-colors hover:bg-white/[0.08]"
             >
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-gold-400/20 text-gold-300">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gold-400/20 text-gold-300">
                 <Phone className="h-6 w-6" />
               </span>
               <span>
@@ -140,14 +141,14 @@ export function Contact() {
             <a
               href={site.emailHref}
               onClick={() => track.ctaClick('contact_email')}
-              className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-colors hover:bg-white/[0.08]"
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:gap-4 sm:p-5 transition-colors hover:bg-white/[0.08]"
             >
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-500/20 text-brand-300">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-500/20 text-brand-300">
                 <Mail className="h-6 w-6" />
               </span>
               <span>
                 <span className="block text-sm text-white/65">Napisz e-mail</span>
-                <span className="font-medium">{site.email}</span>
+                <span className="text-sm font-medium max-[340px]:text-xs sm:text-base">{site.email}</span>
               </span>
             </a>
 
@@ -169,7 +170,7 @@ export function Contact() {
 
           {/* Formularz — na mobile NAD profilem */}
           <Reveal direction="left" className="order-1 lg:order-2">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-sm sm:p-8">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl backdrop-blur-sm sm:p-8">
               {sent ? (
                 <div className="flex h-full min-h-[420px] flex-col items-center justify-center text-center">
                   <span className="grid h-16 w-16 place-items-center rounded-full bg-gold-400/20 text-gold-300">
@@ -206,6 +207,7 @@ export function Contact() {
                           <button
                             key={o.value}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => {
                               set('timeframe', o.value)
                               setError(null)
@@ -291,12 +293,21 @@ export function Contact() {
                   <label className="flex items-start gap-3 text-xs leading-relaxed text-white/70">
                     <input
                       type="checkbox"
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
+                      className="mt-0.5 h-5 w-5 shrink-0 rounded border-white/30 bg-transparent text-gold-500 focus:ring-gold-400"
                       checked={form.consent}
                       onChange={(e) => set('consent', e.target.checked)}
                     />
-                    Wyrażam zgodę na kontakt w celu przedstawienia oferty oraz przetwarzanie moich danych zgodnie z
-                    polityką prywatności.*
+                    <span>
+                      Wyrażam zgodę na kontakt w celu przedstawienia oferty oraz przetwarzanie moich danych zgodnie z{' '}
+                      <a
+                        href="polityka-prywatnosci.html"
+                        target="_blank"
+                        className="underline decoration-white/30 underline-offset-2 hover:text-gold-300"
+                      >
+                        polityką prywatności
+                      </a>
+                      .*
+                    </span>
                   </label>
 
                   {error && (

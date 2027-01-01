@@ -86,7 +86,7 @@ export function ExitIntent() {
               type="button"
               onClick={close}
               aria-label="Zamknij"
-              className="absolute right-4 top-4 text-white/65 transition-colors hover:text-white"
+              className="absolute right-2 top-2 grid h-11 w-11 place-items-center text-white/65 transition-colors hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>

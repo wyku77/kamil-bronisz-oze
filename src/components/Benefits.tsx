@@ -13,10 +13,10 @@ export function Benefits() {
             <span className="eyebrow">{benefits.eyebrow}</span>
             <h2 className="mt-5 h-section text-white">{benefits.title}</h2>
           </div>
-          <p className="text-lg leading-relaxed text-white/65">{benefits.lead}</p>
+          <p className="lead">{benefits.lead}</p>
         </Reveal>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.items.map((b, i) => (
             <Reveal as="article" key={b.title} delay={i * 0.06} className="card card-hover group flex gap-4 p-5 sm:block sm:p-7">
               {b.image ? (

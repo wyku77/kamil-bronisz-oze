@@ -159,7 +159,7 @@ export const benefits: { eyebrow: string; title: string; lead: string; items: Be
       icon: 'battery-charging',
       image: icZasilanieAwaryjne,
       title: 'Zasilanie awaryjne (backup)',
-      text: 'Gdy w okolicy znika prąd, Twój dom działa dalej — magazyn w ułamku sekundy przechodzi w tryb wyspowy. Lodówka, ogrzewanie, internet i oświetlenie pracują bez przerwy, a większy zestaw podtrzyma kluczowe obwody nawet przez 1–2 dni.',
+      text: 'Gdy w okolicy znika prąd, Twój dom działa dalej: lodówka, ogrzewanie, internet i światło. Większy zestaw podtrzyma kluczowe obwody nawet przez 1–2 dni.',
     },
     {
       icon: 'cpu',
@@ -207,7 +207,7 @@ export const process: { eyebrow: string; title: string; lead: string; steps: Pro
     {
       n: '03',
       title: 'Montaż i uruchomienie',
-      text: 'Realizacja „pod klucz": montaż, konfiguracja magazynu energii i systemu zarządzania (HEMS), formalności oraz zgłoszenie do sieci. Wszystko po mojej stronie.',
+      text: 'Realizacja „pod klucz”: montaż, konfiguracja magazynu energii i systemu zarządzania (HEMS), formalności oraz zgłoszenie do sieci. Wszystko po mojej stronie.',
       icon: 'wrench',
       image: icMontaz,
     },
@@ -229,8 +229,8 @@ export const about = {
   lead: 'Pomagam właścicielom domów i firmom realnie obniżyć rachunki i uniezależnić się energetycznie — w oparciu o twarde liczby, nie obietnice.',
   paragraphs: [
     'Od 5 lat doradzam w branży OZE i specjalizuję się w tym, co dziś decyduje o opłacalności: inteligentnych magazynach energii ze sztuczną inteligencją oraz nowoczesnym zarządzaniu energią całego domu (HEMS).',
-    'Zamiast „sprzedawać instalację", najpierw analizuję Twoją sytuację i dobieram system, który naprawdę się opłaca — bez przewymiarowania. Pracuję w modelu konsultingowym: najpierw bezpłatna analiza i konkretne wyliczenia, a decyzja zawsze należy do Ciebie.',
-    'Prowadzę Cię przez całość — od doboru rozwiązania i dotacji, przez montaż „pod klucz", po opiekę i optymalizację taryf dynamicznych po uruchomieniu. A dom z fotowoltaiką i magazynem jest dodatkowo więcej wart na rynku.',
+    'Zamiast „sprzedawać instalację”, najpierw analizuję Twoją sytuację i dobieram system, który naprawdę się opłaca — bez przewymiarowania. Pracuję w modelu konsultingowym: najpierw bezpłatna analiza i konkretne wyliczenia, a decyzja zawsze należy do Ciebie.',
+    'Prowadzę Cię przez całość — od doboru rozwiązania i dotacji, przez montaż „pod klucz”, po opiekę i optymalizację taryf dynamicznych po uruchomieniu. A dom z fotowoltaiką i magazynem jest dodatkowo więcej wart na rynku.',
   ],
   highlights: [
     { icon: 'battery-charging', image: icMagazyn, label: 'Specjalizacja: inteligentne magazyny energii' },
@@ -479,7 +479,7 @@ export const approach = {
   bad: {
     title: 'Typowy akwizytor',
     items: [
-      'Naciska na szybką decyzję „tylko dziś promocja"',
+      'Naciska na szybką decyzję „tylko dziś promocja”',
       'Sprzedaje jak największą instalację',
       'Liczy swoją prowizję, nie Twój zwrot',
       'Znika po podpisaniu umowy',
@@ -530,7 +530,8 @@ export const leadMagnet = {
   title: 'Czy załapiesz się na dotację do magazynu energii w 2027?',
   lead: 'Zostaw numer telefonu, a od razu odblokuję checklistę 7 punktów, które decydują o dotacji i opłacalności magazynu. Oddzwonię z bezpłatną, niezobowiązującą analizą.',
   phonePlaceholder: 'Twój numer telefonu',
-  emailPlaceholder: 'E-mail (opcjonalnie — wyślę kopię)',
+  // krótko: dłuższa wersja była ucinana w polu na telefonie
+  emailPlaceholder: 'E-mail (opcjonalnie)',
   button: 'Pokaż checklistę',
   coverAlt: 'Okładka checklisty „Dotacja na magazyn energii 2027" na tablecie — 7 punktów, które decydują o dotacji i opłacalności magazynu',
   consent: 'Zostawiając numer, zgadzasz się na kontakt telefoniczny w sprawie analizy. Bez zobowiązań.',
